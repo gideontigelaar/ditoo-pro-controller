@@ -6,6 +6,7 @@ export type {
   ExchangeOptions,
   ResponseHandler,
   SendImageOptions,
+  SendTextOptions,
   UploadOptions,
   UploadProgress,
 } from './client.js';
@@ -63,6 +64,9 @@ export {
 export type { DecodedFrame, Frame, FrameHeader, FrameInput, RgbColor } from './format/frame.js';
 export { DEFAULT_ANIMATION_FRAME_MS, DEFAULT_IMAGE_FRAME_MS, encodeImage, encodeImageAnimation, rgbaToRgb, toRgb } from './format/image.js';
 export type { ImageEncodeOptions, ImageFrame, PixelData } from './format/image.js';
+export { GLYPH_HEIGHT, glyphColumns } from './format/font.js';
+export { DEFAULT_MAX_TEXT_FRAMES, DEFAULT_TEXT_FRAME_MS, measureText, renderText } from './format/text.js';
+export type { TextOptions } from './format/text.js';
 export { deviceDateTime, encodeDateTimePayload, encodeSetDateTimePacket } from './protocol/datetime.js';
 export type { DeviceDateTime } from './protocol/datetime.js';
 export {

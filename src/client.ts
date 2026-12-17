@@ -2,6 +2,8 @@ import { decodeAlarmsReply, encodeGetAlarmsPacket, encodeSetAlarmPacket } from '
 import type { AlarmConfig } from './protocol/alarm.js';
 import { encodeImage, encodeImageAnimation } from './format/image.js';
 import type { ImageEncodeOptions, ImageFrame, PixelData } from './format/image.js';
+import { renderText } from './format/text.js';
+import type { TextOptions } from './format/text.js';
 import { AnimationControlWord, MAX_ANIMATION_CHUNK_BYTES, encodeAnimationPacket, encodeAnimationPackets } from './protocol/animation.js';
 import { Command } from './protocol/command.js';
 import {
@@ -75,6 +77,8 @@ export interface ExchangeOptions {
 }
 
 export interface SendImageOptions extends UploadOptions, ImageEncodeOptions {}
+
+export interface SendTextOptions extends UploadOptions, TextOptions {}
 
 interface PendingReply {
   readonly opcode: number;
@@ -364,6 +368,11 @@ export class DitooClient {
   // A frame can be { pixels, timeMs } for its own duration.
   async sendFrames(frames: readonly (PixelData | ImageFrame)[], options: SendImageOptions = {}): Promise<void> {
     await this.sendAnimation(encodeImageAnimation(frames, options), options);
+  }
+
+  // In the built-in pixel font; wider text scrolls.
+  async sendText(text: string, options: SendTextOptions = {}): Promise<void> {
+    await this.sendFrames(renderText(text, options), options);
   }
 
   async #getExtendedFlag(packet: Uint8Array, selector: number, label: string): Promise<boolean> {
