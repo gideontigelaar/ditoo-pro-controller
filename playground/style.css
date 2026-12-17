@@ -77,3 +77,14 @@ dd {
 .error {
   color: #d33;
 }
+
+canvas.paint {
+  width: 384px;
+  max-width: 100%;
+  touch-action: none;
+}
+
+.swatch {
+  width: 1.5rem;
+  height: 1.5rem;
+}

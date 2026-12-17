@@ -1,9 +1,10 @@
 import { DitooClient, WebBluetoothTransport, requestDitooDevice } from '../dist/index.js';
 import * as device from './device.js';
+import * as paint from './paint.js';
 import * as screen from './screen.js';
 import { $, abortUpload, getClient, log, setClient, since } from './shared.js';
 
-const PANELS = [device, screen];
+const PANELS = [device, screen, paint];
 
 let speaker;
 let leaving = false;
