@@ -1,5 +1,5 @@
-export { DEFAULT_RESPONSE_TIMEOUT_MS, DitooClient } from './client.js';
-export type { ClientDisconnectHandler, DitooClientOptions, ErrorHandler, ExchangeOptions, ResponseHandler } from './client.js';
+export { DEFAULT_INTER_PACKET_DELAY_MS, DEFAULT_RESPONSE_TIMEOUT_MS, DitooClient } from './client.js';
+export type { ClientDisconnectHandler, DitooClientOptions, ErrorHandler, ExchangeOptions, ResponseHandler, UploadOptions, UploadProgress } from './client.js';
 export {
   ALARM_SLOT_BYTES,
   ALARM_SLOT_COUNT,

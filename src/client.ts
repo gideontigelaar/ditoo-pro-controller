@@ -1,5 +1,6 @@
 import { decodeAlarmsReply, encodeGetAlarmsPacket, encodeSetAlarmPacket } from './protocol/alarm.js';
 import type { AlarmConfig } from './protocol/alarm.js';
+import { AnimationControlWord, MAX_ANIMATION_CHUNK_BYTES, encodeAnimationPacket, encodeAnimationPackets } from './protocol/animation.js';
 import { Command } from './protocol/command.js';
 import {
   encodeGetFirmwarePacket,
@@ -38,6 +39,8 @@ import type { DeviceState } from './protocol/replies.js';
 import type { Transport, Unsubscribe } from './transport/types.js';
 
 export const DEFAULT_RESPONSE_TIMEOUT_MS = 5000;
+// Gives the speaker time to store each chunk.
+export const DEFAULT_INTER_PACKET_DELAY_MS = 40;
 
 export type ResponseHandler = (response: DeviceResponse) => void;
 export type ErrorHandler = (error: Error) => void;
@@ -45,6 +48,20 @@ export type ClientDisconnectHandler = () => void;
 
 export interface DitooClientOptions {
   readonly timeoutMs?: number;
+  readonly interPacketDelayMs?: number;
+}
+
+export interface UploadProgress {
+  readonly sentBytes: number;
+  readonly totalBytes: number;
+  readonly sentPackets: number;
+  readonly totalPackets: number;
+}
+
+export interface UploadOptions {
+  readonly interPacketDelayMs?: number;
+  readonly signal?: AbortSignal;
+  readonly onProgress?: (progress: UploadProgress) => void;
 }
 
 export interface ExchangeOptions {
@@ -77,10 +94,15 @@ const concatBytes = (a: Uint8Array, b: Uint8Array): Uint8Array => {
 
 const asError = (err: unknown) => (err instanceof Error ? err : new Error(String(err)));
 
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+const abortReason = (signal: AbortSignal) => (signal.reason instanceof Error ? signal.reason : new Error('Upload aborted'));
+
 // Runs commands one at a time, in order. A reply's timeout starts when its command is sent.
 export class DitooClient {
   readonly #transport: Transport;
   readonly #timeoutMs: number;
+  readonly #interPacketDelayMs: number;
   readonly #unsubscribeData: Unsubscribe;
   readonly #unsubscribeDisconnect: Unsubscribe | undefined;
   readonly #responseHandlers = new Set<ResponseHandler>();
@@ -96,6 +118,7 @@ export class DitooClient {
   constructor(transport: Transport, options: DitooClientOptions = {}) {
     this.#transport = transport;
     this.#timeoutMs = options.timeoutMs ?? DEFAULT_RESPONSE_TIMEOUT_MS;
+    this.#interPacketDelayMs = options.interPacketDelayMs ?? DEFAULT_INTER_PACKET_DELAY_MS;
     this.#unsubscribeData = transport.onData((chunk) => this.#handleChunk(chunk));
     this.#unsubscribeDisconnect = transport.onDisconnect?.(() => this.#handleDisconnect());
   }
@@ -269,6 +292,53 @@ export class DitooClient {
 
   async setBoxMode(payload: Uint8Array): Promise<void> {
     await this.sendPacket(encodeSetBoxModePacket(payload));
+  }
+
+  // Encoded frames, like encodeImageAnimation returns. One queued task, so other commands wait.
+  async sendAnimation(animation: Uint8Array, options: UploadOptions = {}): Promise<void> {
+    const packets = encodeAnimationPackets(animation);
+    const delayMs = options.interPacketDelayMs ?? this.#interPacketDelayMs;
+    const { signal, onProgress } = options;
+
+    if (signal?.aborted) {
+      throw abortReason(signal);
+    }
+
+    return this.#enqueue(async () => {
+      let started = false;
+
+      try {
+        for (const [i, packet] of packets.entries()) {
+          if (signal?.aborted) {
+            throw abortReason(signal);
+          }
+
+          await this.#transport.send(packet);
+          started = true;
+          onProgress?.({
+            sentBytes: Math.min(i * MAX_ANIMATION_CHUNK_BYTES, animation.length),
+            totalBytes: animation.length,
+            sentPackets: i + 1,
+            totalPackets: packets.length,
+          });
+
+          if (delayMs > 0 && i < packets.length - 1) {
+            await sleep(delayMs);
+          }
+        }
+      } catch (err: unknown) {
+        // Tell the speaker to stop waiting for the rest.
+        if (started && this.#transport.connected) {
+          try {
+            await this.#transport.send(encodeAnimationPacket({ controlWord: AnimationControlWord.TerminateSending }));
+          } catch {
+            // The original error says more than this one.
+          }
+        }
+
+        throw err;
+      }
+    });
   }
 
   async #getExtendedFlag(packet: Uint8Array, selector: number, label: string): Promise<boolean> {
