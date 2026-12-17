@@ -1,2 +1,71 @@
 # Ditoo Pro Controller
-Controls a Divoom Ditoo Pro from the browser over Web Bluetooth, without the Divoom app.
+Controls a Divoom Ditoo Pro from the browser over Web Bluetooth, without the Divoom app: pictures, animations, text and the app's settings. It has no dependencies and works in Chrome and Edge on macOS, Windows and Android, on https or localhost.
+
+## Use it
+From GitHub, which builds it on install:
+```bash
+npm install github:gideontigelaar/ditoo-pro-controller
+```
+
+Or from a folder next to your project, after `npm run build` in that folder:
+```bash
+npm install ../ditoo-pro-controller
+```
+
+Connecting needs a click. In the browser's chooser, pick DitooPro-Light, the speaker's Bluetooth LE radio.
+```ts
+import { DitooClient, KeyboardLight, WebBluetoothTransport, requestDitooDevice } from 'ditoo-pro-controller';
+
+const speaker = await requestDitooDevice();
+const client = new DitooClient(new WebBluetoothTransport(speaker));
+client.onDisconnect(() => {
+  // Show it, or call client.connect() again.
+});
+await client.connect();
+
+await client.setBrightness(60);
+await client.setVolume(8);
+await client.setDateTime();
+await client.setKeyboardLight(KeyboardLight.Next);
+
+await client.sendImage(canvas.getContext('2d').getImageData(0, 0, 16, 16).data);
+await client.sendText('Hello');
+```
+
+Commands run one at a time in the order they were made, and an upload is one command, so status reads wait until it is done. Uploads take `onProgress` and an `AbortSignal`.
+
+## What it does
+| | Methods | Status |
+| --- | --- | --- |
+| Pictures | `sendImage`, `sendFrames`, `sendText`, `sendAnimation` | Tested |
+| Brightness | `setBrightness` (0 to 100), `getState` | Tested |
+| Volume | `setVolume` (0 to 15), `getVolume` | Tested |
+| Firmware | `getFirmware` | Tested |
+| Clock | `setDateTime`, `getHour24`, `setHour24`, `getClockFace`, `setClockFace` | Reads tested |
+| App settings | `getRememberVolume`, `setRememberVolume`, `getAutoReconnect`, `setAutoReconnect` | Reads tested |
+| Alarms | `getAlarms`, `setAlarm` | Reads tested |
+| Temperature unit | `getTemperatureUnit`, `setTemperatureUnit` | From the references |
+| Keyboard light | `setKeyboardLight` with `Previous`, `Next` or `Toggle` | From the references |
+| Anything else | `setBoxMode`, `sendPacket`, `exchange` | Raw bytes |
+
+Tested on a Ditoo Pro with firmware 306006 or 306007. The rest follows [hass-divoom](https://github.com/d03n3rfr1tz3/hass-divoom) and [futpib's controller](https://github.com/futpib/divoom-ditoo-pro-controller); try it in the playground.
+
+## Playground
+Pages to try everything on the speaker: settings, test patterns, a paint grid, images and GIFs, text. Needs Node.js 22.23.4 or newer.
+```bash
+npm install
+npm run dev
+```
+
+Then open http://localhost:8080/playground/ in Chrome or Edge. It rebuilds the library when you change `src/`. Copy the log to share what the speaker did.
+
+## Develop
+```bash
+npm test        # build, check the test types and run the tests
+npm run check   # check the types
+```
+
+## How it talks to the speaker
+- Bluetooth LE service `49535343-fe7d-4ae5-8fa9-9fafd205e455`: packets go to characteristic `...8841-43f4-a8d4-ecbe34729bb3`, replies come from `...1e4d-4bd9-ba61-23c647249616`.
+- Each command is an opcode and payload in an envelope, `fe ef aa 55`, length, sequence, payload and checksum, written 20 bytes at a time. The speaker confirms every envelope with a transport ACK, opcode `33`.
+- Pictures are 16x16 frames: `aa`, length, time, palette, then a palette index per pixel. Opcode `8b` uploads them in 256-byte chunks.
