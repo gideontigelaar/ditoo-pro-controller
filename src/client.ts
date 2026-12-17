@@ -32,6 +32,7 @@ import {
   encodeSetRememberVolumePacket,
 } from './protocol/extended.js';
 
+import { encodeExitGamePacket, encodeGameGoPacket, encodeGameKeyPacket, encodeStartGamePacket } from './protocol/games.js';
 import { encodeKeyboardLightPacket } from './protocol/keyboard.js';
 import { parseResponseStream } from './protocol/packet.js';
 import type { DeviceResponse } from './protocol/packet.js';
@@ -314,6 +315,23 @@ export class DitooClient {
 
   async setNoiseMeter(on: boolean): Promise<void> {
     await this.sendPacket(encodeNoiseMeterPacket(on));
+  }
+
+  async startGame(id: number): Promise<void> {
+    await this.sendPacket(encodeStartGamePacket(id));
+  }
+
+  async exitGame(): Promise<void> {
+    await this.sendPacket(encodeExitGamePacket());
+  }
+
+  // Down, then up again.
+  async setGameKey(key: number, down: boolean): Promise<void> {
+    await this.sendPacket(encodeGameKeyPacket(key, down));
+  }
+
+  async pressGameGo(): Promise<void> {
+    await this.sendPacket(encodeGameGoPacket());
   }
 
   // Keeps the 12 or 24-hour setting, as this command carries it too.

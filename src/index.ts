@@ -92,6 +92,8 @@ export {
   encodeSetClockFacePacket,
   encodeSetRememberVolumePacket,
 } from './protocol/extended.js';
+export { GAMES, GameKey, encodeExitGamePacket, encodeGameGoPacket, encodeGameKeyPacket, encodeStartGamePacket } from './protocol/games.js';
+export type { GameKeyValue } from './protocol/games.js';
 export { bytesToHex, hexToBytes } from './protocol/hex.js';
 export { KeyboardLight, encodeKeyboardLightPacket } from './protocol/keyboard.js';
 export type { KeyboardLightAction } from './protocol/keyboard.js';

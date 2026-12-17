@@ -2,7 +2,9 @@
 export const Command = {
   SetVolume: 0x08,
   GetVolume: 0x09,
+  GameKeyDown: 0x17,
   SetDateTime: 0x18,
+  GameKeyUp: 0x21,
   KeyboardLight: 0x23,
   TemperatureUnit: 0x2b,
   Hour24: 0x2d,
@@ -15,9 +17,11 @@ export const Command = {
   GetState: 0x46,
   Tool: 0x72,
   SetBrightness: 0x74,
+  GameGo: 0x88,
   Animation: 0x8b,
   // Stores pictures in a Custom slot.
   UserDefine: 0x8c,
+  Game: 0xa0,
   SetAutoPowerOff: 0xab,
   GetAutoPowerOff: 0xac,
   // The speaker's answer when it is ready for a slot's data.
