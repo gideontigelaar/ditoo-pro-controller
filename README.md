@@ -61,7 +61,7 @@ Uploads show until you switch screens. `saveSlot` keeps an animation on the spea
 Pictures use at most 255 colours a frame, as the speaker shows a frame with 256 as scattered pixels. A full 16x16 gradient loses one shade for that.
 
 ## Playground
-Pages to try everything on the speaker: settings, test patterns, a paint grid, images and GIFs, text. Needs Node.js 22.23.4 or newer.
+Pages to try everything on the speaker: settings, test patterns, a paint grid, images and GIFs, text, tools and games. Needs Node.js 22.23.4 or newer.
 ```bash
 npm install
 npm run dev
