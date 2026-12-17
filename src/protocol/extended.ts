@@ -1,7 +1,7 @@
 import { Command } from './command.js';
 import { assertIntRange, assertUint8, encodePacket } from './packet.js';
 
-// Newer settings share opcode bd, with the setting in the next byte.
+/** Newer settings share opcode bd, with the setting in the next byte. */
 export const ExtendedCommand = {
   SetClockFace: 0x14,
   GetClockFace: 0x15,
@@ -26,13 +26,13 @@ export const encodeSetClockFacePacket = (clockId: number): Uint8Array => {
 
 export const encodeGetClockFacePacket = (): Uint8Array => encodeExtendedPacket(ExtendedCommand.GetClockFace);
 
-// "Remember power on volume" in the app.
+/** "Remember power on volume" in the app. */
 export const encodeGetRememberVolumePacket = (): Uint8Array => encodeExtendedPacket(ExtendedCommand.RememberVolume, new Uint8Array([0xff]));
 
 export const encodeSetRememberVolumePacket = (enabled: boolean): Uint8Array =>
   encodeExtendedPacket(ExtendedCommand.RememberVolume, new Uint8Array([enabled ? 1 : 0]));
 
-// "Bluetooth auto reconnect" in the app.
+/** "Bluetooth auto reconnect" in the app. */
 export const encodeGetAutoReconnectPacket = (): Uint8Array => encodeExtendedPacket(ExtendedCommand.AutoReconnect, new Uint8Array([0xff]));
 
 export const encodeSetAutoReconnectPacket = (enabled: boolean): Uint8Array =>

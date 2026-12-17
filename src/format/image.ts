@@ -2,11 +2,11 @@ import { PIXEL_COUNT, createFrameFromRgb, encodeAnimation } from './frame.js';
 import type { RgbColor } from './frame.js';
 import { assertUint8 } from '../protocol/packet.js';
 
-// One frame for a still image; animations default to 10 frames a second.
+/** One frame for a still image; animations default to 10 frames a second. */
 export const DEFAULT_IMAGE_FRAME_MS = 1000;
 export const DEFAULT_ANIMATION_FRAME_MS = 100;
 
-// 16x16 pixels as RGB (768 bytes) or RGBA (1024 bytes), like canvas ImageData.data.
+/** 16x16 pixels as RGB (768 bytes) or RGBA (1024 bytes), like canvas ImageData.data. */
 export type PixelData = Uint8Array | Uint8ClampedArray;
 
 export interface ImageFrame {
@@ -15,9 +15,9 @@ export interface ImageFrame {
 }
 
 export interface ImageEncodeOptions {
-  // For frames without their own time.
+  /** For frames without their own time. */
   readonly timeMs?: number;
-  // For see-through pixels. Black by default, as unlit LEDs are.
+  /** For see-through pixels, black by default. */
   readonly background?: RgbColor;
 }
 
@@ -54,13 +54,13 @@ export const toRgb = (pixels: PixelData, background?: RgbColor): Uint8Array => {
   throw new RangeError(`pixels must hold ${PIXEL_COUNT * 3} RGB or ${PIXEL_COUNT * 4} RGBA bytes (16x16), got ${pixels.length}`);
 };
 
-// A still image as a one-frame animation.
+/** A still image as a one-frame animation. */
 export const encodeImage = (pixels: PixelData, options: ImageEncodeOptions = {}): Uint8Array => {
   const frame = createFrameFromRgb(toRgb(pixels, options.background), options.timeMs ?? DEFAULT_IMAGE_FRAME_MS);
   return encodeAnimation([frame]);
 };
 
-// Each frame gets its own palette, which 256 pixels can't overflow.
+/** Each frame gets its own palette. */
 export const encodeImageAnimation = (frames: readonly (PixelData | ImageFrame)[], options: ImageEncodeOptions = {}): Uint8Array => {
   if (frames.length === 0) {
     throw new RangeError('frames must not be empty');

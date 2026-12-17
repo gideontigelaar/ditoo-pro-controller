@@ -1,7 +1,7 @@
 import { Command } from './command.js';
 import { assertIntRange, encodePacket } from './packet.js';
 
-// The built-in games. A game's id is its index plus 1.
+/** The built-in games. A game's id is its index plus 1. */
 export const GAMES = [
   'Pixel Slot',
   'Pixel Dice',
@@ -20,7 +20,7 @@ export const GAMES = [
   'Pixel Battle',
 ] as const;
 
-// Game buttons. Go has its own command.
+/** Game buttons. Go has its own command. */
 export const GameKey = {
   Left: 1,
   Right: 2,

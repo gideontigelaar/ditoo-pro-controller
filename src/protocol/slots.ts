@@ -2,14 +2,14 @@ import { Command } from './command.js';
 import { ExtendedCommand, encodeExtendedPacket } from './extended.js';
 import { assertIntRange, encodePacket } from './packet.js';
 
-// Custom 1 to 3 in the app.
+/** Custom 1 to 3 in the app. */
 export const SLOT_COUNT = 3;
 
 const CHUNK_BYTES = 256;
 
 const assertSlot = (slot: number) => assertIntRange(slot, 0, SLOT_COUNT - 1, 'slot');
 
-// Opcode 8c: a start packet with the size and slot, numbered chunks of up to 256 bytes, then an end packet.
+/** Opcode 8c: start packet, chunks of up to 256 bytes, end packet. */
 export const encodeSlotPackets = (slot: number, animation: Uint8Array): Uint8Array[] => {
   assertSlot(slot);
 
@@ -36,7 +36,7 @@ export const encodeSlotPackets = (slot: number, animation: Uint8Array): Uint8Arr
   return packets;
 };
 
-// Picks the slot the Custom screen shows.
+/** Picks the slot the Custom screen shows. */
 export const encodeShowSlotPacket = (slot: number): Uint8Array => {
   assertSlot(slot);
   return encodeExtendedPacket(ExtendedCommand.ShowSlot, new Uint8Array([slot]));

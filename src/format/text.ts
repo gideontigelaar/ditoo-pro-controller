@@ -8,16 +8,16 @@ import { assertIntRange } from '../protocol/packet.js';
 export interface TextOptions {
   readonly color?: RgbColor;
   readonly background?: RgbColor;
-  // The top row of the 7-pixel line. Centred by default.
+  /** The top row of the 7-pixel line. Centred by default. */
   readonly y?: number;
-  // Time per pixel of scrolling.
+  /** Time per pixel of scrolling. */
   readonly timeMs?: number;
-  // Longer text scrolls in bigger steps to stay within this.
+  /** Longer text scrolls in bigger steps to stay within this. */
   readonly maxFrames?: number;
 }
 
 export const DEFAULT_TEXT_FRAME_MS = 60;
-// Longer animations are untested on the speaker.
+/** Longer animations are untested on the speaker. */
 export const DEFAULT_MAX_TEXT_FRAMES = 60;
 
 const LETTER_SPACING = 1;
@@ -66,7 +66,7 @@ const draw = (columns: readonly number[], x: number, options: TextOptions): Uint
   return pixels;
 };
 
-// Short text is centred on one frame; longer text scrolls from right to left.
+/** Short text is centred on one frame; longer text scrolls from right to left. */
 export const renderText = (text: string, options: TextOptions = {}): ImageFrame[] => {
   const timeMs = options.timeMs ?? DEFAULT_TEXT_FRAME_MS;
   const maxFrames = options.maxFrames ?? DEFAULT_MAX_TEXT_FRAMES;

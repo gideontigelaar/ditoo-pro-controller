@@ -8,7 +8,7 @@ export const bytesToHex = (bytes: Uint8Array): string => {
   return out;
 };
 
-// Accepts spaces between bytes, like "bd 19 ff".
+/** Accepts spaces between bytes, like "bd 19 ff". */
 export const hexToBytes = (hex: string): Uint8Array => {
   const clean = hex.replace(/\s+/g, '');
 

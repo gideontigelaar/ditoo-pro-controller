@@ -4,7 +4,7 @@ import type { DeviceResponse } from './packet.js';
 export interface DeviceState {
   readonly mode: number;
   readonly brightness: number;
-  // Raw bytes, as only mode and brightness are known.
+  /** Raw bytes, as only mode and brightness are known. */
   readonly data: Uint8Array;
 }
 
@@ -20,7 +20,7 @@ export const assertReply = (response: DeviceResponse, command: number, label: st
   }
 };
 
-// A count, then an LE32 version each: 01 57 ab 04 00 is 306007.
+/** A count, then an LE32 version each: 01 57 ab 04 00 is 306007. */
 export const decodeFirmwareReply = (response: DeviceResponse): number[] => {
   assertReply(response, Command.GetFirmware, 'getFirmware');
   const d = response.data;
@@ -55,7 +55,7 @@ export const decodeVolumeReply = (response: DeviceResponse): number => {
   return response.data[0] ?? 0;
 };
 
-// Settings read with ff answer 00 or 01.
+/** Settings read with ff answer 00 or 01. */
 export const decodeFlagReply = (response: DeviceResponse, command: number, label: string): boolean => {
   assertReply(response, command, label);
   const [flag] = response.data;
@@ -67,7 +67,7 @@ export const decodeFlagReply = (response: DeviceResponse, command: number, label
   return flag === 1;
 };
 
-// Extended settings echo their selector first.
+/** Extended settings echo their selector first. */
 export const decodeExtendedFlagReply = (response: DeviceResponse, selector: number, label: string): boolean => {
   assertReply(response, Command.Extended, label);
   const [echo, flag] = response.data;

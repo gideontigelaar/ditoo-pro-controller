@@ -123,7 +123,7 @@ export const decodeResponse = (bytes: Uint8Array): DeviceResponse => {
   };
 };
 
-// Replies can arrive split or joined, so a partial one is kept for the next call.
+/** Replies can arrive split or joined, so a partial one is kept for the next call. */
 export const parseResponseStream = (buffer: Uint8Array): ParsedResponseStream => {
   const responses: DeviceResponse[] = [];
   let offset = 0;

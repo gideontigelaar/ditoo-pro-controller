@@ -100,7 +100,7 @@ const ASCII = [
 export const GLYPH_HEIGHT = 7;
 const SPACE_WIDTH = 3;
 
-// Without empty columns at the sides, so letters are spaced by shape.
+/** Without empty columns at the sides, so letters are spaced by shape. */
 export const glyphColumns = (char: string): readonly number[] => {
   const code = char.codePointAt(0) ?? 0x3f;
   const glyph = ASCII[code - 0x20] ?? ASCII[0x3f - 0x20]!;

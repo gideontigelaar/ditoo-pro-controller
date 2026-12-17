@@ -1,10 +1,11 @@
 import type { DataHandler, DisconnectHandler, Transport, Unsubscribe } from './types.js';
 
-// Records what is sent and lets tests play replies back.
+/** Records what is sent and lets tests play replies back. */
 export class MockTransport implements Transport {
   #connected = false;
   readonly #dataHandlers = new Set<DataHandler>();
   readonly #disconnectHandlers = new Set<DisconnectHandler>();
+  /** Every packet sent, in order. */
   readonly sent: Uint8Array[] = [];
 
   get connected(): boolean {
@@ -45,6 +46,7 @@ export class MockTransport implements Transport {
     return () => this.#disconnectHandlers.delete(handler);
   }
 
+  /** Plays bytes back as if the speaker sent them. */
   emitData(chunk: Uint8Array): void {
     for (const handler of this.#dataHandlers) {
       handler(new Uint8Array(chunk));

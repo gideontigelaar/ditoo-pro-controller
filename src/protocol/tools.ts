@@ -1,7 +1,7 @@
 import { Command } from './command.js';
 import { assertIntRange, encodePacket } from './packet.js';
 
-// Opcode 72, with the tool first: 0 stopwatch, 1 scoreboard, 2 noise meter, 3 countdown.
+/** Opcode 72, with the tool first: 0 stopwatch, 1 scoreboard, 2 noise meter, 3 countdown. */
 export const Stopwatch = {
   Pause: 0,
   Start: 1,
@@ -25,7 +25,7 @@ export const encodeScoreboardPacket = (red: number, blue: number, on = true): Ui
 
 export const encodeNoiseMeterPacket = (on: boolean): Uint8Array => encodePacket(Command.Tool, new Uint8Array([2, on ? 1 : 2]));
 
-// Up to 59:59.
+/** Up to 59:59. */
 export const encodeCountdownPacket = (minutes: number, seconds: number, on = true): Uint8Array => {
   assertIntRange(minutes, 0, 59, 'minutes');
   assertIntRange(seconds, 0, 59, 'seconds');

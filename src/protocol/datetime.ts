@@ -10,7 +10,7 @@ export interface DeviceDateTime {
   readonly second: number;
 }
 
-// The speaker has no time zone, so it gets local time.
+/** The speaker has no time zone, so it gets local time. */
 export const deviceDateTime = (date: Date = new Date()): DeviceDateTime => ({
   year: date.getFullYear(),
   month: date.getMonth() + 1,

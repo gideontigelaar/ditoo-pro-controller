@@ -1,8 +1,7 @@
 import { Command } from './command.js';
 import { assertIntRange, encodePacket } from './packet.js';
 
-// Opcode 8b: a start packet with the size, then numbered chunks of up to 256 bytes.
-// Terminate cancels an unfinished upload.
+/** Opcode 8b: a start packet, then chunks of up to 256 bytes. */
 export const AnimationControlWord = {
   StartSending: 0,
   SendingData: 1,
@@ -65,7 +64,7 @@ export const encodeAnimationPayload = (cmd: AnimationCommand): Uint8Array => {
 
 export const encodeAnimationPacket = (cmd: AnimationCommand): Uint8Array => encodePacket(Command.Animation, encodeAnimationPayload(cmd));
 
-// Opcode 44: one encoded frame, shown at once and without the loading icon of an upload.
+/** Opcode 44: one frame, shown without the loading icon. */
 export const encodeStillPacket = (frame: Uint8Array): Uint8Array => {
   if (frame.length === 0) {
     throw new RangeError('Frame data must not be empty');

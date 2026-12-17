@@ -2,7 +2,7 @@ import { Command } from './command.js';
 import { assertIntRange, encodePacket } from './packet.js';
 
 export const MAX_BRIGHTNESS = 100;
-// The speaker clamps higher values to 15.
+/** The speaker clamps higher values to 15. */
 export const MAX_VOLUME = 15;
 
 // Settings that take 00 or 01 are read with ff.
@@ -26,10 +26,10 @@ export const encodeSetHour24Packet = (enabled: boolean): Uint8Array => encodePac
 
 export const encodeGetFirmwarePacket = (): Uint8Array => encodePacket(Command.GetFirmware, new Uint8Array([0x00]));
 
-// Includes the display mode and brightness.
+/** Includes the display mode and brightness. */
 export const encodeGetStatePacket = (): Uint8Array => encodePacket(Command.GetState);
 
-// In minutes, so 6 hours is 360.
+/** In minutes, so 6 hours is 360. */
 export const encodeSetAutoPowerOffPacket = (minutes: number): Uint8Array => {
   assertIntRange(minutes, 0, 0xffff, 'minutes');
   return encodePacket(Command.SetAutoPowerOff, new Uint8Array([minutes & 0xff, minutes >> 8]));
@@ -37,5 +37,5 @@ export const encodeSetAutoPowerOffPacket = (minutes: number): Uint8Array => {
 
 export const encodeGetAutoPowerOffPacket = (): Uint8Array => encodePacket(Command.GetAutoPowerOff);
 
-// Raw bytes, for display variants that display.ts doesn't cover.
+/** Raw bytes, for display variants that display.ts doesn't cover. */
 export const encodeSetBoxModePacket = (payload: Uint8Array): Uint8Array => encodePacket(Command.SetBoxMode, payload);

@@ -6,7 +6,7 @@ import { assertReply } from './replies.js';
 export const ALARM_SLOT_COUNT = 10;
 export const ALARM_SLOT_BYTES = 10;
 
-// Add up the days to repeat on: 62 is Monday to Friday, 0 rings once.
+/** Add up the days to repeat on: 62 is Monday to Friday, 0 rings once. */
 export const AlarmDay = {
   Sunday: 1,
   Monday: 2,
@@ -23,7 +23,7 @@ export interface AlarmConfig {
   readonly hour: number;
   readonly minute: number;
   readonly repeat: number;
-  // Not decoded yet, so keep what the speaker reports.
+  /** Not decoded yet, so keep what the speaker reports. */
   readonly mode: number;
   readonly triggerMode: number;
   readonly fm: readonly [number, number];
@@ -55,7 +55,7 @@ export const encodeAlarmPayload = (alarm: AlarmConfig): Uint8Array => {
   ]);
 };
 
-// Replaces the whole slot.
+/** Replaces the whole slot. */
 export const encodeSetAlarmPacket = (alarm: AlarmConfig): Uint8Array => encodePacket(Command.SetAlarm, encodeAlarmPayload(alarm));
 
 export const encodeGetAlarmsPacket = (): Uint8Array => encodePacket(Command.GetAlarms);

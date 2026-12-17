@@ -8,7 +8,7 @@ export const FRAME_HEADER_SIZE = 7;
 export const MATRIX_WIDTH = 16;
 export const MATRIX_HEIGHT = 16;
 export const PIXEL_COUNT = MATRIX_WIDTH * MATRIX_HEIGHT;
-// With 256 the count byte wraps to 0, and the speaker shows scattered pixels.
+/** With 256 the count byte wraps to 0, and the speaker shows scattered pixels. */
 export const MAX_FRAME_COLORS = 255;
 
 export type RgbColor = readonly [number, number, number];

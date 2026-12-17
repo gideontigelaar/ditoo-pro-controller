@@ -3,13 +3,13 @@ import { Command } from '../protocol/command.js';
 import { FRAME_END_BYTE, FRAME_START_BYTE, checksum16, encodeResponse, parseResponseStream } from '../protocol/packet.js';
 import type { DataHandler, DisconnectHandler, Transport, Unsubscribe } from './types.js';
 
-// The speaker's BLE radio, DitooPro-Light. Replies and ACKs come back as notifications.
+/** The speaker shows up as DitooPro-Light. */
 export const DITOO_BLE_SERVICE_UUID = '49535343-fe7d-4ae5-8fa9-9fafd205e455';
 export const DITOO_BLE_WRITE_UUID = '49535343-8841-43f4-a8d4-ecbe34729bb3';
 export const DITOO_BLE_NOTIFY_UUID = '49535343-1e4d-4bd9-ba61-23c647249616';
 export const DITOO_BLE_TRANSPORT_ACK_OPCODE = Command.TransportAck;
 
-// 20 bytes fits every Bluetooth LE link. Bigger writes are faster where the link allows them, up to 512.
+/** 20 bytes works on every link. Bigger is faster where allowed, up to 512. */
 export const DEFAULT_BLE_CHUNK_SIZE = 20;
 export const MAX_BLE_CHUNK_SIZE = 512;
 export const DEFAULT_BLE_CHUNK_DELAY_MS = 0;
@@ -56,18 +56,26 @@ export interface BluetoothLike {
 }
 
 export interface RequestDitooDeviceOptions {
+  /** Shows every device in the chooser. */
   readonly acceptAllDevices?: boolean;
+  /** Ditoo by default. */
   readonly namePrefix?: string;
+  /** navigator.bluetooth by default. */
   readonly bluetooth?: BluetoothLike;
 }
 
 export interface WebBluetoothTransportOptions {
+  /** Bytes per write, 20 by default and up to 512. */
   readonly chunkSize?: number;
+  /** A pause between writes, 0 by default. */
   readonly chunkDelayMs?: number;
+  /** Wait for each ACK, 5000 by default. */
   readonly ackTimeoutMs?: number;
+  /** Wait for the primer's reply, 150 by default. */
   readonly primerSettleMs?: number;
+  /** Sends a volume query on connect. On by default. */
   readonly primeSequence?: boolean;
-  // On by default, as the speaker's ACK for each envelope already paces the writes. Falls back to writes with a response where needed.
+  /** On by default. Falls back to writes with a response. */
   readonly writeWithoutResponse?: boolean;
 }
 
@@ -117,7 +125,7 @@ const webBluetooth = (bluetooth?: BluetoothLike): BluetoothLike | undefined => {
   return bluetooth ?? nav?.bluetooth;
 };
 
-// The browser's chooser. Needs a click, on https or localhost.
+/** The browser's chooser. Needs a click, on https or localhost. */
 export const requestDitooDevice = async (options: RequestDitooDeviceOptions = {}): Promise<BluetoothDeviceLike> => {
   const bluetooth = webBluetooth(options.bluetooth);
 
@@ -139,6 +147,7 @@ export const requestDitooDevice = async (options: RequestDitooDeviceOptions = {}
   });
 };
 
+/** Sends packets in BLE envelopes, one at a time. */
 export class WebBluetoothTransport implements Transport {
   readonly #device: BluetoothDeviceLike;
   readonly #chunkSize: number;
@@ -249,7 +258,7 @@ export class WebBluetoothTransport implements Transport {
     }
   }
 
-  // One envelope at a time, each waiting for its ACK.
+  /** One envelope at a time, each waiting for its ACK. */
   send(packet: Uint8Array): Promise<void> {
     const blePayload = unwrapPacketPayload(packet);
     const run = () => this.#sendPayload(blePayload);

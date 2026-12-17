@@ -1,7 +1,7 @@
 import { Command } from './command.js';
 import { assertUint8, encodePacket } from './packet.js';
 
-// Steps only: the speaker has no plain on/off and no readback.
+/** Steps only: the speaker has no plain on/off and no readback. */
 export const KeyboardLight = {
   Previous: 0x00,
   Next: 0x01,

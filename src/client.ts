@@ -60,7 +60,7 @@ import { encodeCountdownPacket, encodeNoiseMeterPacket, encodeScoreboardPacket, 
 import type { Transport, Unsubscribe } from './transport/types.js';
 
 export const DEFAULT_RESPONSE_TIMEOUT_MS = 5000;
-// Gives the speaker time to store each chunk.
+/** Gives the speaker time to store each chunk. */
 export const DEFAULT_INTER_PACKET_DELAY_MS = 40;
 const DEFAULT_SLOT_READY_TIMEOUT_MS = 3000;
 
@@ -69,7 +69,9 @@ export type ErrorHandler = (error: Error) => void;
 export type ClientDisconnectHandler = () => void;
 
 export interface DitooClientOptions {
+  /** How long to wait for a reply, 5000 by default. */
   readonly timeoutMs?: number;
+  /** A pause between upload packets, 40 by default. */
   readonly interPacketDelayMs?: number;
 }
 
@@ -81,19 +83,23 @@ export interface UploadProgress {
 }
 
 export interface UploadOptions {
+  /** Overrides the client's pause between packets. */
   readonly interPacketDelayMs?: number;
+  /** Stops the upload between packets. */
   readonly signal?: AbortSignal;
+  /** After each packet. */
   readonly onProgress?: (progress: UploadProgress) => void;
 }
 
 export interface ExchangeOptions {
-  // Bytes the reply must start with, like an extended command's selector.
+  /** Bytes the reply must start with, like an extended command's selector. */
   readonly prefix?: Uint8Array;
+  /** Overrides the client's reply timeout. */
   readonly timeoutMs?: number;
 }
 
 export interface SaveSlotOptions extends UploadOptions {
-  // How long to wait for the speaker to be ready, 3000 by default. Without an answer it goes on anyway.
+  /** Wait for the speaker to be ready, 3000 by default. Goes on without an answer. */
   readonly readyTimeoutMs?: number;
 }
 
@@ -129,7 +135,7 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 
 const abortReason = (signal: AbortSignal) => (signal.reason instanceof Error ? signal.reason : new Error('Upload aborted'));
 
-// Runs commands one at a time, in order. A reply's timeout starts when its command is sent.
+/** Runs commands one at a time, in order. */
 export class DitooClient {
   readonly #transport: Transport;
   readonly #timeoutMs: number;
@@ -179,6 +185,7 @@ export class DitooClient {
     }
   }
 
+  /** Stops listening and rejects anything still queued. */
   dispose(): void {
     this.#disposed = true;
     this.#unsubscribeData();
@@ -190,28 +197,30 @@ export class DitooClient {
     this.#disconnectHandlers.clear();
   }
 
-  // Replies nobody waited for, like the speaker's own status messages.
+  /** Replies nobody waited for, like status messages. */
   onResponse(handler: ResponseHandler): Unsubscribe {
     this.#responseHandlers.add(handler);
     return () => this.#responseHandlers.delete(handler);
   }
 
+  /** Bytes from the speaker that don't parse as replies. */
   onError(handler: ErrorHandler): Unsubscribe {
     this.#errorHandlers.add(handler);
     return () => this.#errorHandlers.delete(handler);
   }
 
-  // Once per closed connection, whichever side closed it.
+  /** Once per closed connection, whichever side closed it. */
   onDisconnect(handler: ClientDisconnectHandler): Unsubscribe {
     this.#disconnectHandlers.add(handler);
     return () => this.#disconnectHandlers.delete(handler);
   }
 
+  /** A framed packet, like one from the encode functions. */
   sendPacket(packet: Uint8Array): Promise<void> {
     return this.#enqueue(() => this.#transport.send(packet));
   }
 
-  // Sends a packet and waits for the reply to the given opcode.
+  /** Sends a packet and waits for the reply to the given opcode. */
   exchange(packet: Uint8Array, opcode: number, options: ExchangeOptions = {}): Promise<DeviceResponse> {
     return this.#enqueue(async () => (await this.#request(packet, opcode, options)) as DeviceResponse);
   }
@@ -220,6 +229,7 @@ export class DitooClient {
     return decodeFirmwareReply(await this.exchange(encodeGetFirmwarePacket(), Command.GetFirmware));
   }
 
+  /** The display mode and brightness, with the raw bytes. */
   async getState(): Promise<DeviceState> {
     return decodeStateReply(await this.exchange(encodeGetStatePacket(), Command.GetState));
   }
@@ -228,10 +238,12 @@ export class DitooClient {
     return decodeVolumeReply(await this.exchange(encodeGetVolumePacket(), Command.GetVolume));
   }
 
+  /** 0 to 15. */
   async setVolume(volume: number): Promise<void> {
     await this.sendPacket(encodeSetVolumePacket(volume));
   }
 
+  /** 0 to 100. */
   async setBrightness(brightness: number): Promise<void> {
     await this.sendPacket(encodeSetBrightnessPacket(brightness));
   }
@@ -245,7 +257,7 @@ export class DitooClient {
     await this.sendPacket(encodeSetHour24Packet(enabled));
   }
 
-  // Now by default.
+  /** Now by default. */
   async setDateTime(dt: DeviceDateTime | Date = new Date()): Promise<void> {
     await this.sendPacket(encodeSetDateTimePacket(dt));
   }
@@ -267,10 +279,12 @@ export class DitooClient {
     return decodeClockFaceReply(reply, selector);
   }
 
+  /** The clock face by number. */
   async setClockFace(clockId: number): Promise<void> {
     await this.sendPacket(encodeSetClockFacePacket(clockId));
   }
 
+  /** "Remember power on volume" in the app. */
   async getRememberVolume(): Promise<boolean> {
     return this.#getExtendedFlag(encodeGetRememberVolumePacket(), ExtendedCommand.RememberVolume, 'getRememberVolume');
   }
@@ -279,6 +293,7 @@ export class DitooClient {
     await this.sendPacket(encodeSetRememberVolumePacket(enabled));
   }
 
+  /** "Bluetooth auto reconnect" in the app. */
   async getAutoReconnect(): Promise<boolean> {
     return this.#getExtendedFlag(encodeGetAutoReconnectPacket(), ExtendedCommand.AutoReconnect, 'getAutoReconnect');
   }
@@ -287,11 +302,12 @@ export class DitooClient {
     await this.sendPacket(encodeSetAutoReconnectPacket(enabled));
   }
 
-  // In minutes.
+  /** In minutes. */
   async getAutoPowerOff(): Promise<number> {
     return decodeAutoPowerOffReply(await this.exchange(encodeGetAutoPowerOffPacket(), Command.GetAutoPowerOff));
   }
 
+  /** In minutes, so 6 hours is 360. */
   async setAutoPowerOff(minutes: number): Promise<void> {
     await this.sendPacket(encodeSetAutoPowerOffPacket(minutes));
   }
@@ -300,22 +316,27 @@ export class DitooClient {
     return decodeAlarmsReply(await this.exchange(encodeGetAlarmsPacket(), Command.GetAlarms));
   }
 
+  /** Replaces the whole slot, so start from what getAlarms reports. */
   async setAlarm(alarm: AlarmConfig): Promise<void> {
     await this.sendPacket(encodeSetAlarmPacket(alarm));
   }
 
+  /** KeyboardLight.Previous, Next or Toggle. */
   async setKeyboardLight(action: number): Promise<void> {
     await this.sendPacket(encodeKeyboardLightPacket(action));
   }
 
+  /** Stopwatch.Start, Pause or Reset. */
   async setStopwatch(action: number): Promise<void> {
     await this.sendPacket(encodeStopwatchPacket(action));
   }
 
+  /** Scores 0 to 999. Off closes the scoreboard. */
   async setScoreboard(red: number, blue: number, on = true): Promise<void> {
     await this.sendPacket(encodeScoreboardPacket(red, blue, on));
   }
 
+  /** Up to 59:59. Off stops it. */
   async setCountdown(minutes: number, seconds: number, on = true): Promise<void> {
     await this.sendPacket(encodeCountdownPacket(minutes, seconds, on));
   }
@@ -324,6 +345,7 @@ export class DitooClient {
     await this.sendPacket(encodeNoiseMeterPacket(on));
   }
 
+  /** A game's id is its index in GAMES plus 1. Go starts it. */
   async startGame(id: number): Promise<void> {
     await this.sendPacket(encodeStartGamePacket(id));
   }
@@ -332,7 +354,7 @@ export class DitooClient {
     await this.sendPacket(encodeExitGamePacket());
   }
 
-  // Down, then up again.
+  /** Down, then up again. */
   async setGameKey(key: number, down: boolean): Promise<void> {
     await this.sendPacket(encodeGameKeyPacket(key, down));
   }
@@ -341,19 +363,19 @@ export class DitooClient {
     await this.sendPacket(encodeGameGoPacket());
   }
 
-  // Style 0 to 18, white by default. Keeps the 12 or 24-hour setting, as this command carries it too.
+  /** Style 0 to 18, white by default. Keeps the 12/24-hour setting. */
   async showClock(style = 0, color?: RgbColor): Promise<void> {
     assertIntRange(style, 0, MAX_CLOCK_STYLE, 'style');
     const hour24 = await this.getHour24();
     await this.sendPacket(encodeShowClockPacket(hour24, style, color));
   }
 
-  // Keeps the current brightness unless given one, as this command sets it too.
+  /** Keeps the brightness unless you pass one. */
   async showLight(color: RgbColor, brightness?: number): Promise<void> {
     await this.sendPacket(encodeShowLightPacket(color, brightness ?? (await this.getState()).brightness));
   }
 
-  // Keeps the brightness, as this command sets it too. Any show method turns the screen back on.
+  /** Any show method turns it back on. */
   async screenOff(): Promise<void> {
     await this.sendPacket(encodeScreenOffPacket((await this.getState()).brightness));
   }
@@ -362,19 +384,22 @@ export class DitooClient {
     await this.sendPacket(encodeShowCloudPacket());
   }
 
+  /** 0 to 11. Moves with sound once music plays. */
   async showVisualizer(index = 0): Promise<void> {
     await this.sendPacket(encodeShowVisualizerPacket(index));
   }
 
+  /** The Custom screen, with what saveSlot keeps. */
   async showCustom(): Promise<void> {
     await this.sendPacket(encodeShowCustomPacket());
   }
 
+  /** Raw opcode 45 bytes for other screens. */
   async setBoxMode(payload: Uint8Array): Promise<void> {
     await this.sendPacket(encodeSetBoxModePacket(payload));
   }
 
-  // Encoded frames, like encodeImageAnimation returns. One queued task, so other commands wait.
+  /** Encoded frames, like encodeImageAnimation returns. */
   async sendAnimation(animation: Uint8Array, options: UploadOptions = {}): Promise<void> {
     const packets = encodeAnimationPackets(animation);
 
@@ -405,7 +430,7 @@ export class DitooClient {
     });
   }
 
-  // Keeps encoded animation bytes on the speaker for the Custom screen, through power off. Slots 0 to 2.
+  /** Saves an animation for the Custom screen, slots 0 to 2. Survives power off. */
   async saveSlot(slot: number, animation: Uint8Array, options: SaveSlotOptions = {}): Promise<void> {
     const packets = encodeSlotPackets(slot, animation);
 
@@ -423,6 +448,7 @@ export class DitooClient {
     );
   }
 
+  /** Shows a slot on the Custom screen. */
   async showSlot(slot: number): Promise<void> {
     const select = encodeShowSlotPacket(slot);
     await this.sendPacket(encodeShowCustomPacket());
@@ -433,22 +459,22 @@ export class DitooClient {
     await this.sendPacket(encodeClearSlotPacket(slot));
   }
 
-  // Like canvas getImageData(0, 0, 16, 16).data.
+  /** Like canvas getImageData(0, 0, 16, 16).data. */
   async sendImage(pixels: PixelData, options: SendImageOptions = {}): Promise<void> {
     await this.sendAnimation(encodeImage(pixels, options), options);
   }
 
-  // One picture in a single packet, without the loading icon. Not for animations.
+  /** One picture, without the loading icon. */
   async sendStill(pixels: PixelData, options: ImageEncodeOptions = {}): Promise<void> {
     await this.sendPacket(encodeStillPacket(encodeImage(pixels, options)));
   }
 
-  // A frame can be { pixels, timeMs } for its own duration.
+  /** A frame can be { pixels, timeMs } for its own duration. */
   async sendFrames(frames: readonly (PixelData | ImageFrame)[], options: SendImageOptions = {}): Promise<void> {
     await this.sendAnimation(encodeImageAnimation(frames, options), options);
   }
 
-  // In the built-in pixel font; wider text scrolls.
+  /** In the built-in pixel font; wider text scrolls. */
   async sendText(text: string, options: SendTextOptions = {}): Promise<void> {
     await this.sendFrames(renderText(text, options), options);
   }
