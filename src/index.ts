@@ -1,3 +1,4 @@
+export { BLE_HEADER, BLE_SEQUENCE_MAX, BLE_SEQUENCE_MIN, encodeBleEnvelope, nextBleSequence } from './protocol/ble.js';
 export { bytesToHex, hexToBytes } from './protocol/hex.js';
 export {
   ACK_BYTE,
