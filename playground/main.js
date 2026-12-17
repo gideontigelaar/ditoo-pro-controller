@@ -5,8 +5,9 @@ import * as paint from './paint.js';
 import * as screen from './screen.js';
 import { $, abortUpload, getClient, log, setClient, since } from './shared.js';
 import * as text from './text.js';
+import * as tools from './tools.js';
 
-const PANELS = [device, screen, paint, images, text];
+const PANELS = [device, screen, paint, images, text, tools];
 
 let speaker;
 let leaving = false;

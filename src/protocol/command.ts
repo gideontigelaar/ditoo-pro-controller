@@ -13,6 +13,7 @@ export const Command = {
   SetAlarm: 0x43,
   SetBoxMode: 0x45,
   GetState: 0x46,
+  Tool: 0x72,
   SetBrightness: 0x74,
   Animation: 0x8b,
   // Stores pictures in a Custom slot.

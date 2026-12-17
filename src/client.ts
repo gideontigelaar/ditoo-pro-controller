@@ -46,6 +46,7 @@ import {
 } from './protocol/replies.js';
 import type { DeviceState } from './protocol/replies.js';
 import { encodeClearSlotPacket, encodeShowSlotPacket, encodeSlotPackets } from './protocol/slots.js';
+import { encodeCountdownPacket, encodeNoiseMeterPacket, encodeScoreboardPacket, encodeStopwatchPacket } from './protocol/tools.js';
 import { encodeGetTemperatureUnitPacket, encodeSetTemperatureUnitPacket } from './protocol/temperature.js';
 import type { TemperatureUnit } from './protocol/temperature.js';
 import type { Transport, Unsubscribe } from './transport/types.js';
@@ -297,6 +298,22 @@ export class DitooClient {
 
   async setKeyboardLight(action: number): Promise<void> {
     await this.sendPacket(encodeKeyboardLightPacket(action));
+  }
+
+  async setStopwatch(action: number): Promise<void> {
+    await this.sendPacket(encodeStopwatchPacket(action));
+  }
+
+  async setScoreboard(red: number, blue: number, on = true): Promise<void> {
+    await this.sendPacket(encodeScoreboardPacket(red, blue, on));
+  }
+
+  async setCountdown(minutes: number, seconds: number, on = true): Promise<void> {
+    await this.sendPacket(encodeCountdownPacket(minutes, seconds, on));
+  }
+
+  async setNoiseMeter(on: boolean): Promise<void> {
+    await this.sendPacket(encodeNoiseMeterPacket(on));
   }
 
   // Keeps the 12 or 24-hour setting, as this command carries it too.
