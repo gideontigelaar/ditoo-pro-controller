@@ -75,6 +75,8 @@ export const mount = (panel) => {
         <div class="row">
           Clock face <input type="number" min="0" max="65535" data-face />
           <button data-set-face>Set</button>
+          <button data-face-step="-1">Previous</button>
+          <button data-face-step="1">Next</button>
         </div>
       </section>
     </div>
@@ -160,7 +162,6 @@ export const mount = (panel) => {
     await client().showVisualizer(Number($('[data-visualizer]', panel).value));
     return mode();
   });
-
   const customSlot = () => Number($('[data-custom-slot]', panel).value);
   $('[data-show-slot]', panel).onclick = action('Custom slot', async () => {
     await client().showSlot(customSlot());
@@ -197,9 +198,18 @@ export const mount = (panel) => {
       return `the speaker reports ${await client().getTemperatureUnit()}`;
     });
   });
-  $('[data-set-face]', panel).onclick = action('Clock face', async () => {
-    await client().setClockFace(Number($('[data-face]', panel).value));
-    return `the speaker reports ${await client().getClockFace()}`;
+  const setFace = async (face) => {
+    await client().setClockFace(face);
+    const reported = await client().getClockFace();
+    $('[data-face]', panel).value = reported;
+    return `set ${face}, the speaker reports ${reported}`;
+  };
+  $('[data-set-face]', panel).onclick = action('Clock face', () => setFace(Number($('[data-face]', panel).value)));
+  panel.querySelectorAll('[data-face-step]').forEach((button) => {
+    button.onclick = action('Clock face', async () => {
+      const current = $('[data-face]', panel).value === '' ? await client().getClockFace() : Number($('[data-face]', panel).value);
+      return setFace(Math.max(0, current + Number(button.dataset.faceStep)));
+    });
   });
 
   $('[data-remember]', panel).onchange = action('Remember volume', async (event) => {
