@@ -32,6 +32,12 @@ export const encodeShowLightPacket = (color: RgbColor, brightness: number): Uint
   return encodePacket(Command.SetBoxMode, new Uint8Array([DisplayMode.Light, 2, r, g, b, brightness, 1, 0, 0, 0]));
 };
 
+// The light screen with its power byte at 00, which turns the screen off. Any show packet turns it back on.
+export const encodeScreenOffPacket = (brightness: number): Uint8Array => {
+  assertIntRange(brightness, 0, 100, 'brightness');
+  return encodePacket(Command.SetBoxMode, new Uint8Array([DisplayMode.Light, 2, 0, 0, 0, brightness, 0, 0, 0, 0]));
+};
+
 export const encodeShowCloudPacket = (): Uint8Array => encodePacket(Command.SetBoxMode, new Uint8Array([DisplayMode.Cloud]));
 
 // Moves with sound once music plays.

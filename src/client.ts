@@ -23,6 +23,7 @@ import { encodeSetDateTimePacket } from './protocol/datetime.js';
 import type { DeviceDateTime } from './protocol/datetime.js';
 import {
   MAX_CLOCK_STYLE,
+  encodeScreenOffPacket,
   encodeShowClockPacket,
   encodeShowCloudPacket,
   encodeShowCustomPacket,
@@ -350,6 +351,11 @@ export class DitooClient {
   // Keeps the current brightness unless given one, as this command sets it too.
   async showLight(color: RgbColor, brightness?: number): Promise<void> {
     await this.sendPacket(encodeShowLightPacket(color, brightness ?? (await this.getState()).brightness));
+  }
+
+  // Keeps the brightness, as this command sets it too. Any show method turns the screen back on.
+  async screenOff(): Promise<void> {
+    await this.sendPacket(encodeScreenOffPacket((await this.getState()).brightness));
   }
 
   async showCloud(): Promise<void> {

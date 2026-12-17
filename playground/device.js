@@ -41,6 +41,7 @@ export const mount = (panel) => {
           <input type="color" value="#ffffff" data-clock-color /> <button data-show-clock>Show</button>
         </div>
         <div class="row">Light <input type="color" value="#ffffff" data-light /> <button data-show-light>Show</button></div>
+        <div class="row"><button data-screen-off>Screen off</button> Any Show turns it back on.</div>
         <div class="row">
           Visualiser <input type="number" min="0" max="11" value="0" data-visualizer /> <button data-show-visualizer>Show</button>
         </div>
@@ -161,6 +162,7 @@ export const mount = (panel) => {
     await client().showClock(Number($('[data-clock-style]', panel).value), parseColor($('[data-clock-color]', panel).value));
     return mode();
   });
+  $('[data-screen-off]', panel).onclick = action('Screen off', () => client().screenOff());
   $('[data-show-light]', panel).onclick = action('Light', async () => {
     await client().showLight(parseColor($('[data-light]', panel).value));
     return mode();

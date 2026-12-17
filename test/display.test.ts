@@ -11,6 +11,7 @@ import {
   encodeGetHour24Packet,
   encodeGetStatePacket,
   encodeResponse,
+  encodeScreenOffPacket,
   encodeShowClockPacket,
   encodeShowCloudPacket,
   encodeShowCustomPacket,
@@ -28,6 +29,7 @@ describe('display modes', () => {
     assert.equal(payload(encodeShowClockPacket(false, 7, [0xff, 0x8c, 0x00])), '00000701000000ff8c00');
     assert.throws(() => encodeShowClockPacket(true, MAX_CLOCK_STYLE + 1), RangeError);
     assert.equal(payload(encodeShowLightPacket([0xff, 0x8c, 0x00], 100)), '0102ff8c006401000000');
+    assert.equal(payload(encodeScreenOffPacket(50)), '01020000003200000000');
     assert.equal(payload(encodeShowCloudPacket()), '02');
     assert.equal(payload(encodeShowVisualizerPacket()), '04000000000000000000');
     assert.equal(payload(encodeShowCustomPacket()), '05');
@@ -59,6 +61,12 @@ describe('display modes', () => {
 
     await client.showLight([0, 0, 255], 30);
     assert.deepEqual(transport.sent.at(-1), encodeShowLightPacket([0, 0, 255], 30));
+
+    const off = client.screenOff();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    transport.emitData(encodeResponse(Command.GetState, ACK_BYTE, hexToBytes('010000ff5000000001034200ff50000601000000286e')));
+    await off;
+    assert.deepEqual(transport.sent.at(-1), encodeScreenOffPacket(0x42));
     client.dispose();
   });
 });
