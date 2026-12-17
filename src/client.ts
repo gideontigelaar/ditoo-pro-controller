@@ -54,9 +54,9 @@ import {
 } from './protocol/replies.js';
 import type { DeviceState } from './protocol/replies.js';
 import { encodeClearSlotPacket, encodeShowSlotPacket, encodeSlotPackets } from './protocol/slots.js';
-import { encodeCountdownPacket, encodeNoiseMeterPacket, encodeScoreboardPacket, encodeStopwatchPacket } from './protocol/tools.js';
 import { encodeGetTemperatureUnitPacket, encodeSetTemperatureUnitPacket } from './protocol/temperature.js';
 import type { TemperatureUnit } from './protocol/temperature.js';
+import { encodeCountdownPacket, encodeNoiseMeterPacket, encodeScoreboardPacket, encodeStopwatchPacket } from './protocol/tools.js';
 import type { Transport, Unsubscribe } from './transport/types.js';
 
 export const DEFAULT_RESPONSE_TIMEOUT_MS = 5000;

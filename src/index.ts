@@ -124,6 +124,8 @@ export {
 } from './protocol/replies.js';
 export type { DeviceState } from './protocol/replies.js';
 export { SLOT_COUNT, encodeClearSlotPacket, encodeShowSlotPacket, encodeSlotPackets } from './protocol/slots.js';
+export { encodeGetTemperatureUnitPacket, encodeSetTemperatureUnitPacket } from './protocol/temperature.js';
+export type { TemperatureUnit } from './protocol/temperature.js';
 export { MAX_SCORE, Stopwatch, encodeCountdownPacket, encodeNoiseMeterPacket, encodeScoreboardPacket, encodeStopwatchPacket } from './protocol/tools.js';
 export type { StopwatchAction } from './protocol/tools.js';
 export { MockTransport } from './transport/mock.js';
@@ -151,5 +153,3 @@ export type {
   RequestDitooDeviceOptions,
   WebBluetoothTransportOptions,
 } from './transport/web-bluetooth.js';
-export { encodeGetTemperatureUnitPacket, encodeSetTemperatureUnitPacket } from './protocol/temperature.js';
-export type { TemperatureUnit } from './protocol/temperature.js';
