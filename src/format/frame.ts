@@ -1,7 +1,7 @@
 import { assertUint8 } from '../protocol/packet.js';
 
-// Frame: aa, length (LE16), time in ms (LE16), palette flag, color count, new colors, then
-// palette indices packed LSB first. With the flag set, the previous palette is extended.
+// Frame: aa, length (LE16), time in ms (LE16), palette flag, colour count, new colours, then palette indices packed LSB first.
+// With the flag set, the previous palette is extended.
 
 export const FRAME_HEADER_MAGIC = 0xaa;
 export const FRAME_HEADER_SIZE = 7;
@@ -216,7 +216,7 @@ export const decodePixelData = (pixelData: Uint8Array, palette: readonly RgbColo
   return out;
 };
 
-// Merges the two closest colors until the palette fits. Only a frame with 256 different pixels needs it.
+// Merges the closest colours until it fits. Only needed with 256 different pixels.
 const limitColors = (pixels: Uint8Array, palette: RgbColor[]): void => {
   while (palette.length > MAX_FRAME_COLORS) {
     let keep = 0;
@@ -273,7 +273,7 @@ export const createFrameFromRgb = (rgb: Uint8Array, timeMs = 0): Frame => {
 
   limitColors(pixels, localPalette);
 
-  // A second color keeps solid frames at 1 bpp, which every Divoom decoder reads.
+  // A second colour keeps solid frames at 1 bpp.
   const only = localPalette.length === 1 ? localPalette[0] : undefined;
 
   if (only) {

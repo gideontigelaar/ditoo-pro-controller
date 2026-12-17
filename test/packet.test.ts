@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ACK_BYTE, bytesToHex, checksum16, decodeResponse, encodePacket, encodeResponse, hexToBytes, parseResponseStream } from '../dist/index.js';
 
-// Requests and replies captured from a Ditoo Pro on firmware 306007.
+// Captured on firmware 306007.
 const FIRMWARE_REPLY = '010a000437550157ab0400a10102';
 const STATE_REPLY = '011b00044655000000ff5000000001030000ff500006010000003535cd0302';
 

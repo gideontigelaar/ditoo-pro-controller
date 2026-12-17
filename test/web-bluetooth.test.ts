@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import * as browserEntry from '../dist/index.js';
 import {
   ACK_BYTE,
   BLE_SEQUENCE_MIN,
@@ -148,6 +147,9 @@ interface FakeCharacteristic extends BluetoothCharacteristicLike {
   emitBytes(bytes: Uint8Array): void;
 }
 
+// The speaker's transport ACK for the envelope with this sequence. A written envelope has the sequence's low byte at 7.
+const ack = (sequence: number, ok = true) => encodeResponse(DITOO_BLE_TRANSPORT_ACK_OPCODE, ok ? ACK_BYTE : 0x00, new Uint8Array([sequence & 0xff, 0, 0, 0]));
+
 describe('WebBluetoothTransport', () => {
   it('passes service and name filters to requestDevice', async () => {
     let seen: BluetoothRequestOptions | undefined;
@@ -167,105 +169,51 @@ describe('WebBluetoothTransport', () => {
     });
   });
 
-  it('handshakes, wraps BLE envelopes, handles fragmented replies, and rejects NAKs', async () => {
-    let stage: 'init' | 'primer' | 'fw' | 'nak' = 'init';
-    const seenEnvelopes: Uint8Array[] = [];
-    const ack = (seq: number, ok: boolean) => encodeResponse(DITOO_BLE_TRANSPORT_ACK_OPCODE, ok ? ACK_BYTE : 0x00, new Uint8Array([seq & 0xff, 0, 0, 0]));
+  it('reassembles split replies and rejects NAKs', async () => {
+    let stage: 'primer' | 'firmware' | 'brightness' = 'primer';
 
     const fake = createFakeBleDevice((chunk, _w, notify) => {
       assert.ok(chunk.length <= 20);
 
-      if (stage === 'init') {
-        seenEnvelopes.push(chunk);
-        return;
-      }
-
-      if (stage === 'primer') {
-        seenEnvelopes.push(chunk);
-        notify.emitBytes(encodeResponse(Command.GetVolume, ACK_BYTE, new Uint8Array([9])));
-        notify.emitBytes(ack(BLE_SEQUENCE_MIN, true));
-        return;
-      }
-
-      if (stage === 'fw') {
-        seenEnvelopes.push(chunk);
-        // Send command reply in two chunks BEFORE the 0x33 ACK
-        const fw = hexToBytes('010a000437550157ab0400a10102');
-        notify.emitBytes(fw.subarray(0, 6));
-        notify.emitBytes(fw.subarray(6));
-        notify.emitBytes(ack(BLE_SEQUENCE_MIN + 1, true));
-        return;
-      }
-
-      if (stage === 'nak') {
-        notify.emitBytes(ack(BLE_SEQUENCE_MIN + 2, false));
-      }
-    });
-    const transport = new WebBluetoothTransport(fake.device, {
-      chunkDelayMs: 0,
-      ackTimeoutMs: 200,
-    });
-    const client = new DitooClient(transport, { timeoutMs: 200, interPacketDelayMs: 0 });
-    const unsolicited: number[] = [];
-    client.onResponse((r) => unsolicited.push(r.originalCommand));
-
-    // Switch stage once init chunks finish
-    const origConnect = transport.connect.bind(transport);
-    stage = 'primer';
-    const fakeWithInit = createFakeBleDevice((chunk, _w, notify) => {
-      assert.ok(chunk.length <= 20);
-
       if (stage === 'primer') {
         assert.equal(bytesToHex(chunk), bytesToHex(encodeBleEnvelope(new Uint8Array([Command.GetVolume]), BLE_SEQUENCE_MIN)));
-        stage = 'fw';
+        stage = 'firmware';
         notify.emitBytes(encodeResponse(Command.GetVolume, ACK_BYTE, new Uint8Array([9])));
-        notify.emitBytes(ack(BLE_SEQUENCE_MIN, true));
+        notify.emitBytes(ack(BLE_SEQUENCE_MIN));
         return;
       }
 
-      if (stage === 'fw') {
-        assert.equal(bytesToHex(chunk), bytesToHex(encodeBleEnvelope(new Uint8Array([0x37, 0x00]), BLE_SEQUENCE_MIN + 1)));
-        stage = 'nak';
-        const fw = hexToBytes('010a000437550157ab0400a10102');
-        notify.emitBytes(fw.subarray(0, 6));
-        notify.emitBytes(fw.subarray(6));
-        notify.emitBytes(ack(BLE_SEQUENCE_MIN + 1, true));
+      if (stage === 'firmware') {
+        assert.equal(bytesToHex(chunk), bytesToHex(encodeBleEnvelope(new Uint8Array([Command.GetFirmware, 0x00]), BLE_SEQUENCE_MIN + 1)));
+        stage = 'brightness';
+        // The reply comes in two notifications, before the envelope's ACK.
+        const reply = hexToBytes('010a000437550157ab0400a10102');
+        notify.emitBytes(reply.subarray(0, 6));
+        notify.emitBytes(reply.subarray(6));
+        notify.emitBytes(ack(BLE_SEQUENCE_MIN + 1));
         return;
       }
 
       notify.emitBytes(ack(BLE_SEQUENCE_MIN + 2, false));
     });
 
-    assert.ok(origConnect);
-    const t = new WebBluetoothTransport(fakeWithInit.device, {
-      chunkDelayMs: 0,
-      ackTimeoutMs: 200,
-    });
-    const c = new DitooClient(t, { timeoutMs: 200, interPacketDelayMs: 0 });
-    c.onResponse((r) => unsolicited.push(r.originalCommand));
+    const transport = new WebBluetoothTransport(fake.device, { ackTimeoutMs: 200 });
+    const client = new DitooClient(transport, { timeoutMs: 200, interPacketDelayMs: 0 });
+    const unsolicited: number[] = [];
+    client.onResponse((reply) => unsolicited.push(reply.originalCommand));
 
-    await c.connect();
-    const reassembledInit = new Uint8Array(seenEnvelopes.reduce((sum, b) => sum + b.length, 0));
-    let pos = 0;
-
-    for (const part of seenEnvelopes) {
-      reassembledInit.set(part, pos);
-      pos += part.length;
-    }
+    await client.connect();
     assert.deepEqual(unsolicited, []);
 
-    assert.deepEqual(await c.getFirmware(), [306007]);
-    await assert.rejects(() => c.setBrightness(10), /rejected/);
+    assert.deepEqual(await client.getFirmware(), [306007]);
+    await assert.rejects(() => client.setBrightness(10), /rejected/);
 
-    fakeWithInit.disconnect();
-    assert.equal(c.connected, false);
-    c.dispose();
+    fake.disconnect();
+    assert.equal(client.connected, false);
     client.dispose();
   });
 
   it('defaults chunkDelayMs to 0 and swallows late primer replies', async () => {
-    const ack = (seq: number) => encodeResponse(DITOO_BLE_TRANSPORT_ACK_OPCODE, ACK_BYTE, new Uint8Array([seq & 0xff, 0, 0, 0]));
-
     let firstWrite = true;
     const fake = createFakeBleDevice((chunk, _w, notify) => {
       if (firstWrite) {
@@ -300,7 +248,7 @@ describe('WebBluetoothTransport', () => {
 
   it('completes primer cleanly when sequence is deduplicated (no 0x09 reply)', async () => {
     const fake = createFakeBleDevice((_chunk, _w, notify) => {
-      notify.emitBytes(encodeResponse(DITOO_BLE_TRANSPORT_ACK_OPCODE, ACK_BYTE, new Uint8Array([BLE_SEQUENCE_MIN & 0xff, 0, 0, 0])));
+      notify.emitBytes(ack(BLE_SEQUENCE_MIN));
     });
     const t = new WebBluetoothTransport(fake.device, {
       ackTimeoutMs: 500,
@@ -314,7 +262,7 @@ describe('WebBluetoothTransport', () => {
 
   it('reports a dropped link once, rejects pending replies, and reconnects', async () => {
     const fake = createFakeBleDevice((chunk, _w, notify) => {
-      notify.emitBytes(encodeResponse(DITOO_BLE_TRANSPORT_ACK_OPCODE, ACK_BYTE, new Uint8Array([chunk[7] ?? 0, 0, 0, 0])));
+      notify.emitBytes(ack(chunk[7] ?? 0));
     });
     const t = new WebBluetoothTransport(fake.device, { ackTimeoutMs: 300, primerSettleMs: 0 });
     const c = new DitooClient(t, { timeoutMs: 2000 });
@@ -341,7 +289,7 @@ describe('WebBluetoothTransport', () => {
   it('writes larger chunks when asked and rejects sizes over 512', async () => {
     const fake = createFakeBleDevice((chunk, _w, notify) => {
       if (chunk[0] === 0xfe) {
-        notify.emitBytes(encodeResponse(DITOO_BLE_TRANSPORT_ACK_OPCODE, ACK_BYTE, new Uint8Array([chunk[7] ?? 0, 0, 0, 0])));
+        notify.emitBytes(ack(chunk[7] ?? 0));
       }
     });
     const transport = new WebBluetoothTransport(fake.device, { chunkSize: 180, primerSettleMs: 0 });
@@ -376,7 +324,7 @@ describe('WebBluetoothTransport', () => {
 
   it('falls back to writes with a response where writes without one are not supported', async () => {
     const fake = createFakeBleDevice((chunk, _w, notify) => {
-      notify.emitBytes(encodeResponse(DITOO_BLE_TRANSPORT_ACK_OPCODE, ACK_BYTE, new Uint8Array([chunk[7] ?? 0, 0, 0, 0])));
+      notify.emitBytes(ack(chunk[7] ?? 0));
     });
     let refused = 0;
     fake.writeChar.writeValueWithoutResponse = async () => {

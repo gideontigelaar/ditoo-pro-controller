@@ -108,14 +108,14 @@ describe('16x16 frame format', () => {
       [4, 0, 0],
     ];
     const pixels = new Uint8Array(PIXEL_COUNT * 3);
-    // First three palette indices: 5? No, 5 colors -> indices 4, 2, 1 (0b100, 0b010, 0b001)
+    // Five colours take 3 bits a pixel. The first three pixels are colours 4, 2 and 1, the rest colour 0.
     pixels[0] = 4;
     pixels[3] = 2;
     pixels[6] = 1;
 
     const packed = encodePixelData(pixels, palette);
     assert.equal(packed.length, 96);
-    // bits: 100 | (010 << 3) | (001 << 6) = 0b01_010_100 = 0x54, next bit 0
+    // From the lowest bit up: 0b01_010_100 is 0x54, and the top bit of the 1 starts the next byte.
     assert.equal(packed[0], 0x54);
     assert.equal(packed[1], 0x00);
 
@@ -130,7 +130,7 @@ describe('16x16 frame format', () => {
   });
 
   it('encodes and decodes 256-color frames with wrapped colorCount=0', () => {
-    // Files can hold 256 colors; only frames made for the speaker stop at 255.
+    // Files can hold 256 colours; only frames made for the speaker stop at 255.
     const pixels = new Uint8Array(PIXEL_COUNT * 3);
     const localPalette: RgbColor[] = [];
 

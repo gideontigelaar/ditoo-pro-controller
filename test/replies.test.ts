@@ -27,7 +27,6 @@ import {
   hexToBytes,
 } from '../dist/index.js';
 
-// Replies captured from a Ditoo Pro on firmware 306007.
 const reply = (command: number, dataHex: string, ack = ACK_BYTE) => decodeResponse(encodeResponse(command, ack, hexToBytes(dataHex)));
 
 describe('queries', () => {
@@ -41,6 +40,7 @@ describe('queries', () => {
 
 describe('replies', () => {
   it('decode firmware, state and volume', () => {
+    // Captured on firmware 306007.
     assert.deepEqual(decodeFirmwareReply(reply(Command.GetFirmware, '0157ab0400')), [306007]);
 
     const state = decodeStateReply(reply(Command.GetState, '000000ff5000000001030000ff50000601000000286e'));

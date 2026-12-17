@@ -16,7 +16,7 @@ import {
   hexToBytes,
 } from '../dist/index.js';
 
-// The ten slots as a Ditoo Pro on firmware 306007 reported them: slot 0 at 13:37, the rest unset.
+// Ten slots from firmware 306007: slot 0 at 13:37, the rest unset.
 const ALARMS =
   '00000d25000000000064' +
   '01000000000201000032' +

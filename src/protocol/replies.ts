@@ -20,7 +20,7 @@ export const assertReply = (response: DeviceResponse, command: number, label: st
   }
 };
 
-// A count, then a LE32 version each: 01 57 ab 04 00 is 306007.
+// A count, then an LE32 version each: 01 57 ab 04 00 is 306007.
 export const decodeFirmwareReply = (response: DeviceResponse): number[] => {
   assertReply(response, Command.GetFirmware, 'getFirmware');
   const d = response.data;

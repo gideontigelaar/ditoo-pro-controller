@@ -240,7 +240,7 @@ export class WebBluetoothTransport implements Transport {
       try {
         await notifyChar.stopNotifications();
       } catch {
-        // Ignore teardown errors if the device already dropped.
+        // The speaker may have dropped the link already.
       }
     }
 
