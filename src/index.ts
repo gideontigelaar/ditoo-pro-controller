@@ -91,3 +91,26 @@ export {
 export type { DeviceState } from './protocol/replies.js';
 export { MockTransport } from './transport/mock.js';
 export type { DataHandler, DisconnectHandler, Transport, Unsubscribe } from './transport/types.js';
+export {
+  DEFAULT_BLE_ACK_TIMEOUT_MS,
+  DEFAULT_BLE_CHUNK_DELAY_MS,
+  DEFAULT_BLE_CHUNK_SIZE,
+  DEFAULT_BLE_PRIMER_SETTLE_MS,
+  DITOO_BLE_NOTIFY_UUID,
+  DITOO_BLE_SERVICE_UUID,
+  DITOO_BLE_TRANSPORT_ACK_OPCODE,
+  DITOO_BLE_WRITE_UUID,
+  MAX_BLE_CHUNK_SIZE,
+  WebBluetoothTransport,
+  requestDitooDevice,
+} from './transport/web-bluetooth.js';
+export type {
+  BluetoothCharacteristicLike,
+  BluetoothDeviceLike,
+  BluetoothGattServerLike,
+  BluetoothLike,
+  BluetoothRequestOptions,
+  BluetoothServiceLike,
+  RequestDitooDeviceOptions,
+  WebBluetoothTransportOptions,
+} from './transport/web-bluetooth.js';

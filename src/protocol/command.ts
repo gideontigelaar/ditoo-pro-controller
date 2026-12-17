@@ -5,6 +5,8 @@ export const Command = {
   SetDateTime: 0x18,
   KeyboardLight: 0x23,
   Hour24: 0x2d,
+  // The speaker's ACK for each BLE envelope.
+  TransportAck: 0x33,
   GetFirmware: 0x37,
   GetAlarms: 0x42,
   SetAlarm: 0x43,
