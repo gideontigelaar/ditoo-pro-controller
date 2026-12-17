@@ -1,15 +1,9 @@
 # Ditoo Pro Controller
-Controls a Divoom Ditoo Pro from the browser over Web Bluetooth, without the Divoom app: pictures, animations, text, the clock, tools, games and the app's settings. It has no dependencies.
+Controls a Divoom Ditoo Pro from the browser over Web Bluetooth, without the Divoom app: pictures, animations, text, the clock, tools, games and the app's settings. It has no dependencies and comes with TypeScript types.
 
 ## Use it
-From GitHub, which builds it on install:
 ```bash
-npm install github:gideontigelaar/ditoo-pro-controller
-```
-
-Or from a folder next to your project, after `npm run build` in that folder:
-```bash
-npm install ../ditoo-pro-controller
+npm install ditoo-pro-controller
 ```
 
 It runs in browsers with Web Bluetooth: Chrome, Edge and other Chromium browsers on Windows, macOS, ChromeOS and Android, on https or localhost. On Linux, turn on `chrome://flags/#enable-experimental-web-platform-features` first. Safari and Firefox don't have Web Bluetooth.
@@ -34,7 +28,9 @@ await client.sendImage(canvas.getContext('2d').getImageData(0, 0, 16, 16).data);
 await client.sendText('Hello');
 ```
 
-Commands run one at a time in the order they were made, and an upload is one command, so status reads wait until it is done. Uploads take `onProgress` and an `AbortSignal`.
+Commands run one at a time in the order they were made, and an upload is one command, so status reads wait until it is done. Uploads take `onProgress` and an `AbortSignal`. A command rejects when the speaker refuses it, doesn't answer in time or the link drops.
+
+For tests without a speaker, `MockTransport` records what the client sends and plays back replies.
 
 ## What it does
 | | Methods | Status |
@@ -64,7 +60,7 @@ Uploads show until you switch screens. `saveSlot` keeps an animation on the spea
 Pictures use at most 255 colours a frame, as the speaker shows a frame with 256 as scattered pixels. A full 16x16 gradient loses one shade for that.
 
 ## Playground
-Pages to try everything on the speaker: settings, test patterns, a paint grid, images and GIFs, text, tools and games. Needs Node.js 22.23.4 or newer.
+Pages to try everything on the speaker: settings, test patterns, a paint grid, images and GIFs, text, tools and games. Needs Node.js 22.23.4 or newer. In a clone of this repository:
 ```bash
 npm install
 npm run dev

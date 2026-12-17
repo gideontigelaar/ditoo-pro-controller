@@ -1,12 +1,8 @@
 {
   "name": "ditoo-pro-controller",
-  "private": true,
   "type": "module",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Control a Divoom Ditoo Pro from the browser over Web Bluetooth",
-  "engines": {
-    "node": ">=22.23.4"
-  },
   "sideEffects": false,
   "exports": {
     ".": {
@@ -15,7 +11,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "src"
   ],
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
@@ -23,10 +20,32 @@
     "check": "tsc --noEmit",
     "test": "npm run build && tsc -p tsconfig.test.json && node --test \"test/**/*.test.ts\"",
     "prepare": "npm run build",
-    "dev": "node scripts/dev.js"
+    "dev": "node scripts/dev.js",
+    "prepublishOnly": "npm test"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2"
-  }
+  },
+  "license": "MIT",
+  "author": "Gideon Tigelaar",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gideontigelaar/ditoo-pro-controller.git"
+  },
+  "homepage": "https://github.com/gideontigelaar/ditoo-pro-controller#readme",
+  "bugs": {
+    "url": "https://github.com/gideontigelaar/ditoo-pro-controller/issues"
+  },
+  "keywords": [
+    "divoom",
+    "ditoo",
+    "ditoo-pro",
+    "pixel-art",
+    "led-matrix",
+    "web-bluetooth",
+    "bluetooth-le"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts"
 }
