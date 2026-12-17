@@ -68,6 +68,15 @@ export type { ImageEncodeOptions, ImageFrame, PixelData } from './format/image.j
 export { GLYPH_HEIGHT, glyphColumns } from './format/font.js';
 export { DEFAULT_MAX_TEXT_FRAMES, DEFAULT_TEXT_FRAME_MS, measureText, renderText } from './format/text.js';
 export type { TextOptions } from './format/text.js';
+export {
+  DisplayMode,
+  encodeShowClockPacket,
+  encodeShowCloudPacket,
+  encodeShowCustomPacket,
+  encodeShowLightPacket,
+  encodeShowVisualizerPacket,
+} from './protocol/display.js';
+export type { DisplayModeValue } from './protocol/display.js';
 export { deviceDateTime, encodeDateTimePayload, encodeSetDateTimePacket } from './protocol/datetime.js';
 export type { DeviceDateTime } from './protocol/datetime.js';
 export {

@@ -44,6 +44,7 @@ Commands run one at a time in the order they were made, and an upload is one com
 | Clock | `setDateTime`, `getHour24`, `setHour24`, `getClockFace`, `setClockFace` | Reads tested |
 | App settings | `getRememberVolume`, `setRememberVolume`, `getAutoReconnect`, `setAutoReconnect` | Reads tested |
 | Alarms | `getAlarms`, `setAlarm` | Reads tested |
+| Display | `showClock`, `showLight`, `showCloud`, `showVisualizer`, `showCustom` | Tested |
 | Temperature unit | `getTemperatureUnit`, `setTemperatureUnit` | From the references |
 | Keyboard light | `setKeyboardLight` with `Previous`, `Next` or `Toggle` | From the references |
 | Anything else | `setBoxMode`, `sendPacket`, `exchange` | Raw bytes |

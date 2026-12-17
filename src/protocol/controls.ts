@@ -29,5 +29,5 @@ export const encodeGetFirmwarePacket = (): Uint8Array => encodePacket(Command.Ge
 // Includes the display mode and brightness.
 export const encodeGetStatePacket = (): Uint8Array => encodePacket(Command.GetState);
 
-// Raw bytes, as the layouts differ between models and aren't confirmed for the Ditoo Pro.
+// Raw bytes, for display variants that display.ts doesn't cover.
 export const encodeSetBoxModePacket = (payload: Uint8Array): Uint8Array => encodePacket(Command.SetBoxMode, payload);

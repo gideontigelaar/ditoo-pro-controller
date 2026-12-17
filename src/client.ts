@@ -1,5 +1,6 @@
 import { decodeAlarmsReply, encodeGetAlarmsPacket, encodeSetAlarmPacket } from './protocol/alarm.js';
 import type { AlarmConfig } from './protocol/alarm.js';
+import type { RgbColor } from './format/frame.js';
 import { encodeImage, encodeImageAnimation } from './format/image.js';
 import type { ImageEncodeOptions, ImageFrame, PixelData } from './format/image.js';
 import { renderText } from './format/text.js';
@@ -18,6 +19,7 @@ import {
 } from './protocol/controls.js';
 import { encodeSetDateTimePacket } from './protocol/datetime.js';
 import type { DeviceDateTime } from './protocol/datetime.js';
+import { encodeShowClockPacket, encodeShowCloudPacket, encodeShowCustomPacket, encodeShowLightPacket, encodeShowVisualizerPacket } from './protocol/display.js';
 import {
   ExtendedCommand,
   encodeGetAutoReconnectPacket,
@@ -307,6 +309,28 @@ export class DitooClient {
 
   async setKeyboardLight(action: number): Promise<void> {
     await this.sendPacket(encodeKeyboardLightPacket(action));
+  }
+
+  // Keeps the 12 or 24-hour setting, as this command carries it too.
+  async showClock(): Promise<void> {
+    await this.sendPacket(encodeShowClockPacket(await this.getHour24()));
+  }
+
+  // Keeps the current brightness unless given one, as this command sets it too.
+  async showLight(color: RgbColor, brightness?: number): Promise<void> {
+    await this.sendPacket(encodeShowLightPacket(color, brightness ?? (await this.getState()).brightness));
+  }
+
+  async showCloud(): Promise<void> {
+    await this.sendPacket(encodeShowCloudPacket());
+  }
+
+  async showVisualizer(index = 0): Promise<void> {
+    await this.sendPacket(encodeShowVisualizerPacket(index));
+  }
+
+  async showCustom(): Promise<void> {
+    await this.sendPacket(encodeShowCustomPacket());
   }
 
   async setBoxMode(payload: Uint8Array): Promise<void> {

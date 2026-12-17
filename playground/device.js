@@ -1,5 +1,5 @@
 import { AlarmDay, KeyboardLight, MAX_BRIGHTNESS, MAX_VOLUME, bytesToHex } from '../dist/index.js';
-import { $, action, getClient } from './shared.js';
+import { $, action, getClient, parseColor } from './shared.js';
 
 export const title = 'Device';
 
@@ -20,6 +20,18 @@ export const mount = (panel) => {
       <h3>About</h3>
       <div class="row"><button data-read>Read everything</button></div>
       <dl data-info></dl>
+    </section>
+    <section>
+      <h3>Display</h3>
+      <div class="row">
+        <button data-show="Clock">Clock</button>
+        <button data-show="Cloud">Cloud</button>
+        <button data-show="Custom">Custom</button>
+      </div>
+      <div class="row">Light <input type="color" value="#ffffff" data-light /> <button data-show-light>Show</button></div>
+      <div class="row">
+        Visualiser <input type="number" min="0" max="255" value="0" data-visualizer /> <button data-show-visualizer>Show</button>
+      </div>
     </section>
     <section>
       <h3>Sound and light</h3>
@@ -104,6 +116,23 @@ export const mount = (panel) => {
       ['State bytes', bytesToHex(state.data)],
     ]);
     return `firmware ${firmware.join(', ')}, brightness ${state.brightness}, volume ${volume}`;
+  });
+
+  const mode = async () => `the speaker reports mode ${(await client().getState()).mode}`;
+  panel.querySelectorAll('[data-show]').forEach((button) => {
+    const name = button.dataset.show;
+    button.onclick = action(name, async () => {
+      await client()[`show${name}`]();
+      return mode();
+    });
+  });
+  $('[data-show-light]', panel).onclick = action('Light', async () => {
+    await client().showLight(parseColor($('[data-light]', panel).value));
+    return mode();
+  });
+  $('[data-show-visualizer]', panel).onclick = action('Visualiser', async () => {
+    await client().showVisualizer(Number($('[data-visualizer]', panel).value));
+    return mode();
   });
 
   $('[data-brightness]', panel).onchange = action('Brightness', async (event) => {

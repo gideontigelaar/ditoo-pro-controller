@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import {
+  ACK_BYTE,
+  Command,
+  DisplayMode,
+  DitooClient,
+  MockTransport,
+  bytesToHex,
+  encodeGetHour24Packet,
+  encodeGetStatePacket,
+  encodeResponse,
+  encodeShowClockPacket,
+  encodeShowCloudPacket,
+  encodeShowCustomPacket,
+  encodeShowLightPacket,
+  encodeShowVisualizerPacket,
+  hexToBytes,
+} from '../dist/index.js';
+
+// The opcode 45 payload of a packet.
+const payload = (packet: Uint8Array) => bytesToHex(packet.subarray(4, packet.length - 3));
+
+describe('display modes', () => {
+  it('send the bytes the speaker switched on', () => {
+    assert.equal(payload(encodeShowClockPacket(true)), '00010001000000');
+    assert.equal(payload(encodeShowClockPacket(false)), '00000001000000');
+    assert.equal(payload(encodeShowLightPacket([0xff, 0x8c, 0x00], 100)), '0102ff8c006401000000');
+    assert.equal(payload(encodeShowCloudPacket()), '02');
+    assert.equal(payload(encodeShowVisualizerPacket()), '04000000000000000000');
+    assert.equal(payload(encodeShowCustomPacket()), '05');
+    assert.equal(encodeShowCustomPacket()[3], Command.SetBoxMode);
+    assert.throws(() => encodeShowLightPacket([0, 0, 0], 101), RangeError);
+    assert.throws(() => encodeShowLightPacket([256, 0, 0], 50), RangeError);
+    assert.deepEqual(Object.values(DisplayMode), [0, 1, 2, 4, 5]);
+  });
+
+  it('keep the clock format and brightness the speaker already has', async () => {
+    const transport = new MockTransport();
+    const client = new DitooClient(transport, { timeoutMs: 200 });
+    await client.connect();
+
+    const clock = client.showClock();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.deepEqual(transport.sent.at(-1), encodeGetHour24Packet());
+    transport.emitData(encodeResponse(Command.Hour24, ACK_BYTE, new Uint8Array([0])));
+    await clock;
+    assert.deepEqual(transport.sent.at(-1), encodeShowClockPacket(false));
+
+    const light = client.showLight([255, 0, 0]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.deepEqual(transport.sent.at(-1), encodeGetStatePacket());
+    transport.emitData(encodeResponse(Command.GetState, ACK_BYTE, hexToBytes('010000ff5000000001034200ff50000601000000286e')));
+    await light;
+    assert.deepEqual(transport.sent.at(-1), encodeShowLightPacket([255, 0, 0], 0x42));
+
+    await client.showLight([0, 0, 255], 30);
+    assert.deepEqual(transport.sent.at(-1), encodeShowLightPacket([0, 0, 255], 30));
+    client.dispose();
+  });
+});
