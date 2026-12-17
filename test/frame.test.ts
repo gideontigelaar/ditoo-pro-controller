@@ -1,0 +1,173 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import {
+  FRAME_HEADER_SIZE,
+  PIXEL_COUNT,
+  bitsPerPixel,
+  createFrameFromRgb,
+  decodeAnimation,
+  decodeFrame,
+  encodeAnimation,
+  encodeFrame,
+  encodePixelData,
+} from '../dist/index.js';
+import type { RgbColor } from '../dist/index.js';
+
+describe('16x16 frame format', () => {
+  it('computes bitsPerPixel for 1..256 colors', () => {
+    assert.equal(bitsPerPixel(1), 0);
+    assert.equal(bitsPerPixel(2), 1);
+    assert.equal(bitsPerPixel(3), 2);
+    assert.equal(bitsPerPixel(4), 2);
+    assert.equal(bitsPerPixel(5), 3);
+    assert.equal(bitsPerPixel(8), 3);
+    assert.equal(bitsPerPixel(9), 4);
+    assert.equal(bitsPerPixel(16), 4);
+    assert.equal(bitsPerPixel(17), 5);
+    assert.equal(bitsPerPixel(64), 6);
+    assert.equal(bitsPerPixel(128), 7);
+    assert.equal(bitsPerPixel(129), 8);
+    assert.equal(bitsPerPixel(256), 8);
+    assert.throws(() => bitsPerPixel(0));
+    assert.throws(() => bitsPerPixel(257));
+  });
+
+  it('round-trips a single-color frame with 0 pixel bytes', () => {
+    const pixels = new Uint8Array(PIXEL_COUNT * 3);
+
+    for (let i = 0; i < PIXEL_COUNT; i += 1) {
+      pixels[i * 3] = 0x10;
+      pixels[i * 3 + 1] = 0x20;
+      pixels[i * 3 + 2] = 0x30;
+    }
+
+    const encoded = encodeFrame({
+      timeMs: 100,
+      reusePalette: false,
+      localPalette: [[0x10, 0x20, 0x30]],
+      pixels,
+    });
+    assert.equal(encoded.length, FRAME_HEADER_SIZE + 3);
+
+    const decoded = decodeFrame(encoded);
+    assert.equal(decoded.nextOffset, encoded.length);
+    assert.equal(decoded.frame.timeMs, 100);
+    assert.equal(decoded.frame.reusePalette, false);
+    assert.deepEqual(decoded.frame.localPalette, [[0x10, 0x20, 0x30]]);
+    assert.deepEqual(decoded.frame.pixels, pixels);
+  });
+
+  it('pads solid images to two colors so they encode at 1 bpp', () => {
+    const black = new Uint8Array(PIXEL_COUNT * 3);
+    const blackFrame = createFrameFromRgb(black);
+    assert.deepEqual(blackFrame.localPalette, [
+      [0, 0, 0],
+      [255, 255, 255],
+    ]);
+    const encoded = encodeFrame(blackFrame);
+    assert.equal(encoded.length, FRAME_HEADER_SIZE + 2 * 3 + PIXEL_COUNT / 8);
+    assert.deepEqual(decodeFrame(encoded).frame.pixels, black);
+
+    const red = new Uint8Array(PIXEL_COUNT * 3);
+
+    for (let i = 0; i < PIXEL_COUNT; i += 1) {
+      red[i * 3] = 255;
+    }
+
+    assert.deepEqual(createFrameFromRgb(red).localPalette, [
+      [255, 0, 0],
+      [0, 0, 0],
+    ]);
+  });
+
+  it('packs odd bit widths LSB-first (3 bpp)', () => {
+    const palette: RgbColor[] = [
+      [0, 0, 0],
+      [1, 0, 0],
+      [2, 0, 0],
+      [3, 0, 0],
+      [4, 0, 0],
+    ];
+    const pixels = new Uint8Array(PIXEL_COUNT * 3);
+    // First three palette indices: 5? No, 5 colors -> indices 4, 2, 1 (0b100, 0b010, 0b001)
+    pixels[0] = 4;
+    pixels[3] = 2;
+    pixels[6] = 1;
+
+    const packed = encodePixelData(pixels, palette);
+    assert.equal(packed.length, 96);
+    // bits: 100 | (010 << 3) | (001 << 6) = 0b01_010_100 = 0x54, next bit 0
+    assert.equal(packed[0], 0x54);
+    assert.equal(packed[1], 0x00);
+
+    const encoded = encodeFrame({
+      timeMs: 50,
+      reusePalette: false,
+      localPalette: palette,
+      pixels,
+    });
+    const decoded = decodeFrame(encoded);
+    assert.deepEqual(decoded.frame.pixels, pixels);
+  });
+
+  it('encodes and decodes 256-color frames with wrapped colorCount=0', () => {
+    const pixels = new Uint8Array(PIXEL_COUNT * 3);
+
+    for (let i = 0; i < PIXEL_COUNT; i += 1) {
+      pixels[i * 3] = i;
+      pixels[i * 3 + 1] = 255 - i;
+      pixels[i * 3 + 2] = (i * 3) & 0xff;
+    }
+
+    const frame = createFrameFromRgb(pixels, 250);
+    assert.equal(frame.localPalette.length, 256);
+
+    const encoded = encodeFrame(frame);
+    assert.equal(encoded[6], 0);
+    assert.equal(encoded.length, FRAME_HEADER_SIZE + 256 * 3 + 256);
+
+    const decoded = decodeFrame(encoded);
+    assert.equal(decoded.frame.localPalette.length, 256);
+    assert.deepEqual(decoded.frame.pixels, pixels);
+  });
+
+  it('round-trips multi-frame animations reusing the previous palette', () => {
+    const baseColor: RgbColor = [0, 0, 0];
+    const extraColor: RgbColor = [255, 128, 0];
+
+    const pixels1 = new Uint8Array(PIXEL_COUNT * 3);
+    const pixels2 = new Uint8Array(PIXEL_COUNT * 3);
+    pixels2[0] = extraColor[0];
+    pixels2[1] = extraColor[1];
+    pixels2[2] = extraColor[2];
+
+    const animationBytes = encodeAnimation([
+      { timeMs: 100, reusePalette: false, localPalette: [baseColor], pixels: pixels1 },
+      { timeMs: 200, reusePalette: true, localPalette: [extraColor], pixels: pixels2 },
+    ]);
+
+    const decoded = decodeAnimation(animationBytes);
+    assert.equal(decoded.length, 2);
+    assert.deepEqual(decoded[0]?.palette, [baseColor]);
+    assert.equal(decoded[1]?.reusePalette, true);
+    assert.deepEqual(decoded[1]?.localPalette, [extraColor]);
+    assert.deepEqual(decoded[1]?.palette, [baseColor, extraColor]);
+    assert.deepEqual(decoded[1]?.pixels, pixels2);
+  });
+
+  it('rejects bad magic, length mismatch, missing colors, and truncation', () => {
+    const pixels = new Uint8Array(PIXEL_COUNT * 3);
+    const valid = encodeFrame(createFrameFromRgb(pixels, 10));
+
+    const badMagic = new Uint8Array(valid);
+    badMagic[0] = 0xbb;
+    assert.throws(() => decodeFrame(badMagic));
+
+    const badLength = new Uint8Array(valid);
+    badLength[1] = (badLength[1] ?? 0) + 1;
+    assert.throws(() => decodeFrame(badLength));
+
+    assert.throws(() => decodeFrame(valid.subarray(0, valid.length - 1)));
+    assert.throws(() => encodePixelData(pixels, [[255, 0, 0]]));
+  });
+});

@@ -23,6 +23,24 @@ export {
   encodeSetHour24Packet,
   encodeSetVolumePacket,
 } from './protocol/controls.js';
+export {
+  FRAME_HEADER_MAGIC,
+  FRAME_HEADER_SIZE,
+  MATRIX_HEIGHT,
+  MATRIX_WIDTH,
+  PIXEL_COUNT,
+  bitsPerPixel,
+  createFrameFromRgb,
+  decodeAnimation,
+  decodeFrame,
+  decodeFrameHeader,
+  decodePixelData,
+  encodeAnimation,
+  encodeFrame,
+  encodeFrameHeader,
+  encodePixelData,
+} from './format/frame.js';
+export type { DecodedFrame, Frame, FrameHeader, FrameInput, RgbColor } from './format/frame.js';
 export { deviceDateTime, encodeDateTimePayload, encodeSetDateTimePacket } from './protocol/datetime.js';
 export type { DeviceDateTime } from './protocol/datetime.js';
 export {
