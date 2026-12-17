@@ -125,3 +125,5 @@ export type {
   RequestDitooDeviceOptions,
   WebBluetoothTransportOptions,
 } from './transport/web-bluetooth.js';
+export { encodeGetTemperatureUnitPacket, encodeSetTemperatureUnitPacket } from './protocol/temperature.js';
+export type { TemperatureUnit } from './protocol/temperature.js';

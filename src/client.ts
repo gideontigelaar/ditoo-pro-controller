@@ -38,6 +38,8 @@ import {
   decodeVolumeReply,
 } from './protocol/replies.js';
 import type { DeviceState } from './protocol/replies.js';
+import { encodeGetTemperatureUnitPacket, encodeSetTemperatureUnitPacket } from './protocol/temperature.js';
+import type { TemperatureUnit } from './protocol/temperature.js';
 import type { Transport, Unsubscribe } from './transport/types.js';
 
 export const DEFAULT_RESPONSE_TIMEOUT_MS = 5000;
@@ -252,6 +254,15 @@ export class DitooClient {
   // Now by default.
   async setDateTime(dt: DeviceDateTime | Date = new Date()): Promise<void> {
     await this.sendPacket(encodeSetDateTimePacket(dt));
+  }
+
+  async getTemperatureUnit(): Promise<TemperatureUnit> {
+    const reply = await this.exchange(encodeGetTemperatureUnitPacket(), Command.TemperatureUnit);
+    return decodeFlagReply(reply, Command.TemperatureUnit, 'getTemperatureUnit') ? 'fahrenheit' : 'celsius';
+  }
+
+  async setTemperatureUnit(unit: TemperatureUnit): Promise<void> {
+    await this.sendPacket(encodeSetTemperatureUnitPacket(unit));
   }
 
   async getClockFace(): Promise<number> {
