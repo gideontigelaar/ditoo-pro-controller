@@ -38,7 +38,8 @@ const connect = async (choose = false) => {
 
     previous?.dispose();
     const chunkSize = Number($('#chunk-size').value);
-    const client = new DitooClient(new WebBluetoothTransport(speaker, { chunkSize }));
+    const writeWithoutResponse = $('#no-response').checked;
+    const client = new DitooClient(new WebBluetoothTransport(speaker, { chunkSize, writeWithoutResponse }));
     client.onDisconnect(() => linkClosed(client));
     setClient(client);
 
@@ -46,7 +47,8 @@ const connect = async (choose = false) => {
     const started = performance.now();
     await client.connect();
     status(`Connected to ${speaker.name ?? 'speaker'}`);
-    log(`Connected to ${speaker.name ?? 'speaker'} in ${since(started)}, writing ${chunkSize} bytes at a time`, 'ok');
+    const how = `${chunkSize} bytes at a time${writeWithoutResponse ? ', without responses' : ''}`;
+    log(`Connected to ${speaker.name ?? 'speaker'} in ${since(started)}, writing ${how}`, 'ok');
   } catch (error) {
     status('Not connected');
     log(`Connect: ${error.message}`, 'error');
@@ -112,9 +114,9 @@ $('#disconnect').onclick = async () => {
   await getClient()?.disconnect();
 };
 $('#abort').onclick = abortUpload;
-$('#chunk-size').onchange = () => {
+$('#no-response').onchange = $('#chunk-size').onchange = () => {
   if (getClient()?.connected) {
-    log('The new write size applies after reconnecting');
+    log('The new write settings apply after reconnecting');
   }
 };
 $('#clear-log').onclick = () => $('#log').replaceChildren();

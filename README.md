@@ -77,5 +77,5 @@ npm run check   # check the types
 
 ## How it talks to the speaker
 - Bluetooth LE service `49535343-fe7d-4ae5-8fa9-9fafd205e455`: packets go to characteristic `...8841-43f4-a8d4-ecbe34729bb3`, replies come from `...1e4d-4bd9-ba61-23c647249616`.
-- Each command is an opcode and payload in an envelope, `fe ef aa 55`, length, sequence, payload and checksum, written 20 bytes at a time. The speaker confirms every envelope with a transport ACK, opcode `33`.
+- Each command is an opcode and payload in an envelope, `fe ef aa 55`, length, sequence, payload and checksum, written 20 bytes at a time. The speaker confirms every envelope with a transport ACK, opcode `33`. `chunkSize` and `writeWithoutResponse` on the transport can make uploads faster; try them in the playground first.
 - Pictures are 16x16 frames: `aa`, length, time, palette, then a palette index per pixel. Opcode `8b` uploads them in 256-byte chunks.

@@ -53,6 +53,7 @@ const createFakeBleDevice = (onWrite: (chunk: Uint8Array, writeChar: FakeCharact
   const deviceEvents = new FakeEventTarget();
   const notifyEvents = new FakeEventTarget();
   const writes: Uint8Array[] = [];
+  const unanswered: number[] = [];
 
   const notifyChar: FakeCharacteristic = {
     value: null,
@@ -80,6 +81,10 @@ const createFakeBleDevice = (onWrite: (chunk: Uint8Array, writeChar: FakeCharact
       const copy = new Uint8Array(chunk);
       writes.push(copy);
       onWrite(copy, writeChar, notifyChar);
+    },
+    async writeValueWithoutResponse(chunk: Uint8Array<ArrayBuffer>) {
+      unanswered.push(chunk.length);
+      await writeChar.writeValueWithResponse(chunk);
     },
     async startNotifications() {
       return writeChar;
@@ -134,7 +139,7 @@ const createFakeBleDevice = (onWrite: (chunk: Uint8Array, writeChar: FakeCharact
     removeEventListener: (t, l) => deviceEvents.removeEventListener(t, l),
   };
 
-  return { device, notifyChar, writes, disconnect: () => gatt.disconnect() };
+  return { device, notifyChar, writes, unanswered, disconnect: () => gatt.disconnect() };
 };
 
 interface FakeCharacteristic extends BluetoothCharacteristicLike {
@@ -350,6 +355,18 @@ describe('WebBluetoothTransport', () => {
       [180, 97],
     );
     await transport.disconnect();
+
+    assert.equal(fake.unanswered.length, 0);
+
+    const quick = new WebBluetoothTransport(fake.device, {
+      chunkSize: 180,
+      primerSettleMs: 0,
+      writeWithoutResponse: true,
+    });
+    await quick.connect();
+    await quick.send(chunk!);
+    assert.deepEqual(fake.unanswered.slice(-2), [180, 97]);
+    await quick.disconnect();
 
     assert.equal(MAX_BLE_CHUNK_SIZE, 512);
     assert.throws(() => new WebBluetoothTransport(fake.device, { chunkSize: 513 }), RangeError);

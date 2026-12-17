@@ -19,6 +19,7 @@ export const DEFAULT_BLE_PRIMER_SETTLE_MS = 150;
 export interface BluetoothCharacteristicLike {
   readonly value?: DataView | null;
   writeValueWithResponse(value: Uint8Array<ArrayBuffer>): Promise<void>;
+  writeValueWithoutResponse?(value: Uint8Array<ArrayBuffer>): Promise<void>;
   startNotifications(): Promise<BluetoothCharacteristicLike>;
   stopNotifications(): Promise<BluetoothCharacteristicLike>;
   addEventListener(type: string, listener: (event: Event) => void): void;
@@ -66,6 +67,8 @@ export interface WebBluetoothTransportOptions {
   readonly ackTimeoutMs?: number;
   readonly primerSettleMs?: number;
   readonly primeSequence?: boolean;
+  // Skips the response to each write, which is faster. The speaker's ACK for each envelope still paces it.
+  readonly writeWithoutResponse?: boolean;
 }
 
 interface AckWaiter {
@@ -139,6 +142,7 @@ export const requestDitooDevice = async (options: RequestDitooDeviceOptions = {}
 export class WebBluetoothTransport implements Transport {
   readonly #device: BluetoothDeviceLike;
   readonly #chunkSize: number;
+  readonly #writeWithoutResponse: boolean;
   readonly #chunkDelayMs: number;
   readonly #ackTimeoutMs: number;
   readonly #primerSettleMs: number;
@@ -162,6 +166,7 @@ export class WebBluetoothTransport implements Transport {
   constructor(device: BluetoothDeviceLike, options: WebBluetoothTransportOptions = {}) {
     this.#device = device;
     this.#chunkSize = options.chunkSize ?? DEFAULT_BLE_CHUNK_SIZE;
+    this.#writeWithoutResponse = options.writeWithoutResponse ?? false;
     this.#chunkDelayMs = options.chunkDelayMs ?? DEFAULT_BLE_CHUNK_DELAY_MS;
     this.#ackTimeoutMs = options.ackTimeoutMs ?? DEFAULT_BLE_ACK_TIMEOUT_MS;
     this.#primerSettleMs = options.primerSettleMs ?? DEFAULT_BLE_PRIMER_SETTLE_MS;
@@ -397,7 +402,12 @@ export class WebBluetoothTransport implements Transport {
 
     for (let offset = 0; offset < wire.length; offset += this.#chunkSize) {
       const chunk = new Uint8Array(wire.subarray(offset, offset + this.#chunkSize));
-      await writeChar.writeValueWithResponse(chunk);
+
+      if (this.#writeWithoutResponse && writeChar.writeValueWithoutResponse) {
+        await writeChar.writeValueWithoutResponse(chunk);
+      } else {
+        await writeChar.writeValueWithResponse(chunk);
+      }
 
       if (this.#chunkDelayMs > 0 && offset + this.#chunkSize < wire.length) {
         await sleep(this.#chunkDelayMs);
