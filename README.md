@@ -46,11 +46,14 @@ Commands run one at a time in the order they were made, and an upload is one com
 | Auto power off | `getAutoPowerOff`, `setAutoPowerOff` in minutes | Tested |
 | Alarms | `getAlarms`, `setAlarm` | Reads tested |
 | Display | `showClock`, `showLight`, `showCloud`, `showVisualizer`, `showCustom` | Tested |
+| Custom slots | `saveSlot`, `showSlot`, `clearSlot` | From the references |
 | Temperature unit | `getTemperatureUnit`, `setTemperatureUnit` | Tested |
 | Keyboard light | `setKeyboardLight` with `Previous`, `Next` or `Toggle` | Tested |
 | Anything else | `setBoxMode`, `sendPacket`, `exchange` | Raw bytes |
 
 Tested on a Ditoo Pro with firmware 306006 or 306007. The rest follows [hass-divoom](https://github.com/d03n3rfr1tz3/hass-divoom) and [futpib's controller](https://github.com/futpib/divoom-ditoo-pro-controller); try it in the playground.
+
+Uploads show until you switch screens. `saveSlot` keeps an animation on the speaker for the Custom screen instead, in one of three slots, through power off.
 
 Pictures use at most 255 colours a frame, as the speaker shows a frame with 256 as scattered pixels. A full 16x16 gradient loses one shade for that.
 

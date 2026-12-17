@@ -1,5 +1,5 @@
 import { AlarmDay, KeyboardLight, MAX_BRIGHTNESS, MAX_VOLUME, bytesToHex } from '../dist/index.js';
-import { $, action, getClient, parseColor } from './shared.js';
+import { $, action, getClient, parseColor, slotOptions } from './shared.js';
 
 export const title = 'Device';
 
@@ -40,6 +40,11 @@ export const mount = (panel) => {
         <div class="row">Light <input type="color" value="#ffffff" data-light /> <button data-show-light>Show</button></div>
         <div class="row">
           Visualiser <input type="number" min="0" max="255" value="0" data-visualizer /> <button data-show-visualizer>Show</button>
+        </div>
+        <div class="row">
+          Custom slot <select data-custom-slot>${slotOptions}</select>
+          <button data-show-slot>Show</button>
+          <button data-clear-slot>Clear</button>
         </div>
       </section>
       <section>
@@ -155,6 +160,13 @@ export const mount = (panel) => {
     await client().showVisualizer(Number($('[data-visualizer]', panel).value));
     return mode();
   });
+
+  const customSlot = () => Number($('[data-custom-slot]', panel).value);
+  $('[data-show-slot]', panel).onclick = action('Custom slot', async () => {
+    await client().showSlot(customSlot());
+    return mode();
+  });
+  $('[data-clear-slot]', panel).onclick = action('Clear slot', () => client().clearSlot(customSlot()));
 
   $('[data-brightness]', panel).onchange = action('Brightness', async (event) => {
     await client().setBrightness(Number(event.target.value));

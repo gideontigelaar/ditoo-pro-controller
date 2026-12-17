@@ -1,5 +1,5 @@
 import { encodeImage } from '../dist/index.js';
-import { $, action, getClient, log, parseColor, toHex, upload } from './shared.js';
+import { $, action, getClient, log, parseColor, slotOptions, toHex, upload } from './shared.js';
 
 export const title = 'Paint';
 
@@ -32,6 +32,9 @@ export const mount = (panel) => {
       <h3>Send</h3>
       <label class="row"><input type="checkbox" data-live checked /> Send after every stroke</label>
       <div class="row"><button data-send>Send now</button></div>
+      <div class="row">
+        Keep in Custom slot <select data-save-slot>${slotOptions}</select> <button data-save>Save</button>
+      </div>
     </section>
   `;
 
@@ -211,6 +214,10 @@ export const mount = (panel) => {
     render();
   };
   $('[data-send]', panel).onclick = action('Paint', () => upload('Painting', (options) => getClient().sendImage(pixels.slice(), options)));
+  $('[data-save]', panel).onclick = action('Save', () => {
+    const slot = Number($('[data-save-slot]', panel).value);
+    return upload(`Custom slot ${slot + 1}`, (options) => getClient().saveSlot(slot, encodeImage(pixels), options));
+  });
 
   render();
 };

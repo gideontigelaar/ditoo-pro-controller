@@ -1,3 +1,5 @@
+import { SLOT_COUNT } from '../dist/index.js';
+
 // Client, log and uploads, shared by the tabs.
 
 export const $ = (selector, root = document) => root.querySelector(selector);
@@ -68,6 +70,9 @@ export const upload = async (label, send) => {
 };
 
 export const abortUpload = () => running?.abort();
+
+// Custom 1 to 3, like in the app.
+export const slotOptions = Array.from({ length: SLOT_COUNT }, (_, i) => `<option value="${i}">${i + 1}</option>`).join('');
 
 export const rgbImage = (colorAt) => {
   const pixels = new Uint8Array(16 * 16 * 3);

@@ -5,6 +5,7 @@ export type {
   ErrorHandler,
   ExchangeOptions,
   ResponseHandler,
+  SaveSlotOptions,
   SendImageOptions,
   SendTextOptions,
   UploadOptions,
@@ -117,6 +118,7 @@ export {
   decodeVolumeReply,
 } from './protocol/replies.js';
 export type { DeviceState } from './protocol/replies.js';
+export { SLOT_COUNT, encodeClearSlotPacket, encodeShowSlotPacket, encodeSlotPackets } from './protocol/slots.js';
 export { MockTransport } from './transport/mock.js';
 export type { DataHandler, DisconnectHandler, Transport, Unsubscribe } from './transport/types.js';
 export {

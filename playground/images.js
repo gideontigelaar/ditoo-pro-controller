@@ -1,5 +1,5 @@
 import { encodeImageAnimation } from '../dist/index.js';
-import { $, action, drawMatrix, getClient, parseColor, upload } from './shared.js';
+import { $, action, drawMatrix, getClient, parseColor, slotOptions, upload } from './shared.js';
 
 export const title = 'Images';
 
@@ -43,6 +43,9 @@ export const mount = (panel) => {
       </div>
       <div class="row">Background <input type="color" value="#000000" data-background /></div>
       <div class="row"><button data-send disabled>Send</button></div>
+      <div class="row">
+        Keep in Custom slot <select data-save-slot>${slotOptions}</select> <button data-save disabled>Save</button>
+      </div>
       <p data-info></p>
     </section>
     <section>
@@ -160,10 +163,12 @@ export const mount = (panel) => {
       const bytes = encodeImageAnimation(frames).length;
       $('[data-info]', panel).textContent = `${frames.length} frame${frames.length === 1 ? '' : 's'}${note}, ${bytes} bytes to send`;
       $('[data-send]', panel).disabled = false;
+      $('[data-save]', panel).disabled = false;
       play();
     } catch (error) {
       $('[data-info]', panel).textContent = `Could not read ${file.name}: ${error.message}`;
       $('[data-send]', panel).disabled = true;
+      $('[data-save]', panel).disabled = true;
     }
   };
 
@@ -176,4 +181,8 @@ export const mount = (panel) => {
   $('[data-send]', panel).onclick = action('Image', () =>
     upload(`${frames.length} frame${frames.length === 1 ? '' : 's'}`, (options) => getClient().sendFrames(frames, options)),
   );
+  $('[data-save]', panel).onclick = action('Save', () => {
+    const slot = Number($('[data-save-slot]', panel).value);
+    return upload(`Custom slot ${slot + 1}`, (options) => getClient().saveSlot(slot, encodeImageAnimation(frames), options));
+  });
 };

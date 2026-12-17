@@ -15,8 +15,12 @@ export const Command = {
   GetState: 0x46,
   SetBrightness: 0x74,
   Animation: 0x8b,
+  // Stores pictures in a Custom slot.
+  UserDefine: 0x8c,
   SetAutoPowerOff: 0xab,
   GetAutoPowerOff: 0xac,
+  // The speaker's answer when it is ready for a slot's data.
+  UserGif: 0xb1,
   Extended: 0xbd,
 } as const;
 

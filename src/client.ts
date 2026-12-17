@@ -45,6 +45,7 @@ import {
   decodeVolumeReply,
 } from './protocol/replies.js';
 import type { DeviceState } from './protocol/replies.js';
+import { encodeClearSlotPacket, encodeShowSlotPacket, encodeSlotPackets } from './protocol/slots.js';
 import { encodeGetTemperatureUnitPacket, encodeSetTemperatureUnitPacket } from './protocol/temperature.js';
 import type { TemperatureUnit } from './protocol/temperature.js';
 import type { Transport, Unsubscribe } from './transport/types.js';
@@ -52,6 +53,7 @@ import type { Transport, Unsubscribe } from './transport/types.js';
 export const DEFAULT_RESPONSE_TIMEOUT_MS = 5000;
 // Gives the speaker time to store each chunk.
 export const DEFAULT_INTER_PACKET_DELAY_MS = 40;
+const DEFAULT_SLOT_READY_TIMEOUT_MS = 3000;
 
 export type ResponseHandler = (response: DeviceResponse) => void;
 export type ErrorHandler = (error: Error) => void;
@@ -79,6 +81,11 @@ export interface ExchangeOptions {
   // Bytes the reply must start with, like an extended command's selector.
   readonly prefix?: Uint8Array;
   readonly timeoutMs?: number;
+}
+
+export interface SaveSlotOptions extends UploadOptions {
+  // How long to wait for the speaker to be ready, 3000 by default. Without an answer it goes on anyway.
+  readonly readyTimeoutMs?: number;
 }
 
 export interface SendImageOptions extends UploadOptions, ImageEncodeOptions {}
@@ -197,38 +204,7 @@ export class DitooClient {
 
   // Sends a packet and waits for the reply to the given opcode.
   exchange(packet: Uint8Array, opcode: number, options: ExchangeOptions = {}): Promise<DeviceResponse> {
-    const prefix = new Uint8Array(options.prefix ?? []);
-    const timeoutMs = options.timeoutMs ?? this.#timeoutMs;
-
-    return this.#enqueue(
-      () =>
-        new Promise<DeviceResponse>((resolve, reject) => {
-          const pending: PendingReply = {
-            opcode,
-            prefix,
-            timer: setTimeout(() => {
-              this.#removePending(pending);
-              reject(new Error(`Timed out after ${timeoutMs}ms waiting for a reply to 0x${opcode.toString(16)}`));
-            }, timeoutMs),
-            resolve,
-            reject,
-          };
-          this.#pending.push(pending);
-
-          const fail = (err: unknown) => {
-            if (this.#removePending(pending)) {
-              clearTimeout(pending.timer);
-              reject(asError(err));
-            }
-          };
-
-          try {
-            this.#transport.send(packet).catch(fail);
-          } catch (err: unknown) {
-            fail(err);
-          }
-        }),
-    );
+    return this.#enqueue(async () => (await this.#request(packet, opcode, options)) as DeviceResponse);
   }
 
   async getFirmware(): Promise<number[]> {
@@ -352,35 +328,19 @@ export class DitooClient {
   // Encoded frames, like encodeImageAnimation returns. One queued task, so other commands wait.
   async sendAnimation(animation: Uint8Array, options: UploadOptions = {}): Promise<void> {
     const packets = encodeAnimationPackets(animation);
-    const delayMs = options.interPacketDelayMs ?? this.#interPacketDelayMs;
-    const { signal, onProgress } = options;
 
-    if (signal?.aborted) {
-      throw abortReason(signal);
+    if (options.signal?.aborted) {
+      throw abortReason(options.signal);
     }
 
     return this.#enqueue(async () => {
       let started = false;
 
       try {
-        for (const [i, packet] of packets.entries()) {
-          if (signal?.aborted) {
-            throw abortReason(signal);
-          }
-
+        await this.#sendPackets(packets, animation.length, options, async (packet) => {
           await this.#transport.send(packet);
           started = true;
-          onProgress?.({
-            sentBytes: Math.min(i * MAX_ANIMATION_CHUNK_BYTES, animation.length),
-            totalBytes: animation.length,
-            sentPackets: i + 1,
-            totalPackets: packets.length,
-          });
-
-          if (delayMs > 0 && i < packets.length - 1) {
-            await sleep(delayMs);
-          }
-        }
+        });
       } catch (err: unknown) {
         // Tell the speaker to stop waiting for the rest.
         if (started && this.#transport.connected) {
@@ -396,6 +356,34 @@ export class DitooClient {
     });
   }
 
+  // Keeps encoded animation bytes on the speaker for the Custom screen, through power off. Slots 0 to 2.
+  async saveSlot(slot: number, animation: Uint8Array, options: SaveSlotOptions = {}): Promise<void> {
+    const packets = encodeSlotPackets(slot, animation);
+
+    if (options.signal?.aborted) {
+      throw abortReason(options.signal);
+    }
+
+    const timeoutMs = options.readyTimeoutMs ?? DEFAULT_SLOT_READY_TIMEOUT_MS;
+
+    // The speaker answers the first packet once it is ready for the rest.
+    return this.#enqueue(() =>
+      this.#sendPackets(packets, animation.length, options, async (packet) => {
+        await this.#request(packet, Command.UserGif, { timeoutMs }, true);
+      }),
+    );
+  }
+
+  async showSlot(slot: number): Promise<void> {
+    const select = encodeShowSlotPacket(slot);
+    await this.sendPacket(encodeShowCustomPacket());
+    await this.sendPacket(select);
+  }
+
+  async clearSlot(slot: number): Promise<void> {
+    await this.sendPacket(encodeClearSlotPacket(slot));
+  }
+
   // Like canvas getImageData(0, 0, 16, 16).data.
   async sendImage(pixels: PixelData, options: SendImageOptions = {}): Promise<void> {
     await this.sendAnimation(encodeImage(pixels, options), options);
@@ -409,6 +397,73 @@ export class DitooClient {
   // In the built-in pixel font; wider text scrolls.
   async sendText(text: string, options: SendTextOptions = {}): Promise<void> {
     await this.sendFrames(renderText(text, options), options);
+  }
+
+  // Waits for a reply inside a running task. A missing optional reply gives undefined.
+  #request(packet: Uint8Array, opcode: number, options: ExchangeOptions, optional = false): Promise<DeviceResponse | undefined> {
+    const prefix = new Uint8Array(options.prefix ?? []);
+    const timeoutMs = options.timeoutMs ?? this.#timeoutMs;
+
+    return new Promise<DeviceResponse | undefined>((resolve, reject) => {
+      const pending: PendingReply = {
+        opcode,
+        prefix,
+        timer: setTimeout(() => {
+          this.#removePending(pending);
+
+          if (optional) {
+            resolve(undefined);
+          } else {
+            reject(new Error(`Timed out after ${timeoutMs}ms waiting for a reply to 0x${opcode.toString(16)}`));
+          }
+        }, timeoutMs),
+        resolve,
+        reject,
+      };
+      this.#pending.push(pending);
+
+      const fail = (err: unknown) => {
+        if (this.#removePending(pending)) {
+          clearTimeout(pending.timer);
+          reject(asError(err));
+        }
+      };
+
+      try {
+        this.#transport.send(packet).catch(fail);
+      } catch (err: unknown) {
+        fail(err);
+      }
+    });
+  }
+
+  // Sends the packets with progress, pauses and abort.
+  async #sendPackets(
+    packets: readonly Uint8Array[],
+    totalBytes: number,
+    options: UploadOptions,
+    sendFirst: (packet: Uint8Array) => Promise<void>,
+  ): Promise<void> {
+    const delayMs = options.interPacketDelayMs ?? this.#interPacketDelayMs;
+    const { signal, onProgress } = options;
+
+    for (const [i, packet] of packets.entries()) {
+      if (signal?.aborted) {
+        throw abortReason(signal);
+      }
+
+      await (i === 0 ? sendFirst(packet) : this.#transport.send(packet));
+      onProgress?.({
+        sentBytes: Math.min(i * MAX_ANIMATION_CHUNK_BYTES, totalBytes),
+        totalBytes,
+        sentPackets: i + 1,
+        totalPackets: packets.length,
+      });
+
+      if (delayMs > 0 && i < packets.length - 1) {
+        await sleep(delayMs);
+      }
+    }
   }
 
   async #getExtendedFlag(packet: Uint8Array, selector: number, label: string): Promise<boolean> {

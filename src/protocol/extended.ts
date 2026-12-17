@@ -5,6 +5,8 @@ import { assertIntRange, assertUint8, encodePacket } from './packet.js';
 export const ExtendedCommand = {
   SetClockFace: 0x14,
   GetClockFace: 0x15,
+  ClearSlot: 0x16,
+  ShowSlot: 0x17,
   RememberVolume: 0x19,
   AutoReconnect: 0x1a,
 } as const;
