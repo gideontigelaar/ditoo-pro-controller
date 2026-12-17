@@ -20,15 +20,15 @@
         <label>
           Bluetooth write size
           <select id="chunk-size">
-            <option value="20" selected>20 bytes (safe)</option>
+            <option value="20">20 bytes (safe)</option>
             <option value="64">64 bytes</option>
             <option value="128">128 bytes</option>
-            <option value="180">180 bytes</option>
+            <option value="180" selected>180 bytes (fast on a Mac)</option>
             <option value="244">244 bytes</option>
             <option value="512">512 bytes</option>
           </select>
         </label>
-        <label><input id="no-response" type="checkbox" /> Write without response (faster)</label>
+        <label><input id="no-response" type="checkbox" checked /> Write without response (faster)</label>
         <label><input id="auto-reconnect" type="checkbox" checked /> Reconnect when the link drops</label>
         <progress id="progress" max="1" value="0"></progress>
         <span id="upload-label">No upload running</span>

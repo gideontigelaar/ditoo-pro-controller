@@ -39,7 +39,7 @@ export const mount = (panel) => {
         </div>
         <div class="row">Light <input type="color" value="#ffffff" data-light /> <button data-show-light>Show</button></div>
         <div class="row">
-          Visualiser <input type="number" min="0" max="255" value="0" data-visualizer /> <button data-show-visualizer>Show</button>
+          Visualiser <input type="number" min="0" max="11" value="0" data-visualizer /> <button data-show-visualizer>Show</button>
         </div>
         <div class="row">
           Custom slot <select data-custom-slot>${slotOptions}</select>
@@ -162,6 +162,7 @@ export const mount = (panel) => {
     await client().showVisualizer(Number($('[data-visualizer]', panel).value));
     return mode();
   });
+
   const customSlot = () => Number($('[data-custom-slot]', panel).value);
   $('[data-show-slot]', panel).onclick = action('Custom slot', async () => {
     await client().showSlot(customSlot());
