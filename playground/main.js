@@ -1,0 +1,124 @@
+import { DitooClient, WebBluetoothTransport, requestDitooDevice } from '../dist/index.js';
+import * as screen from './screen.js';
+import { $, abortUpload, getClient, log, setClient, since } from './shared.js';
+
+const PANELS = [screen];
+
+let speaker;
+let leaving = false;
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const status = (text) => {
+  $('#status').textContent = text;
+};
+
+const showTab = (index) => {
+  document.querySelectorAll('nav button').forEach((tab, i) => tab.setAttribute('aria-selected', String(i === index)));
+  document.querySelectorAll('main .panel').forEach((panel, i) => (panel.hidden = i !== index));
+};
+
+const connect = async (choose = false) => {
+  try {
+    if (!speaker || choose) {
+      speaker = await requestDitooDevice();
+    }
+
+    const previous = getClient();
+
+    if (previous?.connected) {
+      leaving = true;
+      await previous.disconnect();
+    }
+
+    previous?.dispose();
+    const chunkSize = Number($('#chunk-size').value);
+    const client = new DitooClient(new WebBluetoothTransport(speaker, { chunkSize }));
+    client.onDisconnect(() => linkClosed(client));
+    setClient(client);
+
+    status('Connecting…');
+    const started = performance.now();
+    await client.connect();
+    status(`Connected to ${speaker.name ?? 'speaker'}`);
+    log(`Connected to ${speaker.name ?? 'speaker'} in ${since(started)}, writing ${chunkSize} bytes at a time`, 'ok');
+  } catch (error) {
+    status('Not connected');
+    log(`Connect: ${error.message}`, 'error');
+  }
+};
+
+const linkClosed = (client) => {
+  status('Not connected');
+
+  if (leaving || client !== getClient()) {
+    leaving = false;
+    log('Disconnected');
+    return;
+  }
+
+  log('The link dropped', 'error');
+
+  if ($('#auto-reconnect').checked) {
+    reconnect(client);
+  }
+};
+
+// Retry with longer waits.
+const reconnect = async (client) => {
+  for (const seconds of [1, 2, 4, 8]) {
+    log(`Reconnecting in ${seconds} s`);
+    await sleep(seconds * 1000);
+
+    if (client !== getClient() || client.connected) {
+      return;
+    }
+
+    try {
+      await client.connect();
+      status(`Connected to ${speaker.name ?? 'speaker'}`);
+      log('Reconnected', 'ok');
+      return;
+    } catch (error) {
+      log(`Reconnect failed: ${error.message}`, 'error');
+    }
+  }
+
+  log('Gave up reconnecting. Click Connect to try again.', 'error');
+};
+
+PANELS.forEach((panel, index) => {
+  const tab = document.createElement('button');
+  tab.textContent = panel.title;
+  tab.onclick = () => showTab(index);
+  $('#tabs').append(tab);
+
+  const section = document.createElement('div');
+  section.className = 'panel';
+  $('#panels').append(section);
+  panel.mount(section);
+});
+showTab(0);
+
+$('#connect').onclick = () => connect();
+$('#choose').onclick = () => connect(true);
+$('#disconnect').onclick = async () => {
+  leaving = true;
+  await getClient()?.disconnect();
+};
+$('#abort').onclick = abortUpload;
+$('#chunk-size').onchange = () => {
+  if (getClient()?.connected) {
+    log('The new write size applies after reconnecting');
+  }
+};
+$('#clear-log').onclick = () => $('#log').replaceChildren();
+$('#copy-log').onclick = async () => {
+  const lines = [...document.querySelectorAll('#log li')].map((entry) => entry.textContent).reverse();
+  await navigator.clipboard.writeText(lines.join('\n'));
+  log('Copied the log');
+};
+
+if (!navigator.bluetooth) {
+  log('Web Bluetooth is not available here. Use Chrome or Edge, on localhost or https.', 'error');
+}

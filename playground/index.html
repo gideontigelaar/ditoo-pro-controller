@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ditoo Pro playground</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Ditoo Pro playground</h1>
+      <div class="row">
+        <span id="status">Not connected</span>
+        <button id="connect">Connect</button>
+        <button id="choose">Choose speaker</button>
+        <button id="disconnect">Disconnect</button>
+      </div>
+      <div class="row">
+        <label>
+          Bluetooth write size
+          <select id="chunk-size">
+            <option value="20" selected>20 bytes (safe)</option>
+            <option value="64">64 bytes</option>
+            <option value="128">128 bytes</option>
+            <option value="180">180 bytes</option>
+            <option value="244">244 bytes</option>
+            <option value="512">512 bytes</option>
+          </select>
+        </label>
+        <label><input id="auto-reconnect" type="checkbox" checked /> Reconnect when the link drops</label>
+      </div>
+      <div class="row">
+        <progress id="progress" max="1" value="0"></progress>
+        <span id="upload-label">No upload running</span>
+        <button id="abort" disabled>Abort upload</button>
+      </div>
+    </header>
+
+    <nav id="tabs"></nav>
+    <main id="panels"></main>
+
+    <section>
+      <div class="row">
+        <h2>Log</h2>
+        <button id="copy-log">Copy</button>
+        <button id="clear-log">Clear</button>
+      </div>
+      <ol id="log"></ol>
+    </section>
+  </body>
+</html>
