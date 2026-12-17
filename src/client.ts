@@ -1,5 +1,7 @@
 import { decodeAlarmsReply, encodeGetAlarmsPacket, encodeSetAlarmPacket } from './protocol/alarm.js';
 import type { AlarmConfig } from './protocol/alarm.js';
+import { encodeImage, encodeImageAnimation } from './format/image.js';
+import type { ImageEncodeOptions, ImageFrame, PixelData } from './format/image.js';
 import { AnimationControlWord, MAX_ANIMATION_CHUNK_BYTES, encodeAnimationPacket, encodeAnimationPackets } from './protocol/animation.js';
 import { Command } from './protocol/command.js';
 import {
@@ -69,6 +71,8 @@ export interface ExchangeOptions {
   readonly prefix?: Uint8Array;
   readonly timeoutMs?: number;
 }
+
+export interface SendImageOptions extends UploadOptions, ImageEncodeOptions {}
 
 interface PendingReply {
   readonly opcode: number;
@@ -339,6 +343,16 @@ export class DitooClient {
         throw err;
       }
     });
+  }
+
+  // Like canvas getImageData(0, 0, 16, 16).data.
+  async sendImage(pixels: PixelData, options: SendImageOptions = {}): Promise<void> {
+    await this.sendAnimation(encodeImage(pixels, options), options);
+  }
+
+  // A frame can be { pixels, timeMs } for its own duration.
+  async sendFrames(frames: readonly (PixelData | ImageFrame)[], options: SendImageOptions = {}): Promise<void> {
+    await this.sendAnimation(encodeImageAnimation(frames, options), options);
   }
 
   async #getExtendedFlag(packet: Uint8Array, selector: number, label: string): Promise<boolean> {
