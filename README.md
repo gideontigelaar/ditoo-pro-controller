@@ -47,7 +47,7 @@ Commands run one at a time in the order they were made, and an upload is one com
 | App settings | `getRememberVolume`, `setRememberVolume`, `getAutoReconnect`, `setAutoReconnect` | Tested |
 | Auto power off | `getAutoPowerOff`, `setAutoPowerOff` in minutes | Tested |
 | Alarms | `getAlarms`, `setAlarm` | Tested |
-| Display | `showClock`, `showLight`, `showCloud`, `showVisualizer` (0 to 11), `showCustom` | Tested |
+| Display | `showClock` (style 0 to 18, colour), `showLight`, `showCloud`, `showVisualizer` (0 to 11), `showCustom` | Tested |
 | Custom slots | `saveSlot`, `showSlot`, `clearSlot` | Tested |
 | Tools | `setStopwatch`, `setScoreboard`, `setCountdown`, `setNoiseMeter` | Tested |
 | Games | `startGame`, `exitGame`, `setGameKey`, `pressGameGo` | Tested |

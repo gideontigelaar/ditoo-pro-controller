@@ -74,6 +74,7 @@ export { DEFAULT_MAX_TEXT_FRAMES, DEFAULT_TEXT_FRAME_MS, measureText, renderText
 export type { TextOptions } from './format/text.js';
 export {
   DisplayMode,
+  MAX_CLOCK_STYLE,
   encodeShowClockPacket,
   encodeShowCloudPacket,
   encodeShowCustomPacket,

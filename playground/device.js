@@ -1,4 +1,4 @@
-import { AlarmDay, KeyboardLight, MAX_BRIGHTNESS, MAX_VOLUME, bytesToHex } from '../dist/index.js';
+import { AlarmDay, KeyboardLight, MAX_BRIGHTNESS, MAX_CLOCK_STYLE, MAX_VOLUME, bytesToHex } from '../dist/index.js';
 import { $, action, getClient, parseColor, slotOptions } from './shared.js';
 
 export const title = 'Device';
@@ -33,9 +33,12 @@ export const mount = (panel) => {
       <section>
         <h3>Display</h3>
         <div class="row">
-          <button data-show="Clock">Clock</button>
           <button data-show="Cloud">Cloud</button>
           <button data-show="Custom">Custom</button>
+        </div>
+        <div class="row">
+          Clock style <input type="number" min="0" max="${MAX_CLOCK_STYLE}" value="0" data-clock-style />
+          <input type="color" value="#ffffff" data-clock-color /> <button data-show-clock>Show</button>
         </div>
         <div class="row">Light <input type="color" value="#ffffff" data-light /> <button data-show-light>Show</button></div>
         <div class="row">
@@ -153,6 +156,10 @@ export const mount = (panel) => {
       await client()[`show${name}`]();
       return mode();
     });
+  });
+  $('[data-show-clock]', panel).onclick = action('Clock', async () => {
+    await client().showClock(Number($('[data-clock-style]', panel).value), parseColor($('[data-clock-color]', panel).value));
+    return mode();
   });
   $('[data-show-light]', panel).onclick = action('Light', async () => {
     await client().showLight(parseColor($('[data-light]', panel).value));

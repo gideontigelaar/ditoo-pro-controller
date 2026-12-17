@@ -21,7 +21,14 @@ import {
 } from './protocol/controls.js';
 import { encodeSetDateTimePacket } from './protocol/datetime.js';
 import type { DeviceDateTime } from './protocol/datetime.js';
-import { encodeShowClockPacket, encodeShowCloudPacket, encodeShowCustomPacket, encodeShowLightPacket, encodeShowVisualizerPacket } from './protocol/display.js';
+import {
+  MAX_CLOCK_STYLE,
+  encodeShowClockPacket,
+  encodeShowCloudPacket,
+  encodeShowCustomPacket,
+  encodeShowLightPacket,
+  encodeShowVisualizerPacket,
+} from './protocol/display.js';
 import {
   ExtendedCommand,
   encodeGetAutoReconnectPacket,
@@ -31,10 +38,9 @@ import {
   encodeSetClockFacePacket,
   encodeSetRememberVolumePacket,
 } from './protocol/extended.js';
-
 import { encodeExitGamePacket, encodeGameGoPacket, encodeGameKeyPacket, encodeStartGamePacket } from './protocol/games.js';
 import { encodeKeyboardLightPacket } from './protocol/keyboard.js';
-import { parseResponseStream } from './protocol/packet.js';
+import { assertIntRange, parseResponseStream } from './protocol/packet.js';
 import type { DeviceResponse } from './protocol/packet.js';
 import {
   decodeAutoPowerOffReply,
@@ -334,9 +340,11 @@ export class DitooClient {
     await this.sendPacket(encodeGameGoPacket());
   }
 
-  // Keeps the 12 or 24-hour setting, as this command carries it too.
-  async showClock(): Promise<void> {
-    await this.sendPacket(encodeShowClockPacket(await this.getHour24()));
+  // Style 0 to 18, white by default. Keeps the 12 or 24-hour setting, as this command carries it too.
+  async showClock(style = 0, color?: RgbColor): Promise<void> {
+    assertIntRange(style, 0, MAX_CLOCK_STYLE, 'style');
+    const hour24 = await this.getHour24();
+    await this.sendPacket(encodeShowClockPacket(hour24, style, color));
   }
 
   // Keeps the current brightness unless given one, as this command sets it too.

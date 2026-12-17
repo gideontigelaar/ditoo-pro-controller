@@ -5,6 +5,7 @@ import {
   Command,
   DisplayMode,
   DitooClient,
+  MAX_CLOCK_STYLE,
   MockTransport,
   bytesToHex,
   encodeGetHour24Packet,
@@ -23,8 +24,9 @@ const payload = (packet: Uint8Array) => bytesToHex(packet.subarray(4, packet.len
 
 describe('display modes', () => {
   it('send the bytes the speaker switched on', () => {
-    assert.equal(payload(encodeShowClockPacket(true)), '00010001000000');
-    assert.equal(payload(encodeShowClockPacket(false)), '00000001000000');
+    assert.equal(payload(encodeShowClockPacket(true)), '00010001000000ffffff');
+    assert.equal(payload(encodeShowClockPacket(false, 7, [0xff, 0x8c, 0x00])), '00000701000000ff8c00');
+    assert.throws(() => encodeShowClockPacket(true, MAX_CLOCK_STYLE + 1), RangeError);
     assert.equal(payload(encodeShowLightPacket([0xff, 0x8c, 0x00], 100)), '0102ff8c006401000000');
     assert.equal(payload(encodeShowCloudPacket()), '02');
     assert.equal(payload(encodeShowVisualizerPacket()), '04000000000000000000');
@@ -46,6 +48,7 @@ describe('display modes', () => {
     transport.emitData(encodeResponse(Command.Hour24, ACK_BYTE, new Uint8Array([0])));
     await clock;
     assert.deepEqual(transport.sent.at(-1), encodeShowClockPacket(false));
+    await assert.rejects(() => client.showClock(19), RangeError);
 
     const light = client.showLight([255, 0, 0]);
     await new Promise((resolve) => setTimeout(resolve, 0));

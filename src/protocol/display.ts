@@ -13,8 +13,16 @@ export const DisplayMode = {
 
 export type DisplayModeValue = (typeof DisplayMode)[keyof typeof DisplayMode];
 
-export const encodeShowClockPacket = (hour24: boolean): Uint8Array =>
-  encodePacket(Command.SetBoxMode, new Uint8Array([DisplayMode.Clock, hour24 ? 1 : 0, 0, 1, 0, 0, 0]));
+// Styles past 18 show nothing. Some of them move with sound.
+export const MAX_CLOCK_STYLE = 18;
+
+// Without a colour the speaker keeps its last one, which can be dark.
+export const encodeShowClockPacket = (hour24: boolean, style = 0, color: RgbColor = [255, 255, 255]): Uint8Array => {
+  assertIntRange(style, 0, MAX_CLOCK_STYLE, 'style');
+  color.forEach((channel, i) => assertUint8(channel, `color[${i}]`));
+  const [r, g, b] = color;
+  return encodePacket(Command.SetBoxMode, new Uint8Array([DisplayMode.Clock, hour24 ? 1 : 0, style, 1, 0, 0, 0, r, g, b]));
+};
 
 // Also sets the screen brightness.
 export const encodeShowLightPacket = (color: RgbColor, brightness: number): Uint8Array => {
