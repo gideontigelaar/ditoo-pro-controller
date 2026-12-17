@@ -53,9 +53,9 @@ export const upload = async (label, send) => {
   try {
     await send({
       signal: controller.signal,
-      onProgress: ({ sentPackets, totalPackets, totalBytes }) => {
+      onProgress: ({ sentPackets, totalPackets }) => {
         progress.value = sentPackets / totalPackets;
-        $('#upload-label').textContent = `${label}: ${sentPackets}/${totalPackets} packets, ${totalBytes} bytes`;
+        $('#upload-label').textContent = `${label}: ${sentPackets}/${totalPackets}`;
       },
     });
     return `${label} in ${since(started)}`;

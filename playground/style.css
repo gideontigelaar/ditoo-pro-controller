@@ -46,6 +46,21 @@ p {
   margin: 0.35rem 0;
 }
 
+/* Fixed widths, so changing text doesn't move the page. */
+#status {
+  display: inline-block;
+  min-width: 14em;
+}
+
+#upload-label {
+  display: inline-block;
+  width: 14em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
 nav {
   display: flex;
   flex-wrap: wrap;
