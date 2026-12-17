@@ -38,6 +38,7 @@ Commands run one at a time in the order they were made, and an upload is one com
 | | Methods | Status |
 | --- | --- | --- |
 | Pictures | `sendImage`, `sendFrames`, `sendText`, `sendAnimation` | Tested |
+| Stills | `sendStill` | From the references |
 | Brightness | `setBrightness` (0 to 100), `getState` | Tested |
 | Volume | `setVolume` (0 to 15), `getVolume` | Tested |
 | Firmware | `getFirmware` | Tested |

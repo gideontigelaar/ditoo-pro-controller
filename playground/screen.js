@@ -1,4 +1,4 @@
-import { $, action, drawMatrix, getClient, parseColor, rgbImage, upload } from './shared.js';
+import { $, action, drawMatrix, getClient, parseColor, rgbImage, since, upload } from './shared.js';
 
 export const title = 'Screen';
 
@@ -50,14 +50,22 @@ export const mount = (panel) => {
     <section>
       <h3>Last sent</h3>
       <canvas width="16" height="16" data-preview></canvas>
+      <label class="row"><input type="checkbox" data-still /> Send pictures as stills (44), without the loading icon</label>
     </section>
   `;
 
   const preview = $('[data-preview]', panel);
   const sendImage = (label, pixels) =>
-    action(label, () => {
+    action(label, async () => {
       drawMatrix(preview, pixels);
-      return upload(label, (options) => getClient().sendImage(pixels, options));
+
+      if (!$('[data-still]', panel).checked) {
+        return upload(label, (options) => getClient().sendImage(pixels, options));
+      }
+
+      const started = performance.now();
+      await getClient().sendStill(pixels);
+      return `still in ${since(started)}`;
     });
 
   for (const [name, rgb] of Object.entries(COLORS)) {

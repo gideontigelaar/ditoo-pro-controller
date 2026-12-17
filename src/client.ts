@@ -5,7 +5,7 @@ import { encodeImage, encodeImageAnimation } from './format/image.js';
 import type { ImageEncodeOptions, ImageFrame, PixelData } from './format/image.js';
 import { renderText } from './format/text.js';
 import type { TextOptions } from './format/text.js';
-import { AnimationControlWord, MAX_ANIMATION_CHUNK_BYTES, encodeAnimationPacket, encodeAnimationPackets } from './protocol/animation.js';
+import { AnimationControlWord, MAX_ANIMATION_CHUNK_BYTES, encodeAnimationPacket, encodeAnimationPackets, encodeStillPacket } from './protocol/animation.js';
 import { Command } from './protocol/command.js';
 import {
   encodeGetAutoPowerOffPacket,
@@ -422,6 +422,11 @@ export class DitooClient {
   // Like canvas getImageData(0, 0, 16, 16).data.
   async sendImage(pixels: PixelData, options: SendImageOptions = {}): Promise<void> {
     await this.sendAnimation(encodeImage(pixels, options), options);
+  }
+
+  // One picture in a single packet, without the loading icon. Not for animations.
+  async sendStill(pixels: PixelData, options: ImageEncodeOptions = {}): Promise<void> {
+    await this.sendPacket(encodeStillPacket(encodeImage(pixels, options)));
   }
 
   // A frame can be { pixels, timeMs } for its own duration.

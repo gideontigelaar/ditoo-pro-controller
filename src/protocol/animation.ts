@@ -65,6 +65,18 @@ export const encodeAnimationPayload = (cmd: AnimationCommand): Uint8Array => {
 
 export const encodeAnimationPacket = (cmd: AnimationCommand): Uint8Array => encodePacket(Command.Animation, encodeAnimationPayload(cmd));
 
+// Opcode 44: one encoded frame, shown at once and without the loading icon of an upload.
+export const encodeStillPacket = (frame: Uint8Array): Uint8Array => {
+  if (frame.length === 0) {
+    throw new RangeError('Frame data must not be empty');
+  }
+
+  const payload = new Uint8Array(4 + frame.length);
+  payload.set([0x00, 0x0a, 0x0a, 0x04]);
+  payload.set(frame, 4);
+  return encodePacket(Command.SetBoxColor, payload);
+};
+
 export const encodeAnimationPackets = (animation: Uint8Array): Uint8Array[] => {
   if (animation.length === 0) {
     throw new RangeError('Animation data must not be empty');

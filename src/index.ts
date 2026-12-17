@@ -28,6 +28,7 @@ export {
   encodeAnimationPacket,
   encodeAnimationPackets,
   encodeAnimationPayload,
+  encodeStillPacket,
 } from './protocol/animation.js';
 export type { AnimationCommand, AnimationControlWordValue } from './protocol/animation.js';
 export { BLE_HEADER, BLE_SEQUENCE_MAX, BLE_SEQUENCE_MIN, encodeBleEnvelope, nextBleSequence } from './protocol/ble.js';

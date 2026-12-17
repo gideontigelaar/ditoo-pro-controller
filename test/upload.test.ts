@@ -8,9 +8,28 @@ import {
   MockTransport,
   encodeAnimationPacket,
   encodeAnimationPackets,
+  encodeImage,
+  encodePacket,
   encodeResponse,
+  encodeStillPacket,
 } from '../dist/index.js';
 import type { UploadProgress } from '../dist/index.js';
+
+describe('stills', () => {
+  it('go in one 44 packet after a fixed header', async () => {
+    const pixels = new Uint8Array(16 * 16 * 3).fill(200);
+    const frame = encodeImage(pixels);
+    assert.deepEqual(encodeStillPacket(frame), encodePacket(Command.SetBoxColor, new Uint8Array([0x00, 0x0a, 0x0a, 0x04, ...frame])));
+    assert.throws(() => encodeStillPacket(new Uint8Array(0)), RangeError);
+
+    const transport = new MockTransport();
+    const client = new DitooClient(transport);
+    await client.connect();
+    await client.sendStill(pixels);
+    assert.deepEqual(transport.sent, [encodeStillPacket(frame)]);
+    client.dispose();
+  });
+});
 
 describe('animation uploads', () => {
   it('keep other commands out of the upload and report progress', async () => {
