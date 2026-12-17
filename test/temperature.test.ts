@@ -23,6 +23,7 @@ describe('temperature unit', () => {
     const unit = client.getTemperatureUnit();
     transport.emitData(encodeResponse(Command.TemperatureUnit, ACK_BYTE, new Uint8Array([0])));
     assert.equal(await unit, 'celsius');
+
     client.dispose();
   });
 });

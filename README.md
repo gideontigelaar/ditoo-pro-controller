@@ -46,7 +46,7 @@ Commands run one at a time in the order they were made, and an upload is one com
 | Auto power off | `getAutoPowerOff`, `setAutoPowerOff` in minutes | Tested |
 | Alarms | `getAlarms`, `setAlarm` | Reads tested |
 | Display | `showClock`, `showLight`, `showCloud`, `showVisualizer`, `showCustom` | Tested |
-| Temperature unit | `getTemperatureUnit`, `setTemperatureUnit` | From the references |
+| Temperature unit | `getTemperatureUnit`, `setTemperatureUnit` | Tested |
 | Keyboard light | `setKeyboardLight` with `Previous`, `Next` or `Toggle` | Tested |
 | Anything else | `setBoxMode`, `sendPacket`, `exchange` | Raw bytes |
 
