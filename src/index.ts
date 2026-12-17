@@ -49,6 +49,7 @@ export {
   FRAME_HEADER_SIZE,
   MATRIX_HEIGHT,
   MATRIX_WIDTH,
+  MAX_FRAME_COLORS,
   PIXEL_COUNT,
   bitsPerPixel,
   createFrameFromRgb,

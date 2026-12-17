@@ -50,6 +50,8 @@ Commands run one at a time in the order they were made, and an upload is one com
 
 Tested on a Ditoo Pro with firmware 306006 or 306007. The rest follows [hass-divoom](https://github.com/d03n3rfr1tz3/hass-divoom) and [futpib's controller](https://github.com/futpib/divoom-ditoo-pro-controller); try it in the playground.
 
+Pictures use at most 255 colours a frame, as the speaker shows a frame with 256 as scattered pixels. A full 16x16 gradient loses one shade for that.
+
 ## Playground
 Pages to try everything on the speaker: settings, test patterns, a paint grid, images and GIFs, text. Needs Node.js 22.23.4 or newer.
 ```bash

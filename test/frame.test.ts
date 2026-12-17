@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   FRAME_HEADER_SIZE,
+  MAX_FRAME_COLORS,
   PIXEL_COUNT,
   bitsPerPixel,
   createFrameFromRgb,
@@ -80,6 +81,24 @@ describe('16x16 frame format', () => {
     ]);
   });
 
+  it('merges the closest colors so a frame never has 256', () => {
+    // Every pixel different, like a full gradient; pixels 0 and 1 are the closest pair.
+    const pixels = new Uint8Array(PIXEL_COUNT * 3);
+
+    for (let i = 0; i < PIXEL_COUNT; i += 1) {
+      pixels.set([i, 255 - i, (i * 7) % 256], i * 3);
+    }
+
+    pixels.set([0, 255, 1], 3);
+
+    const frame = createFrameFromRgb(pixels);
+    assert.equal(frame.localPalette.length, MAX_FRAME_COLORS);
+    assert.equal(encodeFrame(frame)[6], 255);
+    assert.deepEqual([...frame.pixels.subarray(3, 6)], [0, 255, 0]);
+    assert.deepEqual(frame.pixels.subarray(6), pixels.subarray(6));
+    assert.deepEqual([...pixels.subarray(3, 6)], [0, 255, 1]);
+  });
+
   it('packs odd bit widths LSB-first (3 bpp)', () => {
     const palette: RgbColor[] = [
       [0, 0, 0],
@@ -111,18 +130,17 @@ describe('16x16 frame format', () => {
   });
 
   it('encodes and decodes 256-color frames with wrapped colorCount=0', () => {
+    // Files can hold 256 colors; only frames made for the speaker stop at 255.
     const pixels = new Uint8Array(PIXEL_COUNT * 3);
+    const localPalette: RgbColor[] = [];
 
     for (let i = 0; i < PIXEL_COUNT; i += 1) {
-      pixels[i * 3] = i;
-      pixels[i * 3 + 1] = 255 - i;
-      pixels[i * 3 + 2] = (i * 3) & 0xff;
+      const color: RgbColor = [i, 255 - i, (i * 3) & 0xff];
+      pixels.set(color, i * 3);
+      localPalette.push(color);
     }
 
-    const frame = createFrameFromRgb(pixels, 250);
-    assert.equal(frame.localPalette.length, 256);
-
-    const encoded = encodeFrame(frame);
+    const encoded = encodeFrame({ timeMs: 250, reusePalette: false, localPalette, pixels });
     assert.equal(encoded[6], 0);
     assert.equal(encoded.length, FRAME_HEADER_SIZE + 256 * 3 + 256);
 

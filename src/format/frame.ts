@@ -8,6 +8,8 @@ export const FRAME_HEADER_SIZE = 7;
 export const MATRIX_WIDTH = 16;
 export const MATRIX_HEIGHT = 16;
 export const PIXEL_COUNT = MATRIX_WIDTH * MATRIX_HEIGHT;
+// With 256 the count byte wraps to 0, and the speaker shows scattered pixels.
+export const MAX_FRAME_COLORS = 255;
 
 export type RgbColor = readonly [number, number, number];
 
@@ -214,13 +216,44 @@ export const decodePixelData = (pixelData: Uint8Array, palette: readonly RgbColo
   return out;
 };
 
-export const createFrameFromRgb = (pixels: Uint8Array, timeMs = 0): Frame => {
+// Merges the two closest colors until the palette fits. Only a frame with 256 different pixels needs it.
+const limitColors = (pixels: Uint8Array, palette: RgbColor[]): void => {
+  while (palette.length > MAX_FRAME_COLORS) {
+    let keep = 0;
+    let drop = 1;
+    let closest = Infinity;
+
+    for (let i = 0; i < palette.length; i += 1) {
+      for (let j = i + 1; j < palette.length; j += 1) {
+        const [a, b] = [palette[i]!, palette[j]!];
+        const distance = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+
+        if (distance < closest) {
+          [keep, drop, closest] = [i, j, distance];
+        }
+      }
+    }
+
+    const [from, to] = [palette[drop]!, palette[keep]!];
+
+    for (let p = 0; p < pixels.length; p += 3) {
+      if (pixels[p] === from[0] && pixels[p + 1] === from[1] && pixels[p + 2] === from[2]) {
+        pixels.set(to, p);
+      }
+    }
+
+    palette.splice(drop, 1);
+  }
+};
+
+export const createFrameFromRgb = (rgb: Uint8Array, timeMs = 0): Frame => {
   assertUint16(timeMs, 'timeMs');
 
-  if (pixels.length !== PIXEL_COUNT * 3) {
-    throw new RangeError(`pixels must contain ${PIXEL_COUNT * 3} RGB bytes (16x16), got ${pixels.length}`);
+  if (rgb.length !== PIXEL_COUNT * 3) {
+    throw new RangeError(`pixels must contain ${PIXEL_COUNT * 3} RGB bytes (16x16), got ${rgb.length}`);
   }
 
+  const pixels = new Uint8Array(rgb);
   const view = new DataView(pixels.buffer, pixels.byteOffset, pixels.byteLength);
   const seen = new Set<number>();
   const localPalette: RgbColor[] = [];
@@ -238,6 +271,8 @@ export const createFrameFromRgb = (pixels: Uint8Array, timeMs = 0): Frame => {
     }
   }
 
+  limitColors(pixels, localPalette);
+
   // A second color keeps solid frames at 1 bpp, which every Divoom decoder reads.
   const only = localPalette.length === 1 ? localPalette[0] : undefined;
 
@@ -251,7 +286,7 @@ export const createFrameFromRgb = (pixels: Uint8Array, timeMs = 0): Frame => {
     reusePalette: false,
     palette: localPalette,
     localPalette,
-    pixels: new Uint8Array(pixels),
+    pixels,
   };
 };
 
