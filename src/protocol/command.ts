@@ -6,6 +6,8 @@ export const Command = {
   KeyboardLight: 0x23,
   Hour24: 0x2d,
   GetFirmware: 0x37,
+  GetAlarms: 0x42,
+  SetAlarm: 0x43,
   GetState: 0x46,
   SetBrightness: 0x74,
   Extended: 0xbd,
