@@ -21,7 +21,7 @@
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "npm run clean && tsc",
     "check": "tsc --noEmit",
-    "test": "npm run build && tsc -p tsconfig.test.json && node --test 'test/**/*.test.ts'",
+    "test": "npm run build && tsc -p tsconfig.test.json && node --test \"test/**/*.test.ts\"",
     "prepare": "npm run build",
     "dev": "node scripts/dev.js"
   },
