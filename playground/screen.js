@@ -49,7 +49,7 @@ export const mount = (panel) => {
     </section>
     <section>
       <h3>Last sent</h3>
-      <canvas data-preview></canvas>
+      <canvas width="16" height="16" data-preview></canvas>
     </section>
   `;
 

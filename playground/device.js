@@ -24,73 +24,79 @@ export const mount = (panel) => {
     .join(' ');
 
   panel.innerHTML = `
-    <section>
-      <h3>About</h3>
-      <div class="row"><button data-read>Read everything</button></div>
-      <dl data-info></dl>
-    </section>
-    <section>
-      <h3>Display</h3>
-      <div class="row">
-        <button data-show="Clock">Clock</button>
-        <button data-show="Cloud">Cloud</button>
-        <button data-show="Custom">Custom</button>
-      </div>
-      <div class="row">Light <input type="color" value="#ffffff" data-light /> <button data-show-light>Show</button></div>
-      <div class="row">
-        Visualiser <input type="number" min="0" max="255" value="0" data-visualizer /> <button data-show-visualizer>Show</button>
-      </div>
-    </section>
-    <section>
-      <h3>Sound and light</h3>
-      <label class="row">Brightness <input type="range" min="0" max="${MAX_BRIGHTNESS}" data-brightness /></label>
-      <label class="row">Volume <input type="range" min="0" max="${MAX_VOLUME}" data-volume /></label>
-    </section>
-    <section>
-      <h3>Keyboard light</h3>
-      <p>Steps only, there's no plain on or off.</p>
-      <div class="row">
-        <button data-keyboard="Previous">Previous effect (00)</button>
-        <button data-keyboard="Next">Next effect (01)</button>
-        <button data-keyboard="Toggle">On or off (02)</button>
-      </div>
-    </section>
-    <section>
-      <h3>Clock</h3>
-      <div class="row"><button data-sync>Set to this computer's time</button></div>
-      <label class="row"><input type="checkbox" data-hour24 /> 24-hour format</label>
-      <div class="row">
-        Temperature
-        <label><input type="radio" name="unit" value="celsius" data-unit /> °C</label>
-        <label><input type="radio" name="unit" value="fahrenheit" data-unit /> °F</label>
-      </div>
-      <div class="row">
-        Clock face <input type="number" min="0" max="65535" data-face />
-        <button data-set-face>Set</button>
-      </div>
-    </section>
-    <section>
-      <h3>App settings</h3>
-      <label class="row"><input type="checkbox" data-remember /> Remember power on volume</label>
-      <label class="row"><input type="checkbox" data-reconnect /> Bluetooth auto reconnect</label>
-      <label class="row">
-        Auto power off
-        <select data-power-off>${POWER_OFF.map(([label, minutes]) => `<option value="${minutes}">${label}</option>`).join('')}</select>
-      </label>
-    </section>
-    <section>
-      <h3>Alarms</h3>
-      <div class="row"><button data-read-alarms>Read alarms</button></div>
-      <ol data-alarms start="0"></ol>
-      <div class="row">
-        Slot <select data-slot>${[...Array(10).keys()].map((i) => `<option>${i}</option>`).join('')}</select>
-        <input type="time" value="07:30" data-time />
-        <label><input type="checkbox" data-enabled checked /> On</label>
-      </div>
-      <div class="row">${dayBoxes}</div>
-      <label class="row">Volume <input type="number" min="0" max="100" value="50" data-alarm-volume /></label>
-      <div class="row"><button data-save-alarm>Save slot</button></div>
-    </section>
+    <div>
+      <section>
+        <h3>About</h3>
+        <div class="row"><button data-read>Read everything</button></div>
+        <dl data-info></dl>
+      </section>
+      <section>
+        <h3>Display</h3>
+        <div class="row">
+          <button data-show="Clock">Clock</button>
+          <button data-show="Cloud">Cloud</button>
+          <button data-show="Custom">Custom</button>
+        </div>
+        <div class="row">Light <input type="color" value="#ffffff" data-light /> <button data-show-light>Show</button></div>
+        <div class="row">
+          Visualiser <input type="number" min="0" max="255" value="0" data-visualizer /> <button data-show-visualizer>Show</button>
+        </div>
+      </section>
+      <section>
+        <h3>Sound and light</h3>
+        <label class="row">Brightness <input type="range" min="0" max="${MAX_BRIGHTNESS}" data-brightness /></label>
+        <label class="row">Volume <input type="range" min="0" max="${MAX_VOLUME}" data-volume /></label>
+      </section>
+    </div>
+    <div>
+      <section>
+        <h3>Keyboard light</h3>
+        <p>Steps only, there's no plain on or off.</p>
+        <div class="row">
+          <button data-keyboard="Previous">Previous effect (00)</button>
+          <button data-keyboard="Next">Next effect (01)</button>
+          <button data-keyboard="Toggle">On or off (02)</button>
+        </div>
+      </section>
+      <section>
+        <h3>Clock</h3>
+        <div class="row"><button data-sync>Set to this computer's time</button></div>
+        <label class="row"><input type="checkbox" data-hour24 /> 24-hour format</label>
+        <div class="row">
+          Temperature
+          <label><input type="radio" name="unit" value="celsius" data-unit /> °C</label>
+          <label><input type="radio" name="unit" value="fahrenheit" data-unit /> °F</label>
+        </div>
+        <div class="row">
+          Clock face <input type="number" min="0" max="65535" data-face />
+          <button data-set-face>Set</button>
+        </div>
+      </section>
+    </div>
+    <div>
+      <section>
+        <h3>App settings</h3>
+        <label class="row"><input type="checkbox" data-remember /> Remember power on volume</label>
+        <label class="row"><input type="checkbox" data-reconnect /> Bluetooth auto reconnect</label>
+        <label class="row">
+          Auto power off
+          <select data-power-off>${POWER_OFF.map(([label, minutes]) => `<option value="${minutes}">${label}</option>`).join('')}</select>
+        </label>
+      </section>
+      <section>
+        <h3>Alarms</h3>
+        <div class="row"><button data-read-alarms>Read alarms</button></div>
+        <ol data-alarms start="0"></ol>
+        <div class="row">
+          Slot <select data-slot>${[...Array(10).keys()].map((i) => `<option>${i}</option>`).join('')}</select>
+          <input type="time" value="07:30" data-time />
+          <label><input type="checkbox" data-enabled checked /> On</label>
+        </div>
+        <div class="row">${dayBoxes}</div>
+        <label class="row">Volume <input type="number" min="0" max="100" value="50" data-alarm-volume /></label>
+        <div class="row"><button data-save-alarm>Save slot</button></div>
+      </section>
+    </div>
   `;
 
   const client = () => getClient();

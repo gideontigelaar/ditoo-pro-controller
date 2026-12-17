@@ -73,7 +73,7 @@ export const mount = (panel) => {
       colors.add(toHex([pixels[i], pixels[i + 1], pixels[i + 2]]));
     }
 
-    $('[data-stats]', panel).textContent = `${colors.size} colours, ${encodeImage(pixels).length} bytes to send`;
+    $('[data-stats]', panel).textContent = `${colors.size} ${colors.size === 1 ? 'colour' : 'colours'}, ${encodeImage(pixels).length} bytes to send`;
   };
 
   const remember = () => {
