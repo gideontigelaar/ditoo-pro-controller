@@ -9,7 +9,7 @@ export const DITOO_BLE_WRITE_UUID = '49535343-8841-43f4-a8d4-ecbe34729bb3';
 export const DITOO_BLE_NOTIFY_UUID = '49535343-1e4d-4bd9-ba61-23c647249616';
 export const DITOO_BLE_TRANSPORT_ACK_OPCODE = Command.TransportAck;
 
-// 20 bytes always works. The speaker takes up to 512 on Linux.
+// 20 bytes fits every Bluetooth LE link. Bigger writes are faster where the link allows them, up to 512.
 export const DEFAULT_BLE_CHUNK_SIZE = 20;
 export const MAX_BLE_CHUNK_SIZE = 512;
 export const DEFAULT_BLE_CHUNK_DELAY_MS = 0;
@@ -67,7 +67,7 @@ export interface WebBluetoothTransportOptions {
   readonly ackTimeoutMs?: number;
   readonly primerSettleMs?: number;
   readonly primeSequence?: boolean;
-  // Skips the response to each write, which is faster. The speaker's ACK for each envelope still paces it.
+  // On by default, as the speaker's ACK for each envelope already paces the writes. Falls back to writes with a response where needed.
   readonly writeWithoutResponse?: boolean;
 }
 
@@ -142,7 +142,7 @@ export const requestDitooDevice = async (options: RequestDitooDeviceOptions = {}
 export class WebBluetoothTransport implements Transport {
   readonly #device: BluetoothDeviceLike;
   readonly #chunkSize: number;
-  readonly #writeWithoutResponse: boolean;
+  #writeWithoutResponse: boolean;
   readonly #chunkDelayMs: number;
   readonly #ackTimeoutMs: number;
   readonly #primerSettleMs: number;
@@ -166,7 +166,7 @@ export class WebBluetoothTransport implements Transport {
   constructor(device: BluetoothDeviceLike, options: WebBluetoothTransportOptions = {}) {
     this.#device = device;
     this.#chunkSize = options.chunkSize ?? DEFAULT_BLE_CHUNK_SIZE;
-    this.#writeWithoutResponse = options.writeWithoutResponse ?? false;
+    this.#writeWithoutResponse = options.writeWithoutResponse ?? true;
     this.#chunkDelayMs = options.chunkDelayMs ?? DEFAULT_BLE_CHUNK_DELAY_MS;
     this.#ackTimeoutMs = options.ackTimeoutMs ?? DEFAULT_BLE_ACK_TIMEOUT_MS;
     this.#primerSettleMs = options.primerSettleMs ?? DEFAULT_BLE_PRIMER_SETTLE_MS;
@@ -401,18 +401,30 @@ export class WebBluetoothTransport implements Transport {
     const wire = encodeBleEnvelope(payload, sequence);
 
     for (let offset = 0; offset < wire.length; offset += this.#chunkSize) {
-      const chunk = new Uint8Array(wire.subarray(offset, offset + this.#chunkSize));
-
-      if (this.#writeWithoutResponse && writeChar.writeValueWithoutResponse) {
-        await writeChar.writeValueWithoutResponse(chunk);
-      } else {
-        await writeChar.writeValueWithResponse(chunk);
-      }
+      await this.#write(writeChar, new Uint8Array(wire.subarray(offset, offset + this.#chunkSize)));
 
       if (this.#chunkDelayMs > 0 && offset + this.#chunkSize < wire.length) {
         await sleep(this.#chunkDelayMs);
       }
     }
+  }
+
+  // Without a response if possible, otherwise with one from then on.
+  async #write(writeChar: BluetoothCharacteristicLike, chunk: Uint8Array<ArrayBuffer>): Promise<void> {
+    if (this.#writeWithoutResponse && writeChar.writeValueWithoutResponse) {
+      try {
+        await writeChar.writeValueWithoutResponse(chunk);
+        return;
+      } catch (err: unknown) {
+        if ((err as { name?: unknown } | null)?.name !== 'NotSupportedError') {
+          throw err;
+        }
+
+        this.#writeWithoutResponse = false;
+      }
+    }
+
+    await writeChar.writeValueWithResponse(chunk);
   }
 
   #handleNotification(): void {

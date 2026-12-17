@@ -16,6 +16,7 @@ import {
   bytesToHex,
   encodeBleEnvelope,
   encodeAnimationPackets,
+  encodeGetVolumePacket,
   encodeResponse,
   hexToBytes,
   requestDitooDevice,
@@ -139,7 +140,7 @@ const createFakeBleDevice = (onWrite: (chunk: Uint8Array, writeChar: FakeCharact
     removeEventListener: (t, l) => deviceEvents.removeEventListener(t, l),
   };
 
-  return { device, notifyChar, writes, unanswered, disconnect: () => gatt.disconnect() };
+  return { device, writeChar, notifyChar, writes, unanswered, disconnect: () => gatt.disconnect() };
 };
 
 interface FakeCharacteristic extends BluetoothCharacteristicLike {
@@ -354,22 +355,45 @@ describe('WebBluetoothTransport', () => {
       fake.writes.slice(writesBefore).map((write) => write.length),
       [180, 97],
     );
+    assert.deepEqual(fake.unanswered.slice(-2), [180, 97]);
     await transport.disconnect();
 
-    assert.equal(fake.unanswered.length, 0);
-
-    const quick = new WebBluetoothTransport(fake.device, {
+    const unansweredBefore = fake.unanswered.length;
+    const answered = new WebBluetoothTransport(fake.device, {
       chunkSize: 180,
       primerSettleMs: 0,
-      writeWithoutResponse: true,
+      writeWithoutResponse: false,
     });
-    await quick.connect();
-    await quick.send(chunk!);
-    assert.deepEqual(fake.unanswered.slice(-2), [180, 97]);
-    await quick.disconnect();
+    await answered.connect();
+    await answered.send(chunk!);
+    assert.equal(fake.unanswered.length, unansweredBefore);
+    await answered.disconnect();
 
     assert.equal(MAX_BLE_CHUNK_SIZE, 512);
     assert.throws(() => new WebBluetoothTransport(fake.device, { chunkSize: 513 }), RangeError);
     assert.throws(() => new WebBluetoothTransport(fake.device, { chunkSize: 0 }), RangeError);
+  });
+
+  it('falls back to writes with a response where writes without one are not supported', async () => {
+    const fake = createFakeBleDevice((chunk, _w, notify) => {
+      notify.emitBytes(encodeResponse(DITOO_BLE_TRANSPORT_ACK_OPCODE, ACK_BYTE, new Uint8Array([chunk[7] ?? 0, 0, 0, 0])));
+    });
+    let refused = 0;
+    fake.writeChar.writeValueWithoutResponse = async () => {
+      refused += 1;
+      throw new DOMException('Not supported', 'NotSupportedError');
+    };
+    const transport = new WebBluetoothTransport(fake.device, { primerSettleMs: 0 });
+    await transport.connect();
+    await transport.send(encodeGetVolumePacket());
+    assert.equal(refused, 1);
+    assert.equal(fake.writes.length, 2);
+    await transport.disconnect();
+
+    fake.writeChar.writeValueWithoutResponse = async () => {
+      throw new DOMException('GATT operation failed', 'NetworkError');
+    };
+    const failing = new WebBluetoothTransport(fake.device, { primerSettleMs: 0 });
+    await assert.rejects(() => failing.connect(), /GATT operation failed/);
   });
 });

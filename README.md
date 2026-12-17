@@ -17,8 +17,7 @@ Connecting needs a click. In the browser's chooser, pick DitooPro-Light, the spe
 import { DitooClient, KeyboardLight, WebBluetoothTransport, requestDitooDevice } from 'ditoo-pro-controller';
 
 const speaker = await requestDitooDevice();
-// 180-byte writes without responses were about 25 times faster on a Mac. Leave the options out for the safe defaults.
-const client = new DitooClient(new WebBluetoothTransport(speaker, { chunkSize: 180, writeWithoutResponse: true }));
+const client = new DitooClient(new WebBluetoothTransport(speaker));
 client.onDisconnect(() => {
   // Show it, or call client.connect() again.
 });
@@ -79,5 +78,5 @@ npm run check   # check the types
 
 ## How it talks to the speaker
 - Bluetooth LE service `49535343-fe7d-4ae5-8fa9-9fafd205e455`: packets go to characteristic `...8841-43f4-a8d4-ecbe34729bb3`, replies come from `...1e4d-4bd9-ba61-23c647249616`.
-- Each command is an opcode and payload in an envelope, `fe ef aa 55`, length, sequence, payload and checksum, written 20 bytes at a time. The speaker confirms every envelope with a transport ACK, opcode `33`. With `chunkSize: 180` and `writeWithoutResponse: true`, a 255-colour still took 0.1 s instead of 3.2 s on a Mac.
+- Each command is an opcode and payload in an envelope, `fe ef aa 55`, length, sequence, payload and checksum. Envelopes go out in writes of 20 bytes, or `chunkSize`, without waiting for a Bluetooth response, as the speaker confirms every envelope with a transport ACK, opcode `33`. Bigger writes are faster where the link takes them; try them in the playground's connection settings.
 - Pictures are 16x16 frames: `aa`, length, time, palette, then a palette index per pixel. Opcode `8b` uploads them in 256-byte chunks.
