@@ -1,5 +1,20 @@
 export { BLE_HEADER, BLE_SEQUENCE_MAX, BLE_SEQUENCE_MIN, encodeBleEnvelope, nextBleSequence } from './protocol/ble.js';
+export { Command } from './protocol/command.js';
+export type { CommandCode } from './protocol/command.js';
+export {
+  MAX_BRIGHTNESS,
+  MAX_VOLUME,
+  encodeGetHour24Packet,
+  encodeGetVolumePacket,
+  encodeSetBrightnessPacket,
+  encodeSetHour24Packet,
+  encodeSetVolumePacket,
+} from './protocol/controls.js';
+export { deviceDateTime, encodeDateTimePayload, encodeSetDateTimePacket } from './protocol/datetime.js';
+export type { DeviceDateTime } from './protocol/datetime.js';
 export { bytesToHex, hexToBytes } from './protocol/hex.js';
+export { KeyboardLight, encodeKeyboardLightPacket } from './protocol/keyboard.js';
+export type { KeyboardLightAction } from './protocol/keyboard.js';
 export {
   ACK_BYTE,
   FRAME_END_BYTE,
