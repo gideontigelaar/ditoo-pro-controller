@@ -9,6 +9,14 @@ export {
   encodeSetAlarmPacket,
 } from './protocol/alarm.js';
 export type { AlarmConfig } from './protocol/alarm.js';
+export {
+  AnimationControlWord,
+  MAX_ANIMATION_CHUNK_BYTES,
+  encodeAnimationPacket,
+  encodeAnimationPackets,
+  encodeAnimationPayload,
+} from './protocol/animation.js';
+export type { AnimationCommand, AnimationControlWordValue } from './protocol/animation.js';
 export { BLE_HEADER, BLE_SEQUENCE_MAX, BLE_SEQUENCE_MIN, encodeBleEnvelope, nextBleSequence } from './protocol/ble.js';
 export { Command } from './protocol/command.js';
 export type { CommandCode } from './protocol/command.js';

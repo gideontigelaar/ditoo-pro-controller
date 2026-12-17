@@ -10,6 +10,7 @@ export const Command = {
   SetAlarm: 0x43,
   GetState: 0x46,
   SetBrightness: 0x74,
+  Animation: 0x8b,
   Extended: 0xbd,
 } as const;
 
