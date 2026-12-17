@@ -29,7 +29,15 @@ h1 {
   font-size: 1.2rem;
 }
 
-.row > h1,
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bar > h1,
 .row > h2 {
   margin: 0;
 }
@@ -46,19 +54,33 @@ p {
   margin: 0.35rem 0;
 }
 
-/* Fixed widths, so changing text doesn't move the page. */
+/* Sizes that don't depend on the text, so a new status or upload doesn't move the page. */
 #status {
-  display: inline-block;
-  min-width: 14em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.upload {
+  flex-wrap: nowrap;
+}
+
+#progress {
+  flex: none;
+  width: 6rem;
 }
 
 #upload-label {
-  display: inline-block;
-  width: 14em;
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
+}
+
+summary {
+  cursor: pointer;
 }
 
 nav {
