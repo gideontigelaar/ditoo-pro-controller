@@ -1,0 +1,457 @@
+import { decodeAlarmsReply, encodeGetAlarmsPacket, encodeSetAlarmPacket } from './protocol/alarm.js';
+import type { AlarmConfig } from './protocol/alarm.js';
+import { Command } from './protocol/command.js';
+import {
+  encodeGetFirmwarePacket,
+  encodeGetHour24Packet,
+  encodeGetStatePacket,
+  encodeGetVolumePacket,
+  encodeSetBoxModePacket,
+  encodeSetBrightnessPacket,
+  encodeSetHour24Packet,
+  encodeSetVolumePacket,
+} from './protocol/controls.js';
+import { encodeSetDateTimePacket } from './protocol/datetime.js';
+import type { DeviceDateTime } from './protocol/datetime.js';
+import {
+  ExtendedCommand,
+  encodeGetAutoReconnectPacket,
+  encodeGetClockFacePacket,
+  encodeGetRememberVolumePacket,
+  encodeSetAutoReconnectPacket,
+  encodeSetClockFacePacket,
+  encodeSetRememberVolumePacket,
+} from './protocol/extended.js';
+
+import { encodeKeyboardLightPacket } from './protocol/keyboard.js';
+import { parseResponseStream } from './protocol/packet.js';
+import type { DeviceResponse } from './protocol/packet.js';
+import {
+  decodeClockFaceReply,
+  decodeExtendedFlagReply,
+  decodeFirmwareReply,
+  decodeFlagReply,
+  decodeStateReply,
+  decodeVolumeReply,
+} from './protocol/replies.js';
+import type { DeviceState } from './protocol/replies.js';
+import type { Transport, Unsubscribe } from './transport/types.js';
+
+export const DEFAULT_RESPONSE_TIMEOUT_MS = 5000;
+
+export type ResponseHandler = (response: DeviceResponse) => void;
+export type ErrorHandler = (error: Error) => void;
+export type ClientDisconnectHandler = () => void;
+
+export interface DitooClientOptions {
+  readonly timeoutMs?: number;
+}
+
+export interface ExchangeOptions {
+  // Bytes the reply must start with, like an extended command's selector.
+  readonly prefix?: Uint8Array;
+  readonly timeoutMs?: number;
+}
+
+interface PendingReply {
+  readonly opcode: number;
+  readonly prefix: Uint8Array;
+  readonly timer: ReturnType<typeof setTimeout>;
+  readonly resolve: (response: DeviceResponse) => void;
+  readonly reject: (error: Error) => void;
+}
+
+interface QueuedTask {
+  readonly start: () => void;
+  readonly cancel: (error: Error) => void;
+}
+
+const startsWith = (data: Uint8Array, prefix: Uint8Array): boolean => data.length >= prefix.length && prefix.every((byte, i) => data[i] === byte);
+
+const concatBytes = (a: Uint8Array, b: Uint8Array): Uint8Array => {
+  const out = new Uint8Array(a.length + b.length);
+  out.set(a, 0);
+  out.set(b, a.length);
+  return out;
+};
+
+const asError = (err: unknown) => (err instanceof Error ? err : new Error(String(err)));
+
+// Runs commands one at a time, in order. A reply's timeout starts when its command is sent.
+export class DitooClient {
+  readonly #transport: Transport;
+  readonly #timeoutMs: number;
+  readonly #unsubscribeData: Unsubscribe;
+  readonly #unsubscribeDisconnect: Unsubscribe | undefined;
+  readonly #responseHandlers = new Set<ResponseHandler>();
+  readonly #errorHandlers = new Set<ErrorHandler>();
+  readonly #disconnectHandlers = new Set<ClientDisconnectHandler>();
+  readonly #pending: PendingReply[] = [];
+  readonly #queue: QueuedTask[] = [];
+  #rxBuffer: Uint8Array = new Uint8Array(0);
+  #busy = false;
+  #draining = false;
+  #disposed = false;
+
+  constructor(transport: Transport, options: DitooClientOptions = {}) {
+    this.#transport = transport;
+    this.#timeoutMs = options.timeoutMs ?? DEFAULT_RESPONSE_TIMEOUT_MS;
+    this.#unsubscribeData = transport.onData((chunk) => this.#handleChunk(chunk));
+    this.#unsubscribeDisconnect = transport.onDisconnect?.(() => this.#handleDisconnect());
+  }
+
+  get connected(): boolean {
+    return this.#transport.connected;
+  }
+
+  async connect(): Promise<void> {
+    if (this.#disposed) {
+      throw new Error('Client disposed');
+    }
+
+    this.#rxBuffer = new Uint8Array(0);
+    await this.#transport.connect();
+  }
+
+  async disconnect(): Promise<void> {
+    this.#rxBuffer = new Uint8Array(0);
+    this.#rejectAll(new Error('Transport disconnected'));
+    const wasConnected = this.#transport.connected;
+    await this.#transport.disconnect();
+
+    // Transports without onDisconnect can't report it themselves.
+    if (!this.#unsubscribeDisconnect && wasConnected) {
+      this.#emitDisconnect();
+    }
+  }
+
+  dispose(): void {
+    this.#disposed = true;
+    this.#unsubscribeData();
+    this.#unsubscribeDisconnect?.();
+    this.#rxBuffer = new Uint8Array(0);
+    this.#rejectAll(new Error('Client disposed'));
+    this.#responseHandlers.clear();
+    this.#errorHandlers.clear();
+    this.#disconnectHandlers.clear();
+  }
+
+  // Replies nobody waited for, like the speaker's own status messages.
+  onResponse(handler: ResponseHandler): Unsubscribe {
+    this.#responseHandlers.add(handler);
+    return () => this.#responseHandlers.delete(handler);
+  }
+
+  onError(handler: ErrorHandler): Unsubscribe {
+    this.#errorHandlers.add(handler);
+    return () => this.#errorHandlers.delete(handler);
+  }
+
+  // Once per closed connection, whichever side closed it.
+  onDisconnect(handler: ClientDisconnectHandler): Unsubscribe {
+    this.#disconnectHandlers.add(handler);
+    return () => this.#disconnectHandlers.delete(handler);
+  }
+
+  sendPacket(packet: Uint8Array): Promise<void> {
+    return this.#enqueue(() => this.#transport.send(packet));
+  }
+
+  // Sends a packet and waits for the reply to the given opcode.
+  exchange(packet: Uint8Array, opcode: number, options: ExchangeOptions = {}): Promise<DeviceResponse> {
+    const prefix = new Uint8Array(options.prefix ?? []);
+    const timeoutMs = options.timeoutMs ?? this.#timeoutMs;
+
+    return this.#enqueue(
+      () =>
+        new Promise<DeviceResponse>((resolve, reject) => {
+          const pending: PendingReply = {
+            opcode,
+            prefix,
+            timer: setTimeout(() => {
+              this.#removePending(pending);
+              reject(new Error(`Timed out after ${timeoutMs}ms waiting for a reply to 0x${opcode.toString(16)}`));
+            }, timeoutMs),
+            resolve,
+            reject,
+          };
+          this.#pending.push(pending);
+
+          const fail = (err: unknown) => {
+            if (this.#removePending(pending)) {
+              clearTimeout(pending.timer);
+              reject(asError(err));
+            }
+          };
+
+          try {
+            this.#transport.send(packet).catch(fail);
+          } catch (err: unknown) {
+            fail(err);
+          }
+        }),
+    );
+  }
+
+  async getFirmware(): Promise<number[]> {
+    return decodeFirmwareReply(await this.exchange(encodeGetFirmwarePacket(), Command.GetFirmware));
+  }
+
+  async getState(): Promise<DeviceState> {
+    return decodeStateReply(await this.exchange(encodeGetStatePacket(), Command.GetState));
+  }
+
+  async getVolume(): Promise<number> {
+    return decodeVolumeReply(await this.exchange(encodeGetVolumePacket(), Command.GetVolume));
+  }
+
+  async setVolume(volume: number): Promise<void> {
+    await this.sendPacket(encodeSetVolumePacket(volume));
+  }
+
+  async setBrightness(brightness: number): Promise<void> {
+    await this.sendPacket(encodeSetBrightnessPacket(brightness));
+  }
+
+  async getHour24(): Promise<boolean> {
+    const reply = await this.exchange(encodeGetHour24Packet(), Command.Hour24);
+    return decodeFlagReply(reply, Command.Hour24, 'getHour24');
+  }
+
+  async setHour24(enabled: boolean): Promise<void> {
+    await this.sendPacket(encodeSetHour24Packet(enabled));
+  }
+
+  // Now by default.
+  async setDateTime(dt: DeviceDateTime | Date = new Date()): Promise<void> {
+    await this.sendPacket(encodeSetDateTimePacket(dt));
+  }
+
+  async getClockFace(): Promise<number> {
+    const selector = ExtendedCommand.GetClockFace;
+    const reply = await this.exchange(encodeGetClockFacePacket(), Command.Extended, {
+      prefix: new Uint8Array([selector]),
+    });
+    return decodeClockFaceReply(reply, selector);
+  }
+
+  async setClockFace(clockId: number): Promise<void> {
+    await this.sendPacket(encodeSetClockFacePacket(clockId));
+  }
+
+  async getRememberVolume(): Promise<boolean> {
+    return this.#getExtendedFlag(encodeGetRememberVolumePacket(), ExtendedCommand.RememberVolume, 'getRememberVolume');
+  }
+
+  async setRememberVolume(enabled: boolean): Promise<void> {
+    await this.sendPacket(encodeSetRememberVolumePacket(enabled));
+  }
+
+  async getAutoReconnect(): Promise<boolean> {
+    return this.#getExtendedFlag(encodeGetAutoReconnectPacket(), ExtendedCommand.AutoReconnect, 'getAutoReconnect');
+  }
+
+  async setAutoReconnect(enabled: boolean): Promise<void> {
+    await this.sendPacket(encodeSetAutoReconnectPacket(enabled));
+  }
+
+  async getAlarms(): Promise<AlarmConfig[]> {
+    return decodeAlarmsReply(await this.exchange(encodeGetAlarmsPacket(), Command.GetAlarms));
+  }
+
+  async setAlarm(alarm: AlarmConfig): Promise<void> {
+    await this.sendPacket(encodeSetAlarmPacket(alarm));
+  }
+
+  async setKeyboardLight(action: number): Promise<void> {
+    await this.sendPacket(encodeKeyboardLightPacket(action));
+  }
+
+  async setBoxMode(payload: Uint8Array): Promise<void> {
+    await this.sendPacket(encodeSetBoxModePacket(payload));
+  }
+
+  async #getExtendedFlag(packet: Uint8Array, selector: number, label: string): Promise<boolean> {
+    const reply = await this.exchange(packet, Command.Extended, { prefix: new Uint8Array([selector]) });
+    return decodeExtendedFlagReply(reply, selector, label);
+  }
+
+  #enqueue<T>(run: () => Promise<T>): Promise<T> {
+    if (this.#disposed) {
+      return Promise.reject(new Error('Client disposed'));
+    }
+
+    if (!this.#transport.connected) {
+      return Promise.reject(new Error('Transport is not connected'));
+    }
+
+    return new Promise<T>((resolve, reject) => {
+      let cancelled = false;
+      let released = false;
+
+      const release = () => {
+        if (released) {
+          return;
+        }
+
+        released = true;
+        this.#busy = false;
+        this.#drain();
+      };
+
+      const task: QueuedTask = {
+        start: () => {
+          if (cancelled) {
+            release();
+            return;
+          }
+
+          if (this.#disposed || !this.#transport.connected) {
+            release();
+            reject(new Error(this.#disposed ? 'Client disposed' : 'Transport is not connected'));
+            return;
+          }
+
+          let result: Promise<T>;
+
+          try {
+            result = run();
+          } catch (err: unknown) {
+            release();
+            reject(asError(err));
+            return;
+          }
+
+          result.then(
+            (value) => {
+              release();
+              resolve(value);
+            },
+            (err: unknown) => {
+              release();
+              reject(asError(err));
+            },
+          );
+        },
+        cancel: (error: Error) => {
+          if (cancelled) {
+            return;
+          }
+
+          cancelled = true;
+          reject(error);
+        },
+      };
+
+      if (this.#busy) {
+        this.#queue.push(task);
+      } else {
+        this.#busy = true;
+        task.start();
+      }
+    });
+  }
+
+  #drain(): void {
+    if (this.#draining) {
+      return;
+    }
+
+    this.#draining = true;
+
+    try {
+      while (!this.#busy && this.#queue.length > 0) {
+        const next = this.#queue.shift();
+
+        if (!next) {
+          continue;
+        }
+
+        this.#busy = true;
+        next.start();
+      }
+    } finally {
+      this.#draining = false;
+    }
+  }
+
+  #handleDisconnect(): void {
+    this.#rxBuffer = new Uint8Array(0);
+    this.#rejectAll(new Error('Transport disconnected'));
+    this.#emitDisconnect();
+  }
+
+  #emitDisconnect(): void {
+    for (const handler of this.#disconnectHandlers) {
+      handler();
+    }
+  }
+
+  #handleChunk(chunk: Uint8Array): void {
+    this.#rxBuffer = concatBytes(this.#rxBuffer, chunk);
+    let parsed;
+
+    try {
+      parsed = parseResponseStream(this.#rxBuffer);
+    } catch (err: unknown) {
+      const error = asError(err);
+      this.#rxBuffer = new Uint8Array(0);
+      this.#rejectPending(error);
+
+      for (const handler of this.#errorHandlers) {
+        handler(error);
+      }
+
+      return;
+    }
+
+    this.#rxBuffer = parsed.remainder;
+
+    for (const response of parsed.responses) {
+      const index = this.#pending.findIndex((pending) => pending.opcode === response.originalCommand && startsWith(response.data, pending.prefix));
+      const pending = index === -1 ? undefined : this.#pending.splice(index, 1)[0];
+
+      if (pending) {
+        clearTimeout(pending.timer);
+        pending.resolve(response);
+        continue;
+      }
+
+      for (const handler of this.#responseHandlers) {
+        handler(response);
+      }
+    }
+  }
+
+  #removePending(target: PendingReply): boolean {
+    const index = this.#pending.indexOf(target);
+
+    if (index === -1) {
+      return false;
+    }
+
+    this.#pending.splice(index, 1);
+    return true;
+  }
+
+  #rejectAll(error: Error): void {
+    while (this.#queue.length > 0) {
+      this.#queue.shift()?.cancel(error);
+    }
+
+    this.#rejectPending(error);
+  }
+
+  #rejectPending(error: Error): void {
+    while (this.#pending.length > 0) {
+      const pending = this.#pending.shift();
+
+      if (!pending) {
+        continue;
+      }
+
+      clearTimeout(pending.timer);
+      pending.reject(error);
+    }
+  }
+}

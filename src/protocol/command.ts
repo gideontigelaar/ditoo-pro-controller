@@ -8,6 +8,7 @@ export const Command = {
   GetFirmware: 0x37,
   GetAlarms: 0x42,
   SetAlarm: 0x43,
+  SetBoxMode: 0x45,
   GetState: 0x46,
   SetBrightness: 0x74,
   Animation: 0x8b,

@@ -1,3 +1,5 @@
+export { DEFAULT_RESPONSE_TIMEOUT_MS, DitooClient } from './client.js';
+export type { ClientDisconnectHandler, DitooClientOptions, ErrorHandler, ExchangeOptions, ResponseHandler } from './client.js';
 export {
   ALARM_SLOT_BYTES,
   ALARM_SLOT_COUNT,
@@ -27,6 +29,7 @@ export {
   encodeGetHour24Packet,
   encodeGetStatePacket,
   encodeGetVolumePacket,
+  encodeSetBoxModePacket,
   encodeSetBrightnessPacket,
   encodeSetHour24Packet,
   encodeSetVolumePacket,
@@ -86,3 +89,5 @@ export {
   decodeVolumeReply,
 } from './protocol/replies.js';
 export type { DeviceState } from './protocol/replies.js';
+export { MockTransport } from './transport/mock.js';
+export type { DataHandler, DisconnectHandler, Transport, Unsubscribe } from './transport/types.js';
