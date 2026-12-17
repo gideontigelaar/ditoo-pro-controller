@@ -4,8 +4,9 @@ import * as images from './images.js';
 import * as paint from './paint.js';
 import * as screen from './screen.js';
 import { $, abortUpload, getClient, log, setClient, since } from './shared.js';
+import * as text from './text.js';
 
-const PANELS = [device, screen, paint, images];
+const PANELS = [device, screen, paint, images, text];
 
 let speaker;
 let leaving = false;
