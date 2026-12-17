@@ -23,3 +23,8 @@ export const encodeGetVolumePacket = (): Uint8Array => encodePacket(Command.GetV
 export const encodeGetHour24Packet = (): Uint8Array => encodePacket(Command.Hour24, new Uint8Array([QUERY]));
 
 export const encodeSetHour24Packet = (enabled: boolean): Uint8Array => encodePacket(Command.Hour24, new Uint8Array([enabled ? 1 : 0]));
+
+export const encodeGetFirmwarePacket = (): Uint8Array => encodePacket(Command.GetFirmware, new Uint8Array([0x00]));
+
+// Includes the display mode and brightness.
+export const encodeGetStatePacket = (): Uint8Array => encodePacket(Command.GetState);

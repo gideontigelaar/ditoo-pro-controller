@@ -5,7 +5,10 @@ export const Command = {
   SetDateTime: 0x18,
   KeyboardLight: 0x23,
   Hour24: 0x2d,
+  GetFirmware: 0x37,
+  GetState: 0x46,
   SetBrightness: 0x74,
+  Extended: 0xbd,
 } as const;
 
 export type CommandCode = (typeof Command)[keyof typeof Command];

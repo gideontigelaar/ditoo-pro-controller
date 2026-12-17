@@ -4,7 +4,9 @@ export type { CommandCode } from './protocol/command.js';
 export {
   MAX_BRIGHTNESS,
   MAX_VOLUME,
+  encodeGetFirmwarePacket,
   encodeGetHour24Packet,
+  encodeGetStatePacket,
   encodeGetVolumePacket,
   encodeSetBrightnessPacket,
   encodeSetHour24Packet,
@@ -12,6 +14,16 @@ export {
 } from './protocol/controls.js';
 export { deviceDateTime, encodeDateTimePayload, encodeSetDateTimePacket } from './protocol/datetime.js';
 export type { DeviceDateTime } from './protocol/datetime.js';
+export {
+  ExtendedCommand,
+  encodeExtendedPacket,
+  encodeGetAutoReconnectPacket,
+  encodeGetClockFacePacket,
+  encodeGetRememberVolumePacket,
+  encodeSetAutoReconnectPacket,
+  encodeSetClockFacePacket,
+  encodeSetRememberVolumePacket,
+} from './protocol/extended.js';
 export { bytesToHex, hexToBytes } from './protocol/hex.js';
 export { KeyboardLight, encodeKeyboardLightPacket } from './protocol/keyboard.js';
 export type { KeyboardLightAction } from './protocol/keyboard.js';
@@ -27,3 +39,13 @@ export {
   parseResponseStream,
 } from './protocol/packet.js';
 export type { DeviceResponse, ParsedResponseStream } from './protocol/packet.js';
+export {
+  assertReply,
+  decodeClockFaceReply,
+  decodeExtendedFlagReply,
+  decodeFirmwareReply,
+  decodeFlagReply,
+  decodeStateReply,
+  decodeVolumeReply,
+} from './protocol/replies.js';
+export type { DeviceState } from './protocol/replies.js';
