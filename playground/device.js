@@ -1,4 +1,4 @@
-import { AlarmDay, KeyboardLight, MAX_BRIGHTNESS, MAX_CLOCK_STYLE, MAX_VOLUME, bytesToHex } from '../dist/index.js';
+import { ALARM_SLOT_COUNT, AlarmDay, KeyboardLight, MAX_BRIGHTNESS, MAX_CLOCK_STYLE, MAX_VOLUME, bytesToHex } from '../dist/index.js';
 import { $, action, getClient, parseColor, slotOptions } from './shared.js';
 
 export const title = 'Device';
@@ -69,7 +69,7 @@ export const mount = (panel) => {
       </section>
       <section>
         <h3>Clock</h3>
-        <div class="row"><button data-sync>Set to this computer's time</button></div>
+        <div class="row"><button data-sync>Sync the time</button></div>
         <label class="row"><input type="checkbox" data-hour24 /> 24-hour format</label>
         <div class="row">
           Temperature
@@ -99,7 +99,7 @@ export const mount = (panel) => {
         <div class="row"><button data-read-alarms>Read alarms</button></div>
         <ol data-alarms start="0"></ol>
         <div class="row">
-          Slot <select data-slot>${[...Array(10).keys()].map((i) => `<option>${i}</option>`).join('')}</select>
+          Slot <select data-slot>${[...Array(ALARM_SLOT_COUNT).keys()].map((i) => `<option>${i}</option>`).join('')}</select>
           <input type="time" value="07:30" data-time />
           <label><input type="checkbox" data-enabled checked /> On</label>
         </div>
@@ -193,7 +193,7 @@ export const mount = (panel) => {
     button.onclick = action(`Keyboard light ${name}`, () => client().setKeyboardLight(KeyboardLight[name]));
   });
 
-  $('[data-sync]', panel).onclick = action('Clock', async () => {
+  $('[data-sync]', panel).onclick = action('Sync the time', async () => {
     const now = new Date();
     await client().setDateTime(now);
     return now.toLocaleString();

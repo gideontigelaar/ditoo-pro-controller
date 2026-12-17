@@ -1,5 +1,5 @@
 # Ditoo Pro Controller
-Controls a Divoom Ditoo Pro from the browser over Web Bluetooth, without the Divoom app: pictures, animations, text and the app's settings. It has no dependencies and works in Chrome and Edge on macOS, Windows and Android, on https or localhost.
+Controls a Divoom Ditoo Pro from the browser over Web Bluetooth, without the Divoom app: pictures, animations, text, the clock, tools, games and the app's settings. It has no dependencies.
 
 ## Use it
 From GitHub, which builds it on install:
@@ -11,6 +11,8 @@ Or from a folder next to your project, after `npm run build` in that folder:
 ```bash
 npm install ../ditoo-pro-controller
 ```
+
+It runs in browsers with Web Bluetooth: Chrome, Edge and other Chromium browsers on Windows, macOS, ChromeOS and Android, on https or localhost. On Linux, turn on `chrome://flags/#enable-experimental-web-platform-features` first. Safari and Firefox don't have Web Bluetooth.
 
 Connecting needs a click. In the browser's chooser, pick DitooPro-Light, the speaker's Bluetooth LE radio.
 ```ts
@@ -55,7 +57,7 @@ Commands run one at a time in the order they were made, and an upload is one com
 | Keyboard light | `setKeyboardLight` with `Previous`, `Next` or `Toggle` | Tested |
 | Anything else | `setBoxMode`, `sendPacket`, `exchange` | Raw bytes |
 
-Tested on a Ditoo Pro with firmware 306006 or 306007. The rest follows [hass-divoom](https://github.com/d03n3rfr1tz3/hass-divoom) and [futpib's controller](https://github.com/futpib/divoom-ditoo-pro-controller); try it in the playground.
+Tested on a Ditoo Pro with firmware 306006. The rest follows [hass-divoom](https://github.com/d03n3rfr1tz3/hass-divoom) and [futpib's controller](https://github.com/futpib/divoom-ditoo-pro-controller); try it in the playground.
 
 Uploads show until you switch screens. `saveSlot` keeps an animation on the speaker for the Custom screen instead, in one of three slots, through power off.
 

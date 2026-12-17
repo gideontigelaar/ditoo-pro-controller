@@ -122,8 +122,13 @@ $('#no-response').onchange = $('#chunk-size').onchange = () => {
 $('#clear-log').onclick = () => $('#log').replaceChildren();
 $('#copy-log').onclick = async () => {
   const lines = [...document.querySelectorAll('#log li')].map((entry) => entry.textContent).reverse();
-  await navigator.clipboard.writeText(lines.join('\n'));
-  log('Copied the log');
+
+  try {
+    await navigator.clipboard.writeText(lines.join('\n'));
+    log('Copied the log');
+  } catch (error) {
+    log(`Copy: ${error.message}`, 'error');
+  }
 };
 
 if (!navigator.bluetooth) {

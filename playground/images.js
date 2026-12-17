@@ -1,5 +1,5 @@
-import { encodeImageAnimation } from '../dist/index.js';
-import { $, action, drawMatrix, getClient, parseColor, slotOptions, upload } from './shared.js';
+import { encodeImageAnimation, rgbaToRgb } from '../dist/index.js';
+import { $, action, drawMatrix, getClient, slotOptions, upload } from './shared.js';
 
 export const title = 'Images';
 
@@ -77,24 +77,12 @@ export const mount = (panel) => {
 
   // Draws the image at 16x16 and returns RGB.
   const shrink = (source, width, height) => {
-    const background = parseColor($('[data-background]', panel).value);
     context.imageSmoothingEnabled = $('[data-smoothing]', panel).value === 'smooth';
     context.imageSmoothingQuality = 'high';
     context.fillStyle = $('[data-background]', panel).value;
     context.fillRect(0, 0, 16, 16);
     context.drawImage(source, ...rect(width, height));
-    const rgba = context.getImageData(0, 0, 16, 16).data;
-    const rgb = new Uint8Array(256 * 3);
-
-    for (let i = 0; i < 256; i += 1) {
-      const alpha = rgba[i * 4 + 3] / 255;
-
-      for (let c = 0; c < 3; c += 1) {
-        rgb[i * 3 + c] = Math.round(rgba[i * 4 + c] * alpha + background[c] * (1 - alpha));
-      }
-    }
-
-    return rgb;
+    return rgbaToRgb(context.getImageData(0, 0, 16, 16).data);
   };
 
   const decodeFrames = async (file) => {
