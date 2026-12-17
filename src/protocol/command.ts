@@ -15,6 +15,8 @@ export const Command = {
   GetState: 0x46,
   SetBrightness: 0x74,
   Animation: 0x8b,
+  SetAutoPowerOff: 0xab,
+  GetAutoPowerOff: 0xac,
   Extended: 0xbd,
 } as const;
 

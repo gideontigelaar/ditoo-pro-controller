@@ -8,10 +8,12 @@ import type { TextOptions } from './format/text.js';
 import { AnimationControlWord, MAX_ANIMATION_CHUNK_BYTES, encodeAnimationPacket, encodeAnimationPackets } from './protocol/animation.js';
 import { Command } from './protocol/command.js';
 import {
+  encodeGetAutoPowerOffPacket,
   encodeGetFirmwarePacket,
   encodeGetHour24Packet,
   encodeGetStatePacket,
   encodeGetVolumePacket,
+  encodeSetAutoPowerOffPacket,
   encodeSetBoxModePacket,
   encodeSetBrightnessPacket,
   encodeSetHour24Packet,
@@ -34,6 +36,7 @@ import { encodeKeyboardLightPacket } from './protocol/keyboard.js';
 import { parseResponseStream } from './protocol/packet.js';
 import type { DeviceResponse } from './protocol/packet.js';
 import {
+  decodeAutoPowerOffReply,
   decodeClockFaceReply,
   decodeExtendedFlagReply,
   decodeFirmwareReply,
@@ -297,6 +300,15 @@ export class DitooClient {
 
   async setAutoReconnect(enabled: boolean): Promise<void> {
     await this.sendPacket(encodeSetAutoReconnectPacket(enabled));
+  }
+
+  // In minutes.
+  async getAutoPowerOff(): Promise<number> {
+    return decodeAutoPowerOffReply(await this.exchange(encodeGetAutoPowerOffPacket(), Command.GetAutoPowerOff));
+  }
+
+  async setAutoPowerOff(minutes: number): Promise<void> {
+    await this.sendPacket(encodeSetAutoPowerOffPacket(minutes));
   }
 
   async getAlarms(): Promise<AlarmConfig[]> {

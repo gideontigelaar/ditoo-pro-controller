@@ -79,6 +79,17 @@ export const decodeExtendedFlagReply = (response: DeviceResponse, selector: numb
   return flag === 1;
 };
 
+export const decodeAutoPowerOffReply = (response: DeviceResponse): number => {
+  assertReply(response, Command.GetAutoPowerOff, 'getAutoPowerOff');
+  const [low, high] = response.data;
+
+  if (response.data.length !== 2 || low === undefined || high === undefined) {
+    throw new Error(`getAutoPowerOff: unexpected reply length ${response.data.length}`);
+  }
+
+  return low | (high << 8);
+};
+
 export const decodeClockFaceReply = (response: DeviceResponse, selector: number): number => {
   assertReply(response, Command.Extended, 'getClockFace');
   const [echo, low, high] = response.data;

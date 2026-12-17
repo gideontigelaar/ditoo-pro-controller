@@ -5,6 +5,7 @@ import {
   Command,
   ExtendedCommand,
   bytesToHex,
+  decodeAutoPowerOffReply,
   decodeClockFaceReply,
   decodeExtendedFlagReply,
   decodeFirmwareReply,
@@ -13,12 +14,14 @@ import {
   decodeStateReply,
   decodeVolumeReply,
   encodeExtendedPacket,
+  encodeGetAutoPowerOffPacket,
   encodeGetAutoReconnectPacket,
   encodeGetClockFacePacket,
   encodeGetFirmwarePacket,
   encodeGetRememberVolumePacket,
   encodeGetStatePacket,
   encodeResponse,
+  encodeSetAutoPowerOffPacket,
   encodeSetClockFacePacket,
   encodeSetRememberVolumePacket,
   hexToBytes,
@@ -62,6 +65,18 @@ describe('replies', () => {
     assert.throws(() => decodeFirmwareReply(reply(Command.GetFirmware, '0257ab0400')), /length/);
     assert.throws(() => decodeFlagReply(reply(Command.Hour24, '02'), Command.Hour24, 'getHour24'), /00 or 01/);
     assert.throws(() => decodeExtendedFlagReply(reply(Command.Extended, '1901'), ExtendedCommand.AutoReconnect, 'getAutoReconnect'), /unexpected reply/);
+  });
+});
+
+describe('auto power off', () => {
+  // Sent from the playground. The app showed 6 hr while the speaker read 360.
+  it('counts minutes', () => {
+    assert.equal(bytesToHex(encodeSetAutoPowerOffPacket(360)), '010500ab6801190102');
+    assert.equal(bytesToHex(encodeSetAutoPowerOffPacket(180)), '010500abb400640102');
+    assert.equal(bytesToHex(encodeGetAutoPowerOffPacket()), '010300acaf0002');
+    assert.equal(decodeAutoPowerOffReply(reply(Command.GetAutoPowerOff, '6801')), 360);
+    assert.throws(() => encodeSetAutoPowerOffPacket(0x10000), RangeError);
+    assert.throws(() => decodeAutoPowerOffReply(reply(Command.GetAutoPowerOff, '68')), /length/);
   });
 });
 

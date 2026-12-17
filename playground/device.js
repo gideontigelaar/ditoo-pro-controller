@@ -3,6 +3,14 @@ import { $, action, getClient, parseColor } from './shared.js';
 
 export const title = 'Device';
 
+const POWER_OFF = [
+  ['30 min', 30],
+  ['1 hr', 60],
+  ['3 hr', 180],
+  ['6 hr', 360],
+  ['12 hr', 720],
+];
+
 const pad = (n) => String(n).padStart(2, '0');
 const days = (repeat) =>
   Object.entries(AlarmDay)
@@ -65,6 +73,10 @@ export const mount = (panel) => {
       <h3>App settings</h3>
       <label class="row"><input type="checkbox" data-remember /> Remember power on volume</label>
       <label class="row"><input type="checkbox" data-reconnect /> Bluetooth auto reconnect</label>
+      <label class="row">
+        Auto power off
+        <select data-power-off>${POWER_OFF.map(([label, minutes]) => `<option value="${minutes}">${label}</option>`).join('')}</select>
+      </label>
     </section>
     <section>
       <h3>Alarms</h3>
@@ -97,6 +109,7 @@ export const mount = (panel) => {
     const face = await client().getClockFace();
     const remember = await client().getRememberVolume();
     const reconnect = await client().getAutoReconnect();
+    const powerOff = await client().getAutoPowerOff();
 
     $('[data-brightness]', panel).value = state.brightness;
     $('[data-volume]', panel).value = volume;
@@ -105,6 +118,7 @@ export const mount = (panel) => {
     $('[data-face]', panel).value = face;
     $('[data-remember]', panel).checked = remember;
     $('[data-reconnect]', panel).checked = reconnect;
+    $('[data-power-off]', panel).value = powerOff;
     showInfo([
       ['Firmware', firmware.join(', ')],
       ['Display mode', state.mode],
@@ -113,6 +127,7 @@ export const mount = (panel) => {
       ['Clock', `${hour24 ? '24' : '12'}-hour, ${unit}, face ${face}`],
       ['Remember volume', remember ? 'on' : 'off'],
       ['Auto reconnect', reconnect ? 'on' : 'off'],
+      ['Auto power off', `${powerOff} minutes`],
       ['State bytes', bytesToHex(state.data)],
     ]);
     return `firmware ${firmware.join(', ')}, brightness ${state.brightness}, volume ${volume}`;
@@ -176,6 +191,10 @@ export const mount = (panel) => {
   $('[data-reconnect]', panel).onchange = action('Auto reconnect', async (event) => {
     await client().setAutoReconnect(event.target.checked);
     return `the speaker reports ${(await client().getAutoReconnect()) ? 'on' : 'off'}`;
+  });
+  $('[data-power-off]', panel).onchange = action('Auto power off', async (event) => {
+    await client().setAutoPowerOff(Number(event.target.value));
+    return `the speaker reports ${await client().getAutoPowerOff()} minutes`;
   });
 
   const showAlarms = () => {

@@ -35,10 +35,12 @@ export type { CommandCode } from './protocol/command.js';
 export {
   MAX_BRIGHTNESS,
   MAX_VOLUME,
+  encodeGetAutoPowerOffPacket,
   encodeGetFirmwarePacket,
   encodeGetHour24Packet,
   encodeGetStatePacket,
   encodeGetVolumePacket,
+  encodeSetAutoPowerOffPacket,
   encodeSetBoxModePacket,
   encodeSetBrightnessPacket,
   encodeSetHour24Packet,
@@ -106,6 +108,7 @@ export {
 export type { DeviceResponse, ParsedResponseStream } from './protocol/packet.js';
 export {
   assertReply,
+  decodeAutoPowerOffReply,
   decodeClockFaceReply,
   decodeExtendedFlagReply,
   decodeFirmwareReply,

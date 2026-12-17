@@ -29,5 +29,13 @@ export const encodeGetFirmwarePacket = (): Uint8Array => encodePacket(Command.Ge
 // Includes the display mode and brightness.
 export const encodeGetStatePacket = (): Uint8Array => encodePacket(Command.GetState);
 
+// In minutes, so 6 hours is 360.
+export const encodeSetAutoPowerOffPacket = (minutes: number): Uint8Array => {
+  assertIntRange(minutes, 0, 0xffff, 'minutes');
+  return encodePacket(Command.SetAutoPowerOff, new Uint8Array([minutes & 0xff, minutes >> 8]));
+};
+
+export const encodeGetAutoPowerOffPacket = (): Uint8Array => encodePacket(Command.GetAutoPowerOff);
+
 // Raw bytes, for display variants that display.ts doesn't cover.
 export const encodeSetBoxModePacket = (payload: Uint8Array): Uint8Array => encodePacket(Command.SetBoxMode, payload);

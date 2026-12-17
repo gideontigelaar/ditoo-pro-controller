@@ -43,10 +43,11 @@ Commands run one at a time in the order they were made, and an upload is one com
 | Firmware | `getFirmware` | Tested |
 | Clock | `setDateTime`, `getHour24`, `setHour24`, `getClockFace`, `setClockFace` | Reads tested |
 | App settings | `getRememberVolume`, `setRememberVolume`, `getAutoReconnect`, `setAutoReconnect` | Reads tested |
+| Auto power off | `getAutoPowerOff`, `setAutoPowerOff` in minutes | Tested |
 | Alarms | `getAlarms`, `setAlarm` | Reads tested |
 | Display | `showClock`, `showLight`, `showCloud`, `showVisualizer`, `showCustom` | Tested |
 | Temperature unit | `getTemperatureUnit`, `setTemperatureUnit` | From the references |
-| Keyboard light | `setKeyboardLight` with `Previous`, `Next` or `Toggle` | From the references |
+| Keyboard light | `setKeyboardLight` with `Previous`, `Next` or `Toggle` | Tested |
 | Anything else | `setBoxMode`, `sendPacket`, `exchange` | Raw bytes |
 
 Tested on a Ditoo Pro with firmware 306006 or 306007. The rest follows [hass-divoom](https://github.com/d03n3rfr1tz3/hass-divoom) and [futpib's controller](https://github.com/futpib/divoom-ditoo-pro-controller); try it in the playground.
