@@ -50,7 +50,8 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 | Screen off | `screenOff`, then any `show` method to turn it back on |
 | Brightness | `setBrightness` (0 to 100), `getState` |
 | Volume | `setVolume` (0 to 15), `getVolume` |
-| SD card | `setPlayStatus`, `previousTrack`, `nextTrack`, `getSdStatus` |
+| Music | `setPlayStatus`, `previousTrack`, `nextTrack`, over Bluetooth or from the SD card |
+| SD card | `getSdStatus` |
 | Clock | `setDateTime`, `getHour24`, `setHour24` |
 | Temperature unit | `getTemperatureUnit`, `setTemperatureUnit` |
 | Alarms | `getAlarms`, `setAlarm` |

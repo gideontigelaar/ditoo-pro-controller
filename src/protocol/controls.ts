@@ -20,10 +20,10 @@ export const encodeSetVolumePacket = (volume: number): Uint8Array => {
 
 export const encodeGetVolumePacket = (): Uint8Array => encodePacket(Command.GetVolume);
 
-/** Plays or pauses music from the SD card. */
+/** Plays or pauses the music, over Bluetooth or from the SD card. */
 export const encodeSetPlayStatusPacket = (playing: boolean): Uint8Array => encodePacket(Command.SetPlayStatus, new Uint8Array([playing ? 1 : 0]));
 
-/** Previous or next track on the SD card. */
+/** Previous or next track. */
 export const encodeSkipTrackPacket = (next: boolean): Uint8Array => encodePacket(Command.SkipTrack, new Uint8Array([next ? 1 : 0]));
 
 export const encodeGetHour24Packet = (): Uint8Array => encodePacket(Command.Hour24, new Uint8Array([QUERY]));

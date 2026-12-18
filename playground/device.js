@@ -55,7 +55,7 @@ export const mount = (panel) => {
         <h3>Sound and light</h3>
         <label class="row">Brightness <input type="range" min="0" max="${MAX_BRIGHTNESS}" data-brightness /></label>
         <label class="row">Volume <input type="range" min="0" max="${MAX_VOLUME}" data-volume /></label>
-        <div class="row"><button data-play>Play SD card</button><button data-pause>Pause</button></div>
+        <div class="row"><button data-play>Play</button><button data-pause>Pause</button></div>
         <div class="row"><button data-track="previous">Previous track</button><button data-track="next">Next track</button></div>
       </section>
     </div>

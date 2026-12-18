@@ -312,17 +312,15 @@ export class DitooClient {
     return reply.data.slice();
   }
 
-  /** Plays or pauses music from the SD card. */
+  /** Plays or pauses the music, over Bluetooth or from the SD card. */
   async setPlayStatus(playing: boolean): Promise<void> {
     await this.sendPacket(encodeSetPlayStatusPacket(playing));
   }
 
-  /** SD card music. */
   async previousTrack(): Promise<void> {
     await this.sendPacket(encodeSkipTrackPacket(false));
   }
 
-  /** SD card music. */
   async nextTrack(): Promise<void> {
     await this.sendPacket(encodeSkipTrackPacket(true));
   }
