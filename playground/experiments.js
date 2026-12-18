@@ -1,4 +1,4 @@
-import { bytesToHex, encodePacket, hexToBytes } from '../dist/index.js';
+import { GLYPH_HEIGHT, bytesToHex, encodePacket, glyphColumns, hexToBytes } from '../dist/index.js';
 import { $, action, getClient, log, onClientChange, parseColor } from './shared.js';
 
 export const title = 'Experiments';
@@ -151,6 +151,14 @@ export const mount = (panel) => {
         <button data-op="bd" data-bytes="33 n" data-wait>Send</button>
       </div>
     </section>
+    <section>
+      <h3>Speaker text</h3>
+      <p>Scrolled by the speaker itself. Show something else to stop it.</p>
+      <div class="row">
+        <input type="text" maxlength="255" value="Hello Ditoo" data-marquee-text /> <input type="color" value="#ffffff" data-marquee-color />
+        Speed <input type="number" min="1" max="30" value="15" data-marquee-speed /> <button data-marquee>Send</button>
+      </div>
+    </section>
   `;
 
   const client = () => getClient();
@@ -251,5 +259,55 @@ export const mount = (panel) => {
       const characters = [...text].flatMap((byte) => [0, byte === 0x0a ? 0 : byte]);
       return send(0x54, [slot, on ? 1 : 0, ...when, 1, ...characters], 0x54);
     });
+  });
+
+  // A 16x16 glyph per character: the 5x7 font at double size.
+  const cell = (char) => {
+    const columns = glyphColumns(char);
+    const cells = new Array(16).fill(0);
+    const left = Math.floor((16 - 2 * columns.length) / 2);
+    columns.forEach((bits, x) => {
+      let column = 0;
+
+      for (let y = 0; y < GLYPH_HEIGHT; y++) {
+        if (bits & (1 << y)) {
+          column |= 3 << (2 * y + 1);
+        }
+      }
+
+      cells[left + 2 * x] = column;
+      cells[left + 2 * x + 1] = column;
+    });
+    return cells.flatMap((column) => [column & 0xff, column >> 8]);
+  };
+
+  // Black background. The text takes the colour 127 places further in the palette.
+  const frame = (body) => [0xaa, (body.length + 3) & 0xff, (body.length + 3) >> 8, ...body];
+  const background = (index, bytes) => [index & 0xff, index >> 8, bytes.length & 0xff, bytes.length >> 8, ...bytes];
+  $('[data-marquee]', panel).onclick = action('Scrolling text', async () => {
+    const text = [...$('[data-marquee-text]', panel).value].map((char) => (char.codePointAt(0) > 0xffff ? ' ' : char)).slice(0, 255);
+    const units = text.flatMap((char) => [char.charCodeAt(0) & 0xff, char.charCodeAt(0) >> 8]);
+    const speed = Math.min(30, Math.max(1, Number($('[data-marquee-speed]', panel).value)));
+    const palette = [...new Array(127).fill([0, 0, 0]), ...new Array(129).fill(parseColor($('[data-marquee-color]', panel).value))].flat();
+    const pixels = new Array(256).fill(0);
+    const packets = [
+      [0x6e, [0x01]],
+      [0x86, [0x00, speed]],
+      [0x6c, background(0, frame([0x43, 0x00, 0x00, 0x00, ...palette, ...pixels]))],
+    ];
+
+    for (let offset = 0; offset <= text.length; offset += 5) {
+      const chars = text.slice(offset, offset + 5);
+      const glyphs = chars.flatMap((char, i) => [...units.slice(2 * (offset + i), 2 * (offset + i) + 2), ...cell(char)]);
+      packets.push([0x7c, [text.length, offset, chars.length, ...glyphs]]);
+    }
+
+    packets.push([0x86, [0x01, text.length, ...units]], [0x6c, background(1, frame([0x43, 0x00, 0x01, 0x00, ...pixels]))]);
+
+    for (const [opcode, bytes] of packets) {
+      await client().sendPacket(encodePacket(opcode, new Uint8Array(bytes)));
+    }
+
+    return `${text.length} characters in ${packets.length} packets`;
   });
 };
