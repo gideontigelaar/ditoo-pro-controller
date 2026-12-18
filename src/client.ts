@@ -81,7 +81,7 @@ export interface UploadProgress {
 export interface UploadOptions {
   /** Overrides the client's pause between packets. */
   readonly interPacketDelayMs?: number;
-  /** Stops the upload between packets. */
+  /** Stops the upload between packets. The speaker then shows the frames it already has. */
   readonly signal?: AbortSignal;
   /** After each packet. */
   readonly onProgress?: (progress: UploadProgress) => void;
@@ -428,7 +428,7 @@ export class DitooClient {
           started = true;
         });
       } catch (err: unknown) {
-        // Tell the speaker to stop waiting for the rest.
+        // Tell the speaker the rest isn't coming.
         if (started && this.#transport.connected) {
           try {
             await this.#transport.send(encodeAnimationPacket({ controlWord: AnimationControlWord.TerminateSending }));

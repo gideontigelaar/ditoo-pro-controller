@@ -36,7 +36,7 @@ await client.sendImage(canvas.getContext('2d').getImageData(0, 0, 16, 16).data);
 await client.sendText('Hello');
 ```
 
-Commands run one at a time, in the order they were made. An upload counts as one command, so a status read waits until it's done. Uploads take `onProgress` and an `AbortSignal`. A command fails when the speaker refuses it, doesn't answer in time or the link drops.
+Commands run one at a time, in the order they were made. An upload counts as one command, so a status read waits until it's done. Uploads take `onProgress` and an `AbortSignal`. After an abort the speaker shows the frames it already has. A command fails when the speaker refuses it, doesn't answer in time or the link drops.
 
 For tests without a speaker, `MockTransport` records what the client sends and plays back replies.
 
