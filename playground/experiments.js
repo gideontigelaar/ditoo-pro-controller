@@ -84,6 +84,34 @@ export const mount = (panel) => {
         </div>
       </div>
     </section>
+    <section>
+      <h3>Startup and timing</h3>
+      <p>Startup settings show after a restart.</p>
+      <div class="row" data-setting="Startup screen (8a)">
+        Startup screen (8a) <input type="number" min="0" max="255" value="0" data-field="n" />
+        <button data-op="8a" data-bytes="01 n">Set</button>
+        <button data-op="8a" data-bytes="00" data-wait>Read</button>
+      </div>
+      <div class="row" data-setting="Startup sound (1c)">
+        Startup sound (1c) <button data-op="1c" data-bytes="01">On</button> <button data-op="1c" data-bytes="00">Off</button>
+      </div>
+      <div class="row" data-setting="Startup sound volume (bb)">
+        Startup sound volume (bb) <input type="number" min="0" max="15" value="8" data-field="n" />
+        <button data-op="bb" data-bytes="n">Send</button>
+      </div>
+      <div class="row" data-setting="Sound control (a7)">
+        Sound control (a7) <button data-op="a7" data-bytes="01">On</button> <button data-op="a7" data-bytes="00">Off</button>
+        <button data-op="a8" data-bytes="" data-wait>Read</button>
+      </div>
+      <div class="row" data-setting="Animation speed (16)">
+        Animation speed (16) <input type="number" min="0" max="255" value="1" data-field="n" />
+        <button data-op="16" data-bytes="n">Send</button>
+      </div>
+      <div class="row" data-setting="Custom screen time (bd 1b)">
+        Custom screen time (bd 1b) <input type="number" min="0" max="65535" value="5" data-field="n" />
+        <button data-op="bd" data-bytes="1b n16">Send</button>
+      </div>
+    </section>
   `;
 
   const client = () => getClient();
