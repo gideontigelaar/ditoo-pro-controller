@@ -2,7 +2,7 @@
   "name": "ditoo-pro-controller",
   "type": "module",
   "version": "1.0.0",
-  "description": "Control a Divoom Ditoo Pro from the browser over Web Bluetooth",
+  "description": "A Divoom Ditoo Pro controller using Web Bluetooth.",
   "sideEffects": false,
   "exports": {
     ".": {
@@ -39,12 +39,10 @@
   },
   "keywords": [
     "divoom",
-    "ditoo",
     "ditoo-pro",
     "pixel-art",
-    "led-matrix",
-    "web-bluetooth",
-    "bluetooth-le"
+    "typescript",
+    "web-bluetooth"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts"
