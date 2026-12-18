@@ -302,12 +302,12 @@ export class DitooClient {
     await this.sendPacket(encodeSetRememberVolumePacket(enabled));
   }
 
-  /** In minutes. */
+  /** In minutes, 0 is never. */
   async getAutoPowerOff(): Promise<number> {
     return decodeAutoPowerOffReply(await this.exchange(encodeGetAutoPowerOffPacket(), Command.GetAutoPowerOff));
   }
 
-  /** In minutes, so 6 hours is 360. */
+  /** In minutes, so 6 hours is 360. 0 is never. */
   async setAutoPowerOff(minutes: number): Promise<void> {
     await this.sendPacket(encodeSetAutoPowerOffPacket(minutes));
   }

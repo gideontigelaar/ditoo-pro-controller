@@ -19,6 +19,7 @@ const POWER_OFF = [
   ['3 hr', 180],
   ['6 hr', 360],
   ['12 hr', 720],
+  ['Never', 0],
 ];
 
 const LIGHT_EFFECTS = ['Plain', 'Love', 'Plants', 'Mosquito', 'Sleep', 'Deep orange'];
@@ -196,7 +197,7 @@ export const mount = (panel) => {
       ['Volume', `${volume} of ${MAX_VOLUME}`],
       ['Clock', `${hour24 ? '24' : '12'}-hour, ${unit}`],
       ['Remember volume', remember ? 'on' : 'off'],
-      ['Auto power off', `${powerOff} minutes`],
+      ['Auto power off', powerOff ? `${powerOff} minutes` : 'never'],
       ['Notification sound', sound],
       ['State bytes', bytesToHex(state.data)],
     ]);
