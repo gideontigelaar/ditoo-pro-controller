@@ -59,7 +59,7 @@ describe('replies', () => {
     assert.equal(decodeClockFaceReply(reply(Command.Extended, '151e00'), ExtendedCommand.GetClockFace), 30);
   });
 
-  it('reject rejected, mismatched and malformed replies', () => {
+  it('reject refused, mismatched and malformed replies', () => {
     assert.throws(() => decodeVolumeReply(reply(Command.GetVolume, '', 0x00)), /rejected/);
     assert.throws(() => decodeVolumeReply(reply(Command.GetState, '03')), /expected a reply to 0x09/);
     assert.throws(() => decodeFirmwareReply(reply(Command.GetFirmware, '0257ab0400')), /length/);

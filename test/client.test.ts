@@ -134,7 +134,7 @@ describe('DitooClient', () => {
     client.dispose();
   });
 
-  it('rejects rejected replies, timeouts and broken framing', async () => {
+  it('rejects refused replies, timeouts and broken framing', async () => {
     const transport = new MockTransport();
     const errors: Error[] = [];
     const client = new DitooClient(transport, { timeoutMs: 25 });

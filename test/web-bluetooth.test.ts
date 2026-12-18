@@ -151,7 +151,7 @@ interface FakeCharacteristic extends BluetoothCharacteristicLike {
 const ack = (sequence: number, ok = true) => encodeResponse(DITOO_BLE_TRANSPORT_ACK_OPCODE, ok ? ACK_BYTE : 0x00, new Uint8Array([sequence & 0xff, 0, 0, 0]));
 
 describe('WebBluetoothTransport', () => {
-  it('passes service and name filters to requestDevice', async () => {
+  it("asks the chooser for the speaker's service and name", async () => {
     let seen: BluetoothRequestOptions | undefined;
     const { device } = createFakeBleDevice(() => {});
     const picked = await requestDitooDevice({
@@ -213,7 +213,7 @@ describe('WebBluetoothTransport', () => {
     client.dispose();
   });
 
-  it('defaults chunkDelayMs to 0 and swallows late primer replies', async () => {
+  it('starts with the primer, writes without pauses and ignores a late primer reply', async () => {
     let firstWrite = true;
     const fake = createFakeBleDevice((chunk, _w, notify) => {
       if (firstWrite) {
@@ -246,7 +246,7 @@ describe('WebBluetoothTransport', () => {
     c.dispose();
   });
 
-  it('completes primer cleanly when sequence is deduplicated (no 0x09 reply)', async () => {
+  it('finishes the primer when the speaker ignores a repeated sequence', async () => {
     const fake = createFakeBleDevice((_chunk, _w, notify) => {
       notify.emitBytes(ack(BLE_SEQUENCE_MIN));
     });
@@ -260,7 +260,7 @@ describe('WebBluetoothTransport', () => {
     await t.disconnect();
   });
 
-  it('reports a dropped link once, rejects pending replies, and reconnects', async () => {
+  it('reports a dropped link once, rejects what was waiting and reconnects', async () => {
     const fake = createFakeBleDevice((chunk, _w, notify) => {
       notify.emitBytes(ack(chunk[7] ?? 0));
     });

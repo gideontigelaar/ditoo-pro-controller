@@ -15,7 +15,7 @@ import {
 import type { RgbColor } from '../dist/index.js';
 
 describe('16x16 frame format', () => {
-  it('computes bitsPerPixel for 1..256 colors', () => {
+  it('needs 1 to 8 bits a pixel for 1 to 256 colours', () => {
     assert.equal(bitsPerPixel(1), 0);
     assert.equal(bitsPerPixel(2), 1);
     assert.equal(bitsPerPixel(3), 2);
@@ -33,7 +33,7 @@ describe('16x16 frame format', () => {
     assert.throws(() => bitsPerPixel(257));
   });
 
-  it('round-trips a single-color frame with 0 pixel bytes', () => {
+  it('round-trips a one-colour frame without pixel bytes', () => {
     const pixels = new Uint8Array(PIXEL_COUNT * 3);
 
     for (let i = 0; i < PIXEL_COUNT; i += 1) {
@@ -58,7 +58,7 @@ describe('16x16 frame format', () => {
     assert.deepEqual(decoded.frame.pixels, pixels);
   });
 
-  it('pads solid images to two colors so they encode at 1 bpp', () => {
+  it('gives a one-colour image a second colour, so it takes 1 bit a pixel', () => {
     const black = new Uint8Array(PIXEL_COUNT * 3);
     const blackFrame = createFrameFromRgb(black);
     assert.deepEqual(blackFrame.localPalette, [
@@ -81,7 +81,7 @@ describe('16x16 frame format', () => {
     ]);
   });
 
-  it('merges the closest colors so a frame never has 256', () => {
+  it('merges the closest colours, so a frame never has 256', () => {
     // Every pixel different, like a full gradient; pixels 0 and 1 are the closest pair.
     const pixels = new Uint8Array(PIXEL_COUNT * 3);
 
@@ -99,7 +99,7 @@ describe('16x16 frame format', () => {
     assert.deepEqual([...pixels.subarray(3, 6)], [0, 255, 1]);
   });
 
-  it('packs odd bit widths LSB-first (3 bpp)', () => {
+  it('packs 3 bits a pixel from the lowest bit up', () => {
     const palette: RgbColor[] = [
       [0, 0, 0],
       [1, 0, 0],
@@ -129,7 +129,7 @@ describe('16x16 frame format', () => {
     assert.deepEqual(decoded.frame.pixels, pixels);
   });
 
-  it('encodes and decodes 256-color frames with wrapped colorCount=0', () => {
+  it('writes 256 colours as a count of 0 and reads them back', () => {
     // Files can hold 256 colours; only frames made for the speaker stop at 255.
     const pixels = new Uint8Array(PIXEL_COUNT * 3);
     const localPalette: RgbColor[] = [];
@@ -149,7 +149,7 @@ describe('16x16 frame format', () => {
     assert.deepEqual(decoded.frame.pixels, pixels);
   });
 
-  it('round-trips multi-frame animations reusing the previous palette', () => {
+  it('round-trips animations that reuse the previous palette', () => {
     const baseColor: RgbColor = [0, 0, 0];
     const extraColor: RgbColor = [255, 128, 0];
 
@@ -173,7 +173,7 @@ describe('16x16 frame format', () => {
     assert.deepEqual(decoded[1]?.pixels, pixels2);
   });
 
-  it('rejects bad magic, length mismatch, missing colors, and truncation', () => {
+  it('rejects a wrong start byte, wrong length, missing colours and cut-off data', () => {
     const pixels = new Uint8Array(PIXEL_COUNT * 3);
     const valid = encodeFrame(createFrameFromRgb(pixels, 10));
 
