@@ -40,7 +40,6 @@ export {
   encodeGetAutoPowerOffPacket,
   encodeGetFirmwarePacket,
   encodeGetHour24Packet,
-  encodeGetSdStatusPacket,
   encodeGetStatePacket,
   encodeGetVolumePacket,
   encodeSetAutoPowerOffPacket,
@@ -88,13 +87,7 @@ export {
 export type { DisplayModeValue } from './protocol/display.js';
 export { deviceDateTime, encodeDateTimePayload, encodeSetDateTimePacket } from './protocol/datetime.js';
 export type { DeviceDateTime } from './protocol/datetime.js';
-export {
-  ExtendedCommand,
-  encodeExtendedPacket,
-  encodeGetRememberVolumePacket,
-  encodeResetSettingsPacket,
-  encodeSetRememberVolumePacket,
-} from './protocol/extended.js';
+export { ExtendedCommand, encodeExtendedPacket, encodeGetRememberVolumePacket, encodeSetRememberVolumePacket } from './protocol/extended.js';
 export { GAMES, GameKey, encodeExitGamePacket, encodeGameGoPacket, encodeGameKeyPacket, encodeStartGamePacket } from './protocol/games.js';
 export type { GameKeyValue } from './protocol/games.js';
 export { bytesToHex, hexToBytes } from './protocol/hex.js';

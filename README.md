@@ -51,7 +51,6 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 | Brightness | `setBrightness` (0 to 100), `getState` |
 | Volume | `setVolume` (0 to 15), `getVolume` |
 | Music | `setPlayStatus`, `previousTrack`, `nextTrack`, over Bluetooth or from the SD card |
-| SD card | `getSdStatus` |
 | Clock | `setDateTime`, `getHour24`, `setHour24` |
 | Temperature unit | `getTemperatureUnit`, `setTemperatureUnit` |
 | Alarms | `getAlarms`, `setAlarm` |
@@ -60,7 +59,6 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 | Keyboard light | `setKeyboardLight` with `Previous`, `Next` or `Toggle` |
 | Auto power off | `getAutoPowerOff`, `setAutoPowerOff`, in minutes |
 | Remember volume | `getRememberVolume`, `setRememberVolume` |
-| Reset | `resetSettings` |
 | Firmware | `getFirmware` |
 | Anything else | `setBoxMode`, `sendPacket` and `exchange`, with raw bytes |
 

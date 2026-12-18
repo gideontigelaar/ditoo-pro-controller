@@ -16,9 +16,7 @@ import {
   encodeGetAutoPowerOffPacket,
   encodeGetFirmwarePacket,
   encodeGetRememberVolumePacket,
-  encodeGetSdStatusPacket,
   encodeGetStatePacket,
-  encodeResetSettingsPacket,
   encodeResponse,
   encodeSetAutoPowerOffPacket,
   encodeSetRememberVolumePacket,
@@ -31,7 +29,6 @@ describe('queries', () => {
   it('match captured request frames', () => {
     assert.equal(bytesToHex(encodeGetFirmwarePacket()), '01040037003b0002');
     assert.equal(bytesToHex(encodeGetStatePacket()), '01030046490002');
-    assert.equal(bytesToHex(encodeGetSdStatusPacket()), '010300b4b70002');
     assert.equal(bytesToHex(encodeGetRememberVolumePacket()), '010500bd19ffda0102');
   });
 });
@@ -81,6 +78,5 @@ describe('extended settings', () => {
   it('put the selector in front of the payload', () => {
     assert.equal(bytesToHex(encodeExtendedPacket(0x19, new Uint8Array([0xff]))), '010500bd19ffda0102');
     assert.deepEqual(encodeSetRememberVolumePacket(false), encodeExtendedPacket(0x19, new Uint8Array([0])));
-    assert.equal(bytesToHex(encodeResetSettingsPacket()), '010400bd25e60002');
   });
 });

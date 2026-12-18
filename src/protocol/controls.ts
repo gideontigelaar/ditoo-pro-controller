@@ -43,7 +43,5 @@ export const encodeSetAutoPowerOffPacket = (minutes: number): Uint8Array => {
 
 export const encodeGetAutoPowerOffPacket = (): Uint8Array => encodePacket(Command.GetAutoPowerOff);
 
-export const encodeGetSdStatusPacket = (): Uint8Array => encodePacket(Command.GetSdStatus);
-
 /** Raw bytes, for display variants that display.ts doesn't cover. */
 export const encodeSetBoxModePacket = (payload: Uint8Array): Uint8Array => encodePacket(Command.SetBoxMode, payload);

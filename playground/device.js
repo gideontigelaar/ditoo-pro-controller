@@ -27,7 +27,7 @@ export const mount = (panel) => {
     <div>
       <section>
         <h3>About</h3>
-        <div class="row"><button data-read>Read everything</button> <button data-reset>Reset all settings</button></div>
+        <div class="row"><button data-read>Read everything</button></div>
         <dl data-info></dl>
       </section>
       <section>
@@ -120,7 +120,6 @@ export const mount = (panel) => {
     const unit = await client().getTemperatureUnit();
     const remember = await client().getRememberVolume();
     const powerOff = await client().getAutoPowerOff();
-    const sd = await client().getSdStatus();
 
     $('[data-brightness]', panel).value = state.brightness;
     $('[data-volume]', panel).value = volume;
@@ -136,18 +135,10 @@ export const mount = (panel) => {
       ['Clock', `${hour24 ? '24' : '12'}-hour, ${unit}`],
       ['Remember volume', remember ? 'on' : 'off'],
       ['Auto power off', `${powerOff} minutes`],
-      ['SD status', bytesToHex(sd)],
       ['State bytes', bytesToHex(state.data)],
     ]);
     return `firmware ${firmware.join(', ')}, brightness ${state.brightness}, volume ${volume}`;
   });
-
-  const reset = action('Reset all settings', () => client().resetSettings());
-  $('[data-reset]', panel).onclick = (event) => {
-    if (confirm('Reset all settings on the speaker? This may also clear alarms and slots.')) {
-      reset(event);
-    }
-  };
 
   const mode = async () => `the speaker reports mode ${(await client().getState()).mode}`;
   panel.querySelectorAll('[data-show]').forEach((button) => {

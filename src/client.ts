@@ -11,7 +11,6 @@ import {
   encodeGetAutoPowerOffPacket,
   encodeGetFirmwarePacket,
   encodeGetHour24Packet,
-  encodeGetSdStatusPacket,
   encodeGetStatePacket,
   encodeGetVolumePacket,
   encodeSetAutoPowerOffPacket,
@@ -33,13 +32,12 @@ import {
   encodeShowLightPacket,
   encodeShowVisualizerPacket,
 } from './protocol/display.js';
-import { ExtendedCommand, encodeGetRememberVolumePacket, encodeResetSettingsPacket, encodeSetRememberVolumePacket } from './protocol/extended.js';
+import { ExtendedCommand, encodeGetRememberVolumePacket, encodeSetRememberVolumePacket } from './protocol/extended.js';
 import { encodeExitGamePacket, encodeGameGoPacket, encodeGameKeyPacket, encodeStartGamePacket } from './protocol/games.js';
 import { encodeKeyboardLightPacket } from './protocol/keyboard.js';
 import { assertIntRange, parseResponseStream } from './protocol/packet.js';
 import type { DeviceResponse } from './protocol/packet.js';
 import {
-  assertReply,
   decodeAutoPowerOffReply,
   decodeExtendedFlagReply,
   decodeFirmwareReply,
@@ -269,11 +267,6 @@ export class DitooClient {
     await this.sendPacket(encodeSetTemperatureUnitPacket(unit));
   }
 
-  /** Resets all settings. */
-  async resetSettings(): Promise<void> {
-    await this.sendPacket(encodeResetSettingsPacket());
-  }
-
   /** "Remember power on volume" in the app. */
   async getRememberVolume(): Promise<boolean> {
     return this.#getExtendedFlag(encodeGetRememberVolumePacket(), ExtendedCommand.RememberVolume, 'getRememberVolume');
@@ -300,13 +293,6 @@ export class DitooClient {
   /** Replaces the whole slot, so start from what getAlarms reports. */
   async setAlarm(alarm: AlarmConfig): Promise<void> {
     await this.sendPacket(encodeSetAlarmPacket(alarm));
-  }
-
-  /** Raw bytes, not decoded yet. */
-  async getSdStatus(): Promise<Uint8Array> {
-    const reply = await this.exchange(encodeGetSdStatusPacket(), Command.GetSdStatus);
-    assertReply(reply, Command.GetSdStatus, 'getSdStatus');
-    return reply.data.slice();
   }
 
   /** Plays or pauses the music, over Bluetooth or from the SD card. */

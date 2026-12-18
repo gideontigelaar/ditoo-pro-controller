@@ -6,7 +6,6 @@ export const ExtendedCommand = {
   ClearSlot: 0x16,
   ShowSlot: 0x17,
   RememberVolume: 0x19,
-  ResetSettings: 0x25,
 } as const;
 
 export const encodeExtendedPacket = (selector: number, params: Uint8Array = new Uint8Array(0)): Uint8Array => {
@@ -16,9 +15,6 @@ export const encodeExtendedPacket = (selector: number, params: Uint8Array = new 
   payload.set(params, 1);
   return encodePacket(Command.Extended, payload);
 };
-
-/** Resets all settings. */
-export const encodeResetSettingsPacket = (): Uint8Array => encodeExtendedPacket(ExtendedCommand.ResetSettings);
 
 /** "Remember power on volume" in the app. */
 export const encodeGetRememberVolumePacket = (): Uint8Array => encodeExtendedPacket(ExtendedCommand.RememberVolume, new Uint8Array([0xff]));
