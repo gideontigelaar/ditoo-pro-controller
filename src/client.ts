@@ -50,6 +50,7 @@ import type { DeviceState } from './protocol/replies.js';
 import { encodeClearSlotPacket, encodeShowSlotPacket, encodeSlotPackets } from './protocol/slots.js';
 import { encodeGetTemperatureUnitPacket, encodeSetTemperatureUnitPacket } from './protocol/temperature.js';
 import type { TemperatureUnit } from './protocol/temperature.js';
+import { encodeSetWeatherPacket } from './protocol/weather.js';
 import { encodeCountdownPacket, encodeNoiseMeterPacket, encodeScoreboardPacket, encodeStopwatchPacket } from './protocol/tools.js';
 import type { Transport, Unsubscribe } from './transport/types.js';
 
@@ -266,6 +267,11 @@ export class DitooClient {
 
   async setTemperatureUnit(unit: TemperatureUnit): Promise<void> {
     await this.sendPacket(encodeSetTemperatureUnitPacket(unit));
+  }
+
+  /** In Celsius, with an icon from Weather. The clock shows it with its weather option on. */
+  async setWeather(celsius: number, icon: number): Promise<void> {
+    await this.sendPacket(encodeSetWeatherPacket(celsius, icon));
   }
 
   /** "Remember power on volume" in the app. */

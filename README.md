@@ -53,6 +53,7 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 | Music | `setPlayStatus`, `previousTrack`, `nextTrack`, over Bluetooth or from the SD card |
 | Clock | `setDateTime`, `getHour24`, `setHour24` |
 | Temperature unit | `getTemperatureUnit`, `setTemperatureUnit` |
+| Weather | `setWeather`, in Celsius with an icon from `Weather` |
 | Alarms | `getAlarms`, `setAlarm` |
 | Tools | `setStopwatch`, `setScoreboard`, `setCountdown`, `setNoiseMeter` |
 | Games | `startGame`, `exitGame`, `setGameKey`, `pressGameGo` |

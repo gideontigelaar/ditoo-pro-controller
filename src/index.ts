@@ -120,6 +120,7 @@ export { encodeGetTemperatureUnitPacket, encodeSetTemperatureUnitPacket } from '
 export type { TemperatureUnit } from './protocol/temperature.js';
 export { MAX_SCORE, Stopwatch, encodeCountdownPacket, encodeNoiseMeterPacket, encodeScoreboardPacket, encodeStopwatchPacket } from './protocol/tools.js';
 export type { StopwatchAction } from './protocol/tools.js';
+export { NIGHT, Weather, encodeSetWeatherPacket } from './protocol/weather.js';
 export { MockTransport } from './transport/mock.js';
 export type { DataHandler, DisconnectHandler, Transport, Unsubscribe } from './transport/types.js';
 export {

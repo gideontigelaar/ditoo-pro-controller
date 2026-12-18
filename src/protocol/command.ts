@@ -19,6 +19,7 @@ export const Command = {
   SetBoxColor: 0x44,
   SetBoxMode: 0x45,
   GetState: 0x46,
+  SetWeather: 0x5f,
   Tool: 0x72,
   SetBrightness: 0x74,
   GameGo: 0x88,

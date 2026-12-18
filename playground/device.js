@@ -1,4 +1,4 @@
-import { ALARM_SLOT_COUNT, AlarmDay, KeyboardLight, MAX_BRIGHTNESS, MAX_CLOCK_STYLE, MAX_VOLUME, bytesToHex } from '../dist/index.js';
+import { ALARM_SLOT_COUNT, AlarmDay, KeyboardLight, MAX_BRIGHTNESS, MAX_CLOCK_STYLE, MAX_VOLUME, NIGHT, Weather, bytesToHex } from '../dist/index.js';
 import { $, action, getClient, parseColor, slotOptions } from './shared.js';
 
 export const title = 'Device';
@@ -10,6 +10,24 @@ const POWER_OFF = [
   ['6 hr', 360],
   ['12 hr', 720],
 ];
+
+const WEATHER_NAMES = {
+  Clear: 'Clear',
+  FewClouds: 'Few clouds',
+  ScatteredClouds: 'Scattered clouds',
+  BrokenClouds: 'Broken clouds',
+  ShowerRain: 'Shower rain',
+  Rain: 'Rain',
+  Thunderstorm: 'Thunderstorm',
+  Snow: 'Snow',
+  Mist: 'Mist',
+};
+
+const weatherOptions = [false, true]
+  .flatMap((night) =>
+    Object.entries(Weather).map(([key, icon]) => `<option value="${icon + (night ? NIGHT : 0)}">${WEATHER_NAMES[key]}${night ? ', night' : ''}</option>`),
+  )
+  .join('');
 
 const pad = (n) => String(n).padStart(2, '0');
 const days = (repeat) =>
@@ -83,6 +101,12 @@ export const mount = (panel) => {
           <label><input type="radio" name="unit" value="celsius" data-unit /> °C</label>
           <label><input type="radio" name="unit" value="fahrenheit" data-unit /> °F</label>
         </div>
+        <div class="row">
+          Weather <input type="number" min="-128" max="127" value="21" data-celsius /> °C
+          <select data-weather>${weatherOptions}</select>
+          <button data-send-weather>Send</button>
+        </div>
+        <p>Shows on the clock with Weather on.</p>
       </section>
     </div>
     <div>
@@ -209,6 +233,13 @@ export const mount = (panel) => {
       await client().setTemperatureUnit(radio.value);
       return `the speaker reports ${await client().getTemperatureUnit()}`;
     });
+  });
+
+  $('[data-send-weather]', panel).onclick = action('Weather', async () => {
+    const celsius = Number($('[data-celsius]', panel).value);
+    const select = $('[data-weather]', panel);
+    await client().setWeather(celsius, Number(select.value));
+    return `${celsius} °C, ${select.selectedOptions[0].textContent}`;
   });
 
   $('[data-remember]', panel).onchange = action('Remember volume', async (event) => {
