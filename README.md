@@ -59,7 +59,7 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 | Games | `startGame`, `exitGame`, `setGameKey`, `pressGameGo` |
 | Keyboard light | `setKeyboardLight` with `Previous`, `Next` or `Toggle` |
 | Auto power off | `getAutoPowerOff`, `setAutoPowerOff`, in minutes |
-| App settings | `getRememberVolume`, `setRememberVolume`, `getAutoReconnect`, `setAutoReconnect` |
+| Remember volume | `getRememberVolume`, `setRememberVolume` |
 | Reset | `resetSettings` |
 | Firmware | `getFirmware` |
 | Anything else | `setBoxMode`, `sendPacket` and `exchange`, with raw bytes |

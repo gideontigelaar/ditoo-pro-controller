@@ -6,7 +6,6 @@ export const ExtendedCommand = {
   ClearSlot: 0x16,
   ShowSlot: 0x17,
   RememberVolume: 0x19,
-  AutoReconnect: 0x1a,
   ResetSettings: 0x25,
   SetLanguage: 0x26,
 } as const;
@@ -41,9 +40,3 @@ export const encodeGetRememberVolumePacket = (): Uint8Array => encodeExtendedPac
 
 export const encodeSetRememberVolumePacket = (enabled: boolean): Uint8Array =>
   encodeExtendedPacket(ExtendedCommand.RememberVolume, new Uint8Array([enabled ? 1 : 0]));
-
-/** "Bluetooth auto reconnect" in the app. */
-export const encodeGetAutoReconnectPacket = (): Uint8Array => encodeExtendedPacket(ExtendedCommand.AutoReconnect, new Uint8Array([0xff]));
-
-export const encodeSetAutoReconnectPacket = (enabled: boolean): Uint8Array =>
-  encodeExtendedPacket(ExtendedCommand.AutoReconnect, new Uint8Array([enabled ? 1 : 0]));

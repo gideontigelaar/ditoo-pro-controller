@@ -88,7 +88,6 @@ export const mount = (panel) => {
       <section>
         <h3>App settings</h3>
         <label class="row"><input type="checkbox" data-remember /> Remember power on volume</label>
-        <label class="row"><input type="checkbox" data-reconnect /> Bluetooth auto reconnect</label>
         <label class="row">
           Auto power off
           <select data-power-off>${POWER_OFF.map(([label, minutes]) => `<option value="${minutes}">${label}</option>`).join('')}</select>
@@ -124,7 +123,6 @@ export const mount = (panel) => {
     const hour24 = await client().getHour24();
     const unit = await client().getTemperatureUnit();
     const remember = await client().getRememberVolume();
-    const reconnect = await client().getAutoReconnect();
     const powerOff = await client().getAutoPowerOff();
     const sd = await client().getSdStatus();
 
@@ -133,7 +131,6 @@ export const mount = (panel) => {
     $('[data-hour24]', panel).checked = hour24;
     panel.querySelector(`[data-unit][value="${unit}"]`).checked = true;
     $('[data-remember]', panel).checked = remember;
-    $('[data-reconnect]', panel).checked = reconnect;
     $('[data-power-off]', panel).value = powerOff;
     showInfo([
       ['Firmware', firmware.join(', ')],
@@ -142,7 +139,6 @@ export const mount = (panel) => {
       ['Volume', `${volume} of ${MAX_VOLUME}`],
       ['Clock', `${hour24 ? '24' : '12'}-hour, ${unit}`],
       ['Remember volume', remember ? 'on' : 'off'],
-      ['Auto reconnect', reconnect ? 'on' : 'off'],
       ['Auto power off', `${powerOff} minutes`],
       ['SD status', bytesToHex(sd)],
       ['State bytes', bytesToHex(state.data)],
@@ -226,10 +222,6 @@ export const mount = (panel) => {
   $('[data-remember]', panel).onchange = action('Remember volume', async (event) => {
     await client().setRememberVolume(event.target.checked);
     return `the speaker reports ${(await client().getRememberVolume()) ? 'on' : 'off'}`;
-  });
-  $('[data-reconnect]', panel).onchange = action('Auto reconnect', async (event) => {
-    await client().setAutoReconnect(event.target.checked);
-    return `the speaker reports ${(await client().getAutoReconnect()) ? 'on' : 'off'}`;
   });
   $('[data-power-off]', panel).onchange = action('Auto power off', async (event) => {
     await client().setAutoPowerOff(Number(event.target.value));

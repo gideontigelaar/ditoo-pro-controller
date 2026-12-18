@@ -15,7 +15,6 @@ import {
   decodeVolumeReply,
   encodeExtendedPacket,
   encodeGetAutoPowerOffPacket,
-  encodeGetAutoReconnectPacket,
   encodeGetFirmwarePacket,
   encodeGetRememberVolumePacket,
   encodeGetSdStatusPacket,
@@ -37,7 +36,6 @@ describe('queries', () => {
     assert.equal(bytesToHex(encodeGetStatePacket()), '01030046490002');
     assert.equal(bytesToHex(encodeGetSdStatusPacket()), '010300b4b70002');
     assert.equal(bytesToHex(encodeGetRememberVolumePacket()), '010500bd19ffda0102');
-    assert.equal(bytesToHex(encodeGetAutoReconnectPacket()), '010500bd1affdb0102');
   });
 });
 
@@ -58,7 +56,7 @@ describe('replies', () => {
     assert.equal(decodeFlagReply(reply(Command.Hour24, '00'), Command.Hour24, 'getHour24'), false);
     assert.equal(decodeFlagReply(reply(Command.Hour24, '01'), Command.Hour24, 'getHour24'), true);
     assert.equal(decodeExtendedFlagReply(reply(Command.Extended, '1901'), ExtendedCommand.RememberVolume, 'getRememberVolume'), true);
-    assert.equal(decodeExtendedFlagReply(reply(Command.Extended, '1a00'), ExtendedCommand.AutoReconnect, 'getAutoReconnect'), false);
+    assert.equal(decodeExtendedFlagReply(reply(Command.Extended, '1900'), ExtendedCommand.RememberVolume, 'getRememberVolume'), false);
   });
 
   it('reject refused, mismatched and malformed replies', () => {
@@ -66,7 +64,7 @@ describe('replies', () => {
     assert.throws(() => decodeVolumeReply(reply(Command.GetState, '03')), /expected a reply to 0x09/);
     assert.throws(() => decodeFirmwareReply(reply(Command.GetFirmware, '0257ab0400')), /length/);
     assert.throws(() => decodeFlagReply(reply(Command.Hour24, '02'), Command.Hour24, 'getHour24'), /00 or 01/);
-    assert.throws(() => decodeExtendedFlagReply(reply(Command.Extended, '1901'), ExtendedCommand.AutoReconnect, 'getAutoReconnect'), /unexpected reply/);
+    assert.throws(() => decodeExtendedFlagReply(reply(Command.Extended, '2e01'), ExtendedCommand.RememberVolume, 'getRememberVolume'), /unexpected reply/);
   });
 });
 

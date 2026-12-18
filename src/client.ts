@@ -36,10 +36,8 @@ import {
 } from './protocol/display.js';
 import {
   ExtendedCommand,
-  encodeGetAutoReconnectPacket,
   encodeGetRememberVolumePacket,
   encodeResetSettingsPacket,
-  encodeSetAutoReconnectPacket,
   encodeSetLanguagePacket,
   encodeSetRememberVolumePacket,
 } from './protocol/extended.js';
@@ -298,15 +296,6 @@ export class DitooClient {
 
   async setRememberVolume(enabled: boolean): Promise<void> {
     await this.sendPacket(encodeSetRememberVolumePacket(enabled));
-  }
-
-  /** "Bluetooth auto reconnect" in the app. */
-  async getAutoReconnect(): Promise<boolean> {
-    return this.#getExtendedFlag(encodeGetAutoReconnectPacket(), ExtendedCommand.AutoReconnect, 'getAutoReconnect');
-  }
-
-  async setAutoReconnect(enabled: boolean): Promise<void> {
-    await this.sendPacket(encodeSetAutoReconnectPacket(enabled));
   }
 
   /** In minutes. */
