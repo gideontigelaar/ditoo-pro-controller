@@ -151,6 +151,7 @@ export {
   MAX_BLE_CHUNK_SIZE,
   WebBluetoothTransport,
   buildSetUtcInitPayload,
+  getKnownDitooDevices,
   requestDitooDevice,
 } from './transport/web-bluetooth.js';
 export type {

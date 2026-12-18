@@ -18,6 +18,7 @@ import {
   encodeAnimationPackets,
   encodeGetVolumePacket,
   encodeResponse,
+  getKnownDitooDevices,
   hexToBytes,
   requestDitooDevice,
 } from '../dist/index.js';
@@ -307,6 +308,17 @@ describe('WebBluetoothTransport', () => {
     await c.disconnect();
     assert.equal(drops, 2);
     c.dispose();
+  });
+
+  it('lists known speakers only where the browser can', async () => {
+    const ditoo = createFakeBleDevice(() => {}).device;
+    const other = { ...createFakeBleDevice(() => {}).device, name: 'Headphones' };
+    const bluetooth = { requestDevice: async () => ditoo, getDevices: async () => [ditoo, other] };
+    assert.deepEqual(
+      (await getKnownDitooDevices({ bluetooth })).map((device) => device.name),
+      ['DitooPro-Test'],
+    );
+    assert.deepEqual(await getKnownDitooDevices({ bluetooth: { requestDevice: async () => ditoo } }), []);
   });
 
   it('writes larger chunks when asked and rejects sizes over 512', async () => {
