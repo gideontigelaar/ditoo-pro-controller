@@ -133,7 +133,6 @@ export {
   DEFAULT_BLE_ACK_TIMEOUT_MS,
   DEFAULT_BLE_CHUNK_DELAY_MS,
   DEFAULT_BLE_CHUNK_SIZE,
-  DEFAULT_BLE_INIT_DELAY_MS,
   DEFAULT_BLE_PRIMER_SETTLE_MS,
   DITOO_BLE_NOTIFY_UUID,
   DITOO_BLE_SERVICE_UUID,
@@ -141,7 +140,6 @@ export {
   DITOO_BLE_WRITE_UUID,
   MAX_BLE_CHUNK_SIZE,
   WebBluetoothTransport,
-  buildSetUtcInitPayload,
   requestDitooDevice,
 } from './transport/web-bluetooth.js';
 export type {

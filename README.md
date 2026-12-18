@@ -68,7 +68,6 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 - Pictures show until you switch screens. `saveSlot` keeps an animation in one of three Custom slots instead, also after the speaker turns off.
 - A frame has at most 255 colours, as the speaker shows one with 256 as scattered pixels. A full 16x16 gradient loses one shade.
 - Writes are 20 bytes by default. Bigger ones are faster where the Bluetooth link takes them: set `chunkSize`, up to 512.
-- Connecting leaves the clock alone. Set `syncClockOnConnect` to sync it.
 - Protocol details from [hass-divoom](https://github.com/d03n3rfr1tz3/hass-divoom) and [futpib's controller](https://github.com/futpib/divoom-ditoo-pro-controller).
 
 ## Playground
