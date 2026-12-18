@@ -59,8 +59,19 @@ describe('display modes', () => {
     await light;
     assert.deepEqual(transport.sent.at(-1), encodeShowLightPacket([255, 0, 0], 0x42));
 
-    await client.showLight([0, 0, 255], 30);
+    const given = client.showLight([0, 0, 255], 30);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    transport.emitData(encodeResponse(Command.GetState, ACK_BYTE, hexToBytes('010000ff5000000001034200ff50000601000000286e')));
+    await given;
     assert.deepEqual(transport.sent.at(-1), encodeShowLightPacket([0, 0, 255], 30));
+
+    // From the clock it goes out twice.
+    const count = transport.sent.length;
+    const fromClock = client.showLight([0, 255, 0], 30);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    transport.emitData(encodeResponse(Command.GetState, ACK_BYTE, hexToBytes('000100ff5000000001034200ff50000601000000286e')));
+    await fromClock;
+    assert.deepEqual(transport.sent.slice(count + 1), [encodeShowLightPacket([0, 255, 0], 30), encodeShowLightPacket([0, 255, 0], 30)]);
 
     const off = client.screenOff();
     await new Promise((resolve) => setTimeout(resolve, 0));
