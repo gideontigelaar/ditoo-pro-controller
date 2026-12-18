@@ -24,18 +24,18 @@ export const encodeShowClockPacket = (hour24: boolean, style = 0, color: RgbColo
   return encodePacket(Command.SetBoxMode, new Uint8Array([DisplayMode.Clock, hour24 ? 1 : 0, style, 1, 0, 0, 0, r, g, b]));
 };
 
-/** Also sets the screen brightness. */
+/** Colour, brightness, effect 0 and power. Also sets the screen brightness. */
 export const encodeShowLightPacket = (color: RgbColor, brightness: number): Uint8Array => {
   color.forEach((channel, i) => assertUint8(channel, `color[${i}]`));
   assertIntRange(brightness, 0, 100, 'brightness');
   const [r, g, b] = color;
-  return encodePacket(Command.SetBoxMode, new Uint8Array([DisplayMode.Light, 2, r, g, b, brightness, 1, 0, 0, 0]));
+  return encodePacket(Command.SetBoxMode, new Uint8Array([DisplayMode.Light, r, g, b, brightness, 0, 1, 0, 0, 0]));
 };
 
 /** The light screen with power at 00, which turns the screen off. */
 export const encodeScreenOffPacket = (brightness: number): Uint8Array => {
   assertIntRange(brightness, 0, 100, 'brightness');
-  return encodePacket(Command.SetBoxMode, new Uint8Array([DisplayMode.Light, 2, 0, 0, 0, brightness, 0, 0, 0, 0]));
+  return encodePacket(Command.SetBoxMode, new Uint8Array([DisplayMode.Light, 0, 0, 0, brightness, 0, 0, 0, 0, 0]));
 };
 
 export const encodeShowCloudPacket = (): Uint8Array => encodePacket(Command.SetBoxMode, new Uint8Array([DisplayMode.Cloud]));

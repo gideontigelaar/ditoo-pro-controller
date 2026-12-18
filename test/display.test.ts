@@ -28,8 +28,8 @@ describe('display modes', () => {
     assert.equal(payload(encodeShowClockPacket(true)), '00010001000000ffffff');
     assert.equal(payload(encodeShowClockPacket(false, 7, [0xff, 0x8c, 0x00])), '00000701000000ff8c00');
     assert.throws(() => encodeShowClockPacket(true, MAX_CLOCK_STYLE + 1), RangeError);
-    assert.equal(payload(encodeShowLightPacket([0xff, 0x8c, 0x00], 100)), '0102ff8c006401000000');
-    assert.equal(payload(encodeScreenOffPacket(50)), '01020000003200000000');
+    assert.equal(payload(encodeShowLightPacket([0xff, 0x8c, 0x00], 100)), '01ff8c00640001000000');
+    assert.equal(payload(encodeScreenOffPacket(50)), '01000000320000000000');
     assert.equal(payload(encodeShowCloudPacket()), '02');
     assert.equal(payload(encodeShowVisualizerPacket()), '04000000000000000000');
     assert.equal(payload(encodeShowCustomPacket()), '05');
@@ -59,19 +59,8 @@ describe('display modes', () => {
     await light;
     assert.deepEqual(transport.sent.at(-1), encodeShowLightPacket([255, 0, 0], 0x42));
 
-    const given = client.showLight([0, 0, 255], 30);
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    transport.emitData(encodeResponse(Command.GetState, ACK_BYTE, hexToBytes('010000ff5000000001034200ff50000601000000286e')));
-    await given;
+    await client.showLight([0, 0, 255], 30);
     assert.deepEqual(transport.sent.at(-1), encodeShowLightPacket([0, 0, 255], 30));
-
-    // From the clock it goes out twice.
-    const count = transport.sent.length;
-    const fromClock = client.showLight([0, 255, 0], 30);
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    transport.emitData(encodeResponse(Command.GetState, ACK_BYTE, hexToBytes('000100ff5000000001034200ff50000601000000286e')));
-    await fromClock;
-    assert.deepEqual(transport.sent.slice(count + 1), [encodeShowLightPacket([0, 255, 0], 30), encodeShowLightPacket([0, 255, 0], 30)]);
 
     const off = client.screenOff();
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -82,7 +71,7 @@ describe('display modes', () => {
     // Seen after Light on firmware 306006.
     const bright = client.screenOff();
     await new Promise((resolve) => setTimeout(resolve, 0));
-    transport.emitData(encodeResponse(Command.GetState, ACK_BYTE, hexToBytes('010000ff500000000103a300ff50000601000000286e')));
+    transport.emitData(encodeResponse(Command.GetState, ACK_BYTE, hexToBytes('0100000299c5ff000101ff01ffffff0d01000000286e')));
     await bright;
     assert.deepEqual(transport.sent.at(-1), encodeScreenOffPacket(100));
     client.dispose();

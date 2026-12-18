@@ -25,7 +25,6 @@ import {
 import { encodeSetDateTimePacket } from './protocol/datetime.js';
 import type { DeviceDateTime } from './protocol/datetime.js';
 import {
-  DisplayMode,
   MAX_CLOCK_STYLE,
   encodeScreenOffPacket,
   encodeShowClockPacket,
@@ -128,8 +127,6 @@ const concatBytes = (a: Uint8Array, b: Uint8Array): Uint8Array => {
 const asError = (err: unknown) => (err instanceof Error ? err : new Error(String(err)));
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
-const LIGHT_RESEND_MS = 300;
 
 // The speaker can report more than the 100 a show packet takes.
 const showBrightness = (state: DeviceState) => Math.min(state.brightness, 100);
@@ -376,15 +373,7 @@ export class DitooClient {
 
   /** Keeps the brightness unless you pass one. */
   async showLight(color: RgbColor, brightness?: number): Promise<void> {
-    const state = await this.getState();
-    const packet = encodeShowLightPacket(color, brightness ?? showBrightness(state));
-    await this.sendPacket(packet);
-
-    // Coming from another screen, the speaker shows its last colour first.
-    if (state.mode !== DisplayMode.Light) {
-      await sleep(LIGHT_RESEND_MS);
-      await this.sendPacket(packet);
-    }
+    await this.sendPacket(encodeShowLightPacket(color, brightness ?? showBrightness(await this.getState())));
   }
 
   /** Any show method turns it back on. */
