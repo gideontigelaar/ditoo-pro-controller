@@ -131,6 +131,7 @@ export const mount = (panel) => {
       <section>
         <h3>App settings</h3>
         <label class="row"><input type="checkbox" data-remember /> Remember power on volume</label>
+        <label class="row">Startup sound <input type="range" min="0" max="100" data-startup-volume /></label>
         <label class="row">
           Auto power off
           <select data-power-off>${POWER_OFF.map(([label, minutes]) => `<option value="${minutes}">${label}</option>`).join('')}</select>
@@ -179,6 +180,7 @@ export const mount = (panel) => {
     const unit = await client().getTemperatureUnit();
     const remember = await client().getRememberVolume();
     const powerOff = await client().getAutoPowerOff();
+    const startup = await client().getStartupVolume();
 
     $('[data-brightness]', panel).value = state.brightness;
     $('[data-volume]', panel).value = volume;
@@ -186,6 +188,7 @@ export const mount = (panel) => {
     panel.querySelector(`[data-unit][value="${unit}"]`).checked = true;
     $('[data-remember]', panel).checked = remember;
     $('[data-power-off]', panel).value = powerOff;
+    $('[data-startup-volume]', panel).value = startup;
     showInfo([
       ['Firmware', firmware.join(', ')],
       ['Display mode', state.mode],
@@ -194,6 +197,7 @@ export const mount = (panel) => {
       ['Clock', `${hour24 ? '24' : '12'}-hour, ${unit}`],
       ['Remember volume', remember ? 'on' : 'off'],
       ['Auto power off', `${powerOff} minutes`],
+      ['Startup sound', startup],
       ['State bytes', bytesToHex(state.data)],
     ]);
     return `firmware ${firmware.join(', ')}, brightness ${state.brightness}, volume ${volume}`;
@@ -277,6 +281,10 @@ export const mount = (panel) => {
   $('[data-remember]', panel).onchange = action('Remember volume', async (event) => {
     await client().setRememberVolume(event.target.checked);
     return `the speaker reports ${(await client().getRememberVolume()) ? 'on' : 'off'}`;
+  });
+  $('[data-startup-volume]', panel).onchange = action('Startup sound', async (event) => {
+    await client().setStartupVolume(Number(event.target.value));
+    return `set ${event.target.value}, the speaker reports ${await client().getStartupVolume()}`;
   });
   $('[data-power-off]', panel).onchange = action('Auto power off', async (event) => {
     await client().setAutoPowerOff(Number(event.target.value));

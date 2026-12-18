@@ -63,6 +63,7 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 | Keyboard light | `setKeyboardLight` with `Previous`, `Next` or `Toggle` |
 | Auto power off | `getAutoPowerOff`, `setAutoPowerOff`, in minutes |
 | Remember volume | `getRememberVolume`, `setRememberVolume` |
+| Startup sound | `getStartupVolume`, `setStartupVolume` (0 to 100, 0 is off) |
 | Firmware | `getFirmware` |
 | Anything else | `setBoxMode`, `sendPacket` and `exchange`, with raw bytes |
 

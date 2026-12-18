@@ -55,6 +55,16 @@ export const decodeVolumeReply = (response: DeviceResponse): number => {
   return response.data[0] ?? 0;
 };
 
+export const decodeStartupVolumeReply = (response: DeviceResponse): number => {
+  assertReply(response, Command.StartupVolume, 'getStartupVolume');
+
+  if (response.data.length !== 1) {
+    throw new Error(`getStartupVolume: unexpected reply length ${response.data.length}`);
+  }
+
+  return response.data[0] ?? 0;
+};
+
 /** Settings read with ff answer 00 or 01. */
 export const decodeFlagReply = (response: DeviceResponse, command: number, label: string): boolean => {
   assertReply(response, command, label);

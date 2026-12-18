@@ -37,6 +37,8 @@ export const Command = {
   GetAutoPowerOff: 0xac,
   /** The speaker's answer when it is ready for a slot's data. */
   UserGif: 0xb1,
+  /** 00 reads it, 01 and a value sets it. */
+  StartupVolume: 0xbb,
   Extended: 0xbd,
 } as const;
 
