@@ -22,8 +22,12 @@ export const Command = {
   GetState: 0x46,
   Notification: 0x50,
   SetWeather: 0x5f,
+  MarqueeFrame: 0x6c,
+  Marquee: 0x6e,
   Tool: 0x72,
   SetBrightness: 0x74,
+  MarqueeFont: 0x7c,
+  MarqueeText: 0x86,
   GameGo: 0x88,
   Animation: 0x8b,
   /** Stores pictures in a Custom slot. */

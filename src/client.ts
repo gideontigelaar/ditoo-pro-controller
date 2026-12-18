@@ -38,6 +38,8 @@ import type { ClockExtras } from './protocol/display.js';
 import { ExtendedCommand, encodeGetRememberVolumePacket, encodeSetRememberVolumePacket } from './protocol/extended.js';
 import { encodeExitGamePacket, encodeGameGoPacket, encodeGameKeyPacket, encodeStartGamePacket } from './protocol/games.js';
 import { encodeKeyboardLightPacket } from './protocol/keyboard.js';
+import { encodeMarqueePackets } from './protocol/marquee.js';
+import type { MarqueeOptions } from './protocol/marquee.js';
 import { assertIntRange, parseResponseStream } from './protocol/packet.js';
 import type { DeviceResponse } from './protocol/packet.js';
 import {
@@ -399,6 +401,16 @@ export class DitooClient {
   /** The Custom screen, with what saveSlot keeps. */
   async showCustom(): Promise<void> {
     await this.sendPacket(encodeShowCustomPacket());
+  }
+
+  /** Text the speaker scrolls by itself, up to 255 characters. Show another screen to stop it. */
+  async showMarquee(text: string, options?: MarqueeOptions): Promise<void> {
+    const packets = encodeMarqueePackets(text, options);
+    await this.#enqueue(async () => {
+      for (const packet of packets) {
+        await this.#transport.send(packet);
+      }
+    });
   }
 
   /** The title of the song that plays. */

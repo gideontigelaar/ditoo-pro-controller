@@ -97,6 +97,8 @@ export type { GameKeyValue } from './protocol/games.js';
 export { bytesToHex, hexToBytes } from './protocol/hex.js';
 export { KeyboardLight, encodeKeyboardLightPacket } from './protocol/keyboard.js';
 export type { KeyboardLightAction } from './protocol/keyboard.js';
+export { MAX_MARQUEE_LENGTH, encodeMarqueePackets } from './protocol/marquee.js';
+export type { MarqueeOptions } from './protocol/marquee.js';
 export {
   ACK_BYTE,
   FRAME_END_BYTE,
