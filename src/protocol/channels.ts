@@ -1,4 +1,5 @@
 import { Command } from './command.js';
+import { ExtendedCommand, encodeExtendedPacket } from './extended.js';
 import { assertIntRange, encodePacket } from './packet.js';
 import type { DeviceResponse } from './packet.js';
 import { assertReply } from './replies.js';
@@ -31,4 +32,31 @@ export const decodeStartupChannelReply = (response: DeviceResponse): number => {
   }
 
   return response.data[0] ?? 0;
+};
+
+const le16 = (value: number) => new Uint8Array([value & 0xff, value >> 8]);
+
+/** "Periodic time display" in the app: the Custom screen shows the time every so many seconds. 0 is off. */
+export const encodeSetPeriodicTimePacket = (seconds: number): Uint8Array => {
+  assertIntRange(seconds, 0, 0xffff, 'seconds');
+  return encodeExtendedPacket(ExtendedCommand.SetPeriodicTime, le16(seconds));
+};
+
+export const encodeGetPeriodicTimePacket = (): Uint8Array => encodeExtendedPacket(ExtendedCommand.GetPeriodicTime);
+
+export const decodePeriodicTimeReply = (response: DeviceResponse): number => {
+  assertReply(response, Command.Extended, 'getPeriodicTime');
+  const [selector, low, high] = response.data;
+
+  if (response.data.length !== 3 || selector !== ExtendedCommand.GetPeriodicTime || low === undefined || high === undefined) {
+    throw new Error('getPeriodicTime: unexpected reply');
+  }
+
+  return low | (high << 8);
+};
+
+/** "Single animation play duration" in the app: seconds before a screen with several designs, like Cloud, shows the next. */
+export const encodeSetPlayDurationPacket = (seconds: number): Uint8Array => {
+  assertIntRange(seconds, 1, 0xffff, 'seconds');
+  return encodeExtendedPacket(ExtendedCommand.PlayDuration, le16(seconds));
 };

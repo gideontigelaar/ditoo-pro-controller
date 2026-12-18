@@ -149,6 +149,15 @@ export const mount = (panel) => {
           Startup channel
           <select data-startup-channel>${channelOptions}</select>
         </label>
+        <div class="row">
+          Time on Custom every <input type="number" min="0" max="3600" value="0" data-periodic-time /> s
+          <button data-set-periodic-time>Set</button>
+        </div>
+        <div class="row">
+          Each design for <input type="number" min="1" max="3600" value="5" data-play-duration /> s
+          <button data-set-play-duration>Set</button>
+        </div>
+        <p>0 turns the time off. Designs switch on Cloud.</p>
       </section>
       <section>
         <h3>Sleep</h3>
@@ -195,6 +204,7 @@ export const mount = (panel) => {
     const powerOff = await client().getAutoPowerOff();
     const sound = await client().getNotificationSound();
     const channel = await client().getStartupChannel();
+    const periodic = await client().getPeriodicTime();
 
     $('[data-brightness]', panel).value = state.brightness;
     $('[data-volume]', panel).value = volume;
@@ -204,6 +214,7 @@ export const mount = (panel) => {
     $('[data-power-off]', panel).value = powerOff;
     $('[data-notification-sound]', panel).value = sound;
     $('[data-startup-channel]', panel).value = channel;
+    $('[data-periodic-time]', panel).value = periodic;
     showInfo([
       ['Firmware', firmware.join(', ')],
       ['Display mode', state.mode],
@@ -213,6 +224,7 @@ export const mount = (panel) => {
       ['Remember volume', remember ? 'on' : 'off'],
       ['Auto power off', powerOff ? `${powerOff} minutes` : 'never'],
       ['Notification sound', sound],
+      ['Time on Custom', periodic ? `every ${periodic} s` : 'off'],
       ['Startup channel', Object.keys(StartupChannel).find((name) => StartupChannel[name] === channel) ?? channel],
       ['State bytes', bytesToHex(state.data)],
     ]);
@@ -305,6 +317,15 @@ export const mount = (panel) => {
   $('[data-startup-channel]', panel).onchange = action('Startup channel', async (event) => {
     await client().setStartupChannel(Number(event.target.value));
     return `the speaker reports ${await client().getStartupChannel()}`;
+  });
+  $('[data-set-periodic-time]', panel).onclick = action('Time on Custom', async () => {
+    await client().setPeriodicTime(Number($('[data-periodic-time]', panel).value));
+    return `the speaker reports ${await client().getPeriodicTime()} s`;
+  });
+  $('[data-set-play-duration]', panel).onclick = action('Play duration', async () => {
+    const seconds = Number($('[data-play-duration]', panel).value);
+    await client().setPlayDuration(seconds);
+    return `${seconds} s`;
   });
   $('[data-power-off]', panel).onchange = action('Auto power off', async (event) => {
     await client().setAutoPowerOff(Number(event.target.value));

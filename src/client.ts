@@ -6,7 +6,15 @@ import type { ImageEncodeOptions, ImageFrame, PixelData } from './format/image.j
 import { renderText } from './format/text.js';
 import type { TextOptions } from './format/text.js';
 import { AnimationControlWord, MAX_ANIMATION_CHUNK_BYTES, encodeAnimationPacket, encodeAnimationPackets, encodeStillPacket } from './protocol/animation.js';
-import { decodeStartupChannelReply, encodeGetStartupChannelPacket, encodeSetStartupChannelPacket } from './protocol/channels.js';
+import {
+  decodePeriodicTimeReply,
+  decodeStartupChannelReply,
+  encodeGetPeriodicTimePacket,
+  encodeGetStartupChannelPacket,
+  encodeSetPeriodicTimePacket,
+  encodeSetPlayDurationPacket,
+  encodeSetStartupChannelPacket,
+} from './protocol/channels.js';
 import { Command } from './protocol/command.js';
 import {
   encodeGetAutoPowerOffPacket,
@@ -310,6 +318,21 @@ export class DitooClient {
 
   async setStartupChannel(channel: number): Promise<void> {
     await this.sendPacket(encodeSetStartupChannelPacket(channel));
+  }
+
+  /** Seconds between showing the time on the Custom screen, 0 is off. */
+  async getPeriodicTime(): Promise<number> {
+    const prefix = new Uint8Array([ExtendedCommand.GetPeriodicTime]);
+    return decodePeriodicTimeReply(await this.exchange(encodeGetPeriodicTimePacket(), Command.Extended, { prefix }));
+  }
+
+  async setPeriodicTime(seconds: number): Promise<void> {
+    await this.sendPacket(encodeSetPeriodicTimePacket(seconds));
+  }
+
+  /** Seconds each design stays up on screens with several, like Cloud. */
+  async setPlayDuration(seconds: number): Promise<void> {
+    await this.sendPacket(encodeSetPlayDurationPacket(seconds));
   }
 
   /** In minutes, 0 is never. */
