@@ -11,13 +11,16 @@ import {
   encodeGetAutoPowerOffPacket,
   encodeGetFirmwarePacket,
   encodeGetHour24Packet,
+  encodeGetSdStatusPacket,
   encodeGetStatePacket,
   encodeGetVolumePacket,
   encodeSetAutoPowerOffPacket,
   encodeSetBoxModePacket,
   encodeSetBrightnessPacket,
   encodeSetHour24Packet,
+  encodeSetPlayStatusPacket,
   encodeSetVolumePacket,
+  encodeSkipTrackPacket,
 } from './protocol/controls.js';
 import { encodeSetDateTimePacket } from './protocol/datetime.js';
 import type { DeviceDateTime } from './protocol/datetime.js';
@@ -47,6 +50,7 @@ import { encodeKeyboardLightPacket } from './protocol/keyboard.js';
 import { assertIntRange, parseResponseStream } from './protocol/packet.js';
 import type { DeviceResponse } from './protocol/packet.js';
 import {
+  assertReply,
   decodeAutoPowerOffReply,
   decodeClockFaceReply,
   decodeExtendedFlagReply,
@@ -332,6 +336,28 @@ export class DitooClient {
   /** Replaces the whole slot, so start from what getAlarms reports. */
   async setAlarm(alarm: AlarmConfig): Promise<void> {
     await this.sendPacket(encodeSetAlarmPacket(alarm));
+  }
+
+  /** Raw bytes, not decoded yet. */
+  async getSdStatus(): Promise<Uint8Array> {
+    const reply = await this.exchange(encodeGetSdStatusPacket(), Command.GetSdStatus);
+    assertReply(reply, Command.GetSdStatus, 'getSdStatus');
+    return reply.data.slice();
+  }
+
+  /** Plays or pauses music from the SD card. */
+  async setPlayStatus(playing: boolean): Promise<void> {
+    await this.sendPacket(encodeSetPlayStatusPacket(playing));
+  }
+
+  /** SD card music. */
+  async previousTrack(): Promise<void> {
+    await this.sendPacket(encodeSkipTrackPacket(false));
+  }
+
+  /** SD card music. */
+  async nextTrack(): Promise<void> {
+    await this.sendPacket(encodeSkipTrackPacket(true));
   }
 
   /** KeyboardLight.Previous, Next or Toggle. */

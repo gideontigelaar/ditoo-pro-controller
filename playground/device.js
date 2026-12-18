@@ -55,6 +55,8 @@ export const mount = (panel) => {
         <h3>Sound and light</h3>
         <label class="row">Brightness <input type="range" min="0" max="${MAX_BRIGHTNESS}" data-brightness /></label>
         <label class="row">Volume <input type="range" min="0" max="${MAX_VOLUME}" data-volume /></label>
+        <div class="row"><button data-play>Play SD card</button><button data-pause>Pause</button></div>
+        <div class="row"><button data-track="previous">Previous track</button><button data-track="next">Next track</button></div>
       </section>
     </div>
     <div>
@@ -131,6 +133,7 @@ export const mount = (panel) => {
     const remember = await client().getRememberVolume();
     const reconnect = await client().getAutoReconnect();
     const powerOff = await client().getAutoPowerOff();
+    const sd = await client().getSdStatus();
 
     $('[data-brightness]', panel).value = state.brightness;
     $('[data-volume]', panel).value = volume;
@@ -149,6 +152,7 @@ export const mount = (panel) => {
       ['Remember volume', remember ? 'on' : 'off'],
       ['Auto reconnect', reconnect ? 'on' : 'off'],
       ['Auto power off', `${powerOff} minutes`],
+      ['SD status', bytesToHex(sd)],
       ['State bytes', bytesToHex(state.data)],
     ]);
     return `firmware ${firmware.join(', ')}, brightness ${state.brightness}, volume ${volume}`;
@@ -197,6 +201,12 @@ export const mount = (panel) => {
   $('[data-volume]', panel).onchange = action('Volume', async (event) => {
     await client().setVolume(Number(event.target.value));
     return `set ${event.target.value}, the speaker reports ${await client().getVolume()}`;
+  });
+  $('[data-play]', panel).onclick = action('Play', () => client().setPlayStatus(true));
+  $('[data-pause]', panel).onclick = action('Pause', () => client().setPlayStatus(false));
+  panel.querySelectorAll('[data-track]').forEach((button) => {
+    const next = button.dataset.track === 'next';
+    button.onclick = action(`${next ? 'Next' : 'Previous'} track`, () => (next ? client().nextTrack() : client().previousTrack()));
   });
 
   panel.querySelectorAll('[data-keyboard]').forEach((button) => {

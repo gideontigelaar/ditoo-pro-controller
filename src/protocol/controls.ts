@@ -20,6 +20,12 @@ export const encodeSetVolumePacket = (volume: number): Uint8Array => {
 
 export const encodeGetVolumePacket = (): Uint8Array => encodePacket(Command.GetVolume);
 
+/** Plays or pauses music from the SD card. */
+export const encodeSetPlayStatusPacket = (playing: boolean): Uint8Array => encodePacket(Command.SetPlayStatus, new Uint8Array([playing ? 1 : 0]));
+
+/** Previous or next track on the SD card. */
+export const encodeSkipTrackPacket = (next: boolean): Uint8Array => encodePacket(Command.SkipTrack, new Uint8Array([next ? 1 : 0]));
+
 export const encodeGetHour24Packet = (): Uint8Array => encodePacket(Command.Hour24, new Uint8Array([QUERY]));
 
 export const encodeSetHour24Packet = (enabled: boolean): Uint8Array => encodePacket(Command.Hour24, new Uint8Array([enabled ? 1 : 0]));
@@ -36,6 +42,8 @@ export const encodeSetAutoPowerOffPacket = (minutes: number): Uint8Array => {
 };
 
 export const encodeGetAutoPowerOffPacket = (): Uint8Array => encodePacket(Command.GetAutoPowerOff);
+
+export const encodeGetSdStatusPacket = (): Uint8Array => encodePacket(Command.GetSdStatus);
 
 /** Raw bytes, for display variants that display.ts doesn't cover. */
 export const encodeSetBoxModePacket = (payload: Uint8Array): Uint8Array => encodePacket(Command.SetBoxMode, payload);

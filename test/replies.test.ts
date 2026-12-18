@@ -20,6 +20,7 @@ import {
   encodeGetClockFacePacket,
   encodeGetFirmwarePacket,
   encodeGetRememberVolumePacket,
+  encodeGetSdStatusPacket,
   encodeGetStatePacket,
   encodeResetSettingsPacket,
   encodeResponse,
@@ -37,6 +38,7 @@ describe('queries', () => {
   it('match captured request frames', () => {
     assert.equal(bytesToHex(encodeGetFirmwarePacket()), '01040037003b0002');
     assert.equal(bytesToHex(encodeGetStatePacket()), '01030046490002');
+    assert.equal(bytesToHex(encodeGetSdStatusPacket()), '010300b4b70002');
     assert.equal(bytesToHex(encodeGetRememberVolumePacket()), '010500bd19ffda0102');
     assert.equal(bytesToHex(encodeGetAutoReconnectPacket()), '010500bd1affdb0102');
   });

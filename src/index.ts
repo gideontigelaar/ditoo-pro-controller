@@ -40,13 +40,16 @@ export {
   encodeGetAutoPowerOffPacket,
   encodeGetFirmwarePacket,
   encodeGetHour24Packet,
+  encodeGetSdStatusPacket,
   encodeGetStatePacket,
   encodeGetVolumePacket,
   encodeSetAutoPowerOffPacket,
   encodeSetBoxModePacket,
   encodeSetBrightnessPacket,
   encodeSetHour24Packet,
+  encodeSetPlayStatusPacket,
   encodeSetVolumePacket,
+  encodeSkipTrackPacket,
 } from './protocol/controls.js';
 export {
   FRAME_HEADER_MAGIC,

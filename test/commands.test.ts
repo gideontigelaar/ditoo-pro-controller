@@ -15,7 +15,9 @@ import {
   encodeSetBrightnessPacket,
   encodeSetDateTimePacket,
   encodeSetHour24Packet,
+  encodeSetPlayStatusPacket,
   encodeSetVolumePacket,
+  encodeSkipTrackPacket,
 } from '../dist/index.js';
 
 const packet = (command: number, ...payload: number[]) => encodePacket(command, new Uint8Array(payload));
@@ -36,7 +38,14 @@ describe('device commands', () => {
     assert.equal(bytesToHex(encodeGetVolumePacket()), '010300090c0002');
   });
 
-  it('encodes the 24-hour clock', () => {
+  it('skips to the previous or next track', () => {
+    assert.equal(bytesToHex(encodeSkipTrackPacket(false)), '0104001200160002');
+    assert.equal(bytesToHex(encodeSkipTrackPacket(true)), '0104001201170002');
+  });
+
+  it('encodes play status and the 24-hour clock', () => {
+    assert.deepEqual(encodeSetPlayStatusPacket(true), packet(Command.SetPlayStatus, 1));
+    assert.deepEqual(encodeSetPlayStatusPacket(false), packet(Command.SetPlayStatus, 0));
     assert.equal(bytesToHex(encodeGetHour24Packet()), '0104002dff300102');
     assert.deepEqual(encodeSetHour24Packet(true), packet(Command.Hour24, 1));
   });
