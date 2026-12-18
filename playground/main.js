@@ -1,4 +1,4 @@
-import { DitooClient, WebBluetoothTransport, getKnownDitooDevices, requestDitooDevice } from '../dist/index.js';
+import { DitooClient, WebBluetoothTransport, requestDitooDevice } from '../dist/index.js';
 import * as device from './device.js';
 import * as experiments from './experiments.js';
 import * as images from './images.js';
@@ -157,13 +157,4 @@ $('#copy-log').onclick = async () => {
 
 if (!navigator.bluetooth) {
   log('Web Bluetooth is not available here. Use Chrome or Edge, on localhost or https.', 'error');
-} else {
-  getKnownDitooDevices()
-    .then(([known]) => {
-      if (known) {
-        speaker = known;
-        log(`Known speaker: ${known.name}. Connect skips the chooser.`);
-      }
-    })
-    .catch(() => undefined);
 }

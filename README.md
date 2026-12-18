@@ -69,7 +69,6 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 - A frame has at most 255 colours, as the speaker shows one with 256 as scattered pixels. A full 16x16 gradient loses one shade.
 - Writes are 20 bytes by default. Bigger ones are faster where the Bluetooth link takes them: set `chunkSize`, up to 512.
 - Connecting leaves the clock alone. Set `syncClockOnConnect` to sync it.
-- After a page reload, `getKnownDitooDevices` finds the speaker again without the chooser. Chrome needs `chrome://flags/#enable-web-bluetooth-new-permissions-backend` for that.
 - Protocol details from [hass-divoom](https://github.com/d03n3rfr1tz3/hass-divoom) and [futpib's controller](https://github.com/futpib/divoom-ditoo-pro-controller).
 
 ## Playground

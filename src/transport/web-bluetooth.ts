@@ -54,7 +54,6 @@ export interface BluetoothRequestOptions {
 
 export interface BluetoothLike {
   requestDevice(options: BluetoothRequestOptions): Promise<BluetoothDeviceLike>;
-  getDevices?(): Promise<BluetoothDeviceLike[]>;
 }
 
 export interface RequestDitooDeviceOptions {
@@ -161,21 +160,6 @@ export const requestDitooDevice = async (options: RequestDitooDeviceOptions = {}
     filters: [{ services: [DITOO_BLE_SERVICE_UUID] }, { namePrefix }],
     optionalServices: [DITOO_BLE_SERVICE_UUID],
   });
-};
-
-/** Speakers allowed before. Needs chrome://flags/#enable-web-bluetooth-new-permissions-backend. */
-export const getKnownDitooDevices = async (
-  options: { readonly bluetooth?: BluetoothLike; readonly namePrefix?: string } = {},
-): Promise<BluetoothDeviceLike[]> => {
-  const bluetooth = webBluetooth(options.bluetooth);
-
-  if (!bluetooth?.getDevices) {
-    return [];
-  }
-
-  const namePrefix = options.namePrefix ?? 'Ditoo';
-  const devices = await bluetooth.getDevices();
-  return devices.filter((device) => device.name?.startsWith(namePrefix) ?? false);
 };
 
 /** Sends packets in BLE envelopes, one at a time. */
