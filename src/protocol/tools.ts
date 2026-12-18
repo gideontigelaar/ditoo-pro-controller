@@ -17,10 +17,11 @@ export const encodeStopwatchPacket = (action: number): Uint8Array => {
   return encodePacket(Command.Tool, new Uint8Array([0, action]));
 };
 
-export const encodeScoreboardPacket = (red: number, blue: number, on = true): Uint8Array => {
+/** There's no off. Show another screen to close it. */
+export const encodeScoreboardPacket = (red: number, blue: number): Uint8Array => {
   assertIntRange(red, 0, MAX_SCORE, 'red');
   assertIntRange(blue, 0, MAX_SCORE, 'blue');
-  return encodePacket(Command.Tool, new Uint8Array([1, on ? 1 : 0, red & 0xff, red >> 8, blue & 0xff, blue >> 8]));
+  return encodePacket(Command.Tool, new Uint8Array([1, 1, red & 0xff, red >> 8, blue & 0xff, blue >> 8]));
 };
 
 export const encodeNoiseMeterPacket = (on: boolean): Uint8Array => encodePacket(Command.Tool, new Uint8Array([2, on ? 1 : 2]));

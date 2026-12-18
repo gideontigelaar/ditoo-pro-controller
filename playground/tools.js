@@ -22,8 +22,7 @@ export const mount = (panel) => {
       <div class="row">
         <button data-point="red">Red +1</button>
         <button data-point="blue">Blue +1</button>
-        <button data-score="on">Show</button>
-        <button data-score="off">Off</button>
+        <button data-show-score>Show</button>
       </div>
     </section>
     <section>
@@ -65,17 +64,18 @@ export const mount = (panel) => {
     button.onclick = action(`Stopwatch ${name}`, () => client().setStopwatch(Stopwatch[name]));
   });
 
-  const sendScore = (on) => client().setScoreboard(value('[data-red]'), value('[data-blue]'), on);
+  const sendScore = () => client().setScoreboard(value('[data-red]'), value('[data-blue]'));
   panel.querySelectorAll('[data-point]').forEach((button) => {
     button.onclick = action('Scoreboard', async () => {
       const input = $(`[data-${button.dataset.point}]`, panel);
       input.value = Math.min(MAX_SCORE, Number(input.value) + 1);
-      await sendScore(true);
+      await sendScore();
       return `${value('[data-red]')} to ${value('[data-blue]')}`;
     });
   });
-  panel.querySelectorAll('[data-score]').forEach((button) => {
-    button.onclick = action(`Scoreboard ${button.dataset.score}`, () => sendScore(button.dataset.score === 'on'));
+  $('[data-show-score]', panel).onclick = action('Scoreboard', async () => {
+    await sendScore();
+    return `${value('[data-red]')} to ${value('[data-blue]')}`;
   });
 
   panel.querySelectorAll('[data-countdown]').forEach((button) => {

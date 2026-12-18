@@ -337,9 +337,9 @@ export class DitooClient {
     await this.sendPacket(encodeStopwatchPacket(action));
   }
 
-  /** Scores 0 to 999. Off closes the scoreboard. */
-  async setScoreboard(red: number, blue: number, on = true): Promise<void> {
-    await this.sendPacket(encodeScoreboardPacket(red, blue, on));
+  /** Scores 0 to 999. Show another screen to close it. */
+  async setScoreboard(red: number, blue: number): Promise<void> {
+    await this.sendPacket(encodeScoreboardPacket(red, blue));
   }
 
   /** Up to 59:59. Off stops it. */
