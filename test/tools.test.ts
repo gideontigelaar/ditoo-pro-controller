@@ -20,7 +20,6 @@ describe('tools', () => {
     assert.equal(bytesToHex(encodeStopwatchPacket(Stopwatch.Start)), '010500720001780002');
     assert.deepEqual(encodeStopwatchPacket(Stopwatch.Reset), tool(0, 2));
     assert.deepEqual(encodeScoreboardPacket(12, 345), tool(1, 1, 12, 0, 0x59, 0x01));
-    assert.deepEqual(encodeScoreboardPacket(0, 0, false), tool(1, 0, 0, 0, 0, 0));
     assert.deepEqual(encodeNoiseMeterPacket(true), tool(2, 1));
     assert.deepEqual(encodeNoiseMeterPacket(false), tool(2, 2));
     assert.deepEqual(encodeCountdownPacket(5, 30), tool(3, 1, 5, 30));

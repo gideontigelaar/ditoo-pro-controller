@@ -36,7 +36,7 @@ await client.sendImage(canvas.getContext('2d').getImageData(0, 0, 16, 16).data);
 await client.sendText('Hello');
 ```
 
-Commands run one at a time, in the order they were made. An upload counts as one command, so a status read waits until it's done. Uploads take `onProgress` and an `AbortSignal`. A command fails when the speaker refuses it, doesn't answer in time or the link drops.
+Commands run one at a time, in the order they were made. An upload counts as one command, so a status read waits until it's done. Uploads take `onProgress` and an `AbortSignal`. After an abort the speaker shows the frames it already has. A command fails when the speaker refuses it, doesn't answer in time or the link drops.
 
 For tests without a speaker, `MockTransport` records what the client sends and plays back replies.
 
@@ -44,26 +44,32 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 | | Methods |
 | --- | --- |
 | Pictures | `sendImage`, `sendFrames`, `sendText`, `sendAnimation` |
+| Speaker text | `showMarquee`, scrolled by the speaker itself |
 | Stills | `sendStill`, without the loading icon |
 | Custom slots | `saveSlot`, `showSlot`, `clearSlot` |
-| Display | `showClock` (style 0 to 18, colour), `showLight`, `showCloud`, `showVisualizer` (0 to 11), `showCustom` |
+| Display | `showClock` (style 0 to 18, colour, weather, temperature and date), `showLight` (colour or effect 0 to 5), `showCloud`, `showVisualizer` (0 to 11), `showCustom`, `showLyrics` (the song title) |
+| Notifications | `showNotification`, icons 0 to 23 |
 | Screen off | `screenOff`, then any `show` method to turn it back on |
 | Brightness | `setBrightness` (0 to 100), `getState` |
 | Volume | `setVolume` (0 to 15), `getVolume` |
-| Clock | `setDateTime`, `getHour24`, `setHour24`, `getClockFace`, `setClockFace` |
+| Music | `setPlayStatus`, `previousTrack`, `nextTrack` |
+| Clock | `setDateTime`, `getHour24`, `setHour24` |
 | Temperature unit | `getTemperatureUnit`, `setTemperatureUnit` |
+| Weather | `setWeather`, in Celsius with an icon from `Weather` |
 | Alarms | `getAlarms`, `setAlarm` |
+| Sleep | `startSleep`, `stopSleep`: light and sound for some minutes, then the speaker turns off |
 | Tools | `setStopwatch`, `setScoreboard`, `setCountdown`, `setNoiseMeter` |
 | Games | `startGame`, `exitGame`, `setGameKey`, `pressGameGo` |
 | Keyboard light | `setKeyboardLight` with `Previous`, `Next` or `Toggle` |
 | Auto power off | `getAutoPowerOff`, `setAutoPowerOff`, in minutes |
-| App settings | `getRememberVolume`, `setRememberVolume`, `getAutoReconnect`, `setAutoReconnect` |
+| Remember volume | `getRememberVolume`, `setRememberVolume` |
 | Firmware | `getFirmware` |
 | Anything else | `setBoxMode`, `sendPacket` and `exchange`, with raw bytes |
 
 ## Notes
 - Pictures show until you switch screens. `saveSlot` keeps an animation in one of three Custom slots instead, also after the speaker turns off.
 - A frame has at most 255 colours, as the speaker shows one with 256 as scattered pixels. A full 16x16 gradient loses one shade.
+- `setPlayStatus` and the track methods work for Bluetooth audio. Not tried with an SD card.
 - Writes are 20 bytes by default. Bigger ones are faster where the Bluetooth link takes them: set `chunkSize`, up to 512.
 - Protocol details from [hass-divoom](https://github.com/d03n3rfr1tz3/hass-divoom) and [futpib's controller](https://github.com/futpib/divoom-ditoo-pro-controller).
 

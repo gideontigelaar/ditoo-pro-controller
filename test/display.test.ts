@@ -6,16 +6,21 @@ import {
   DisplayMode,
   DitooClient,
   MAX_CLOCK_STYLE,
+  MAX_LIGHT_EFFECT,
+  MAX_NOTIFICATION,
   MockTransport,
   bytesToHex,
   encodeGetHour24Packet,
   encodeGetStatePacket,
+  encodeNotificationPacket,
+  encodePacket,
   encodeResponse,
   encodeScreenOffPacket,
   encodeShowClockPacket,
   encodeShowCloudPacket,
   encodeShowCustomPacket,
   encodeShowLightPacket,
+  encodeShowLyricsPacket,
   encodeShowVisualizerPacket,
   hexToBytes,
 } from '../dist/index.js';
@@ -27,15 +32,22 @@ describe('display modes', () => {
   it('send the bytes the speaker switched on', () => {
     assert.equal(payload(encodeShowClockPacket(true)), '00010001000000ffffff');
     assert.equal(payload(encodeShowClockPacket(false, 7, [0xff, 0x8c, 0x00])), '00000701000000ff8c00');
+    assert.equal(payload(encodeShowClockPacket(true, 0, [255, 255, 255], { weather: true, temperature: true, date: true })), '00010001010101ffffff');
+    assert.equal(payload(encodeShowClockPacket(true, 0, [255, 255, 255], { date: true })), '00010001000001ffffff');
     assert.throws(() => encodeShowClockPacket(true, MAX_CLOCK_STYLE + 1), RangeError);
-    assert.equal(payload(encodeShowLightPacket([0xff, 0x8c, 0x00], 100)), '0102ff8c006401000000');
-    assert.equal(payload(encodeScreenOffPacket(50)), '01020000003200000000');
+    assert.equal(payload(encodeShowLightPacket([0xff, 0x8c, 0x00], 100)), '01ff8c00640001000000');
+    assert.equal(payload(encodeScreenOffPacket(50)), '01000000320000000000');
     assert.equal(payload(encodeShowCloudPacket()), '02');
     assert.equal(payload(encodeShowVisualizerPacket()), '04000000000000000000');
     assert.equal(payload(encodeShowCustomPacket()), '05');
     assert.equal(encodeShowCustomPacket()[3], Command.SetBoxMode);
+    assert.equal(payload(encodeShowLightPacket([0xff, 0x8c, 0x00], 50, 2)), '01ff8c00320201000000');
+    assert.throws(() => encodeShowLightPacket([0, 0, 0], 50, MAX_LIGHT_EFFECT + 1), RangeError);
     assert.throws(() => encodeShowLightPacket([0, 0, 0], 101), RangeError);
     assert.throws(() => encodeShowLightPacket([256, 0, 0], 50), RangeError);
+    assert.equal(payload(encodeShowLyricsPacket()), '06000000');
+    assert.deepEqual(encodeNotificationPacket(5), encodePacket(Command.Notification, new Uint8Array([5])));
+    assert.throws(() => encodeNotificationPacket(MAX_NOTIFICATION + 1), RangeError);
     assert.deepEqual(Object.values(DisplayMode), [0, 1, 2, 4, 5]);
   });
 
@@ -67,6 +79,13 @@ describe('display modes', () => {
     transport.emitData(encodeResponse(Command.GetState, ACK_BYTE, hexToBytes('010000ff5000000001034200ff50000601000000286e')));
     await off;
     assert.deepEqual(transport.sent.at(-1), encodeScreenOffPacket(0x42));
+
+    // Seen after Light on firmware 306006.
+    const bright = client.screenOff();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    transport.emitData(encodeResponse(Command.GetState, ACK_BYTE, hexToBytes('0100000299c5ff000101ff01ffffff0d01000000286e')));
+    await bright;
+    assert.deepEqual(transport.sent.at(-1), encodeScreenOffPacket(100));
     client.dispose();
   });
 });

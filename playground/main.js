@@ -11,6 +11,7 @@ const PANELS = [device, screen, paint, images, text, tools];
 
 let speaker;
 let leaving = false;
+let connecting = false;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -24,6 +25,13 @@ const showTab = (index) => {
 };
 
 const connect = async (choose = false) => {
+  // Clicking again while it connects would start a second link.
+  if (connecting) {
+    return;
+  }
+
+  connecting = true;
+
   try {
     if (!speaker || choose) {
       speaker = await requestDitooDevice();
@@ -45,13 +53,23 @@ const connect = async (choose = false) => {
 
     status('Connecting…');
     const started = performance.now();
-    await client.connect();
+
+    try {
+      await client.connect();
+    } catch {
+      // The first try right after a disconnect often fails.
+      await sleep(1000);
+      await client.connect();
+    }
+
     status(`Connected to ${speaker.name ?? 'speaker'}`);
     const how = `${chunkSize} bytes at a time${writeWithoutResponse ? ', without responses' : ''}`;
     log(`Connected to ${speaker.name ?? 'speaker'} in ${since(started)}, writing ${how}`, 'ok');
   } catch (error) {
     status('Not connected');
     log(`Connect: ${error.message}`, 'error');
+  } finally {
+    connecting = false;
   }
 };
 

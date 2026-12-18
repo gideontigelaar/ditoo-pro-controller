@@ -1,4 +1,4 @@
-import { DEFAULT_MAX_TEXT_FRAMES, measureText, renderText } from '../dist/index.js';
+import { DEFAULT_MAX_TEXT_FRAMES, MAX_MARQUEE_LENGTH, measureText, renderText } from '../dist/index.js';
 import { $, action, drawMatrix, getClient, parseColor, upload } from './shared.js';
 
 export const title = 'Text';
@@ -22,6 +22,16 @@ export const mount = (panel) => {
     <section>
       <h3>Preview</h3>
       <canvas width="16" height="16" data-preview></canvas>
+    </section>
+    <section>
+      <h3>Speaker text</h3>
+      <p>Scrolled by the speaker itself, until another screen shows.</p>
+      <div class="row">
+        <input type="text" maxlength="${MAX_MARQUEE_LENGTH}" value="Hello Ditoo" data-marquee-text />
+        <input type="color" value="#ffffff" data-marquee-color />
+      </div>
+      <label class="row">Speed <input type="number" min="1" max="30" value="15" data-marquee-speed /></label>
+      <div class="row"><button data-marquee>Send</button></div>
     </section>
   `;
 
@@ -74,6 +84,15 @@ export const mount = (panel) => {
   $('[data-send]', panel).onclick = action('Text', () => {
     const text = $('[data-text]', panel).value;
     return upload(`"${text}"`, (progress) => getClient().sendText(text, { ...options(), ...progress }));
+  });
+
+  $('[data-marquee]', panel).onclick = action('Speaker text', async () => {
+    const text = $('[data-marquee-text]', panel).value;
+    await getClient().showMarquee(text, {
+      color: parseColor($('[data-marquee-color]', panel).value),
+      speed: Number($('[data-marquee-speed]', panel).value),
+    });
+    return `"${text}"`;
   });
 
   update();

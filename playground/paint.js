@@ -32,7 +32,10 @@ export const mount = (panel) => {
       <h3>Send</h3>
       <label class="row"><input type="checkbox" data-live checked /> Send after every stroke</label>
       <label class="row"><input type="checkbox" data-still /> As stills (44), without the loading icon</label>
-      <div class="row"><button data-send>Send now</button></div>
+      <div class="row">
+        <button data-send>Send now</button>
+        <button data-download>Download .divoom16</button>
+      </div>
       <div class="row">
         Keep in Custom slot <select data-save-slot>${slotOptions}</select> <button data-save>Save</button>
       </div>
@@ -228,6 +231,13 @@ export const mount = (panel) => {
     const slot = Number($('[data-save-slot]', panel).value);
     return upload(`Custom slot ${slot + 1}`, (options) => getClient().saveSlot(slot, encodeImage(pixels), options));
   });
+  $('[data-download]', panel).onclick = () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([encodeImage(pixels)]));
+    link.download = 'drawing.divoom16';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
 
   render();
 };

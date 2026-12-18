@@ -89,14 +89,3 @@ export const decodeAutoPowerOffReply = (response: DeviceResponse): number => {
 
   return low | (high << 8);
 };
-
-export const decodeClockFaceReply = (response: DeviceResponse, selector: number): number => {
-  assertReply(response, Command.Extended, 'getClockFace');
-  const [echo, low, high] = response.data;
-
-  if (response.data.length < 3 || echo !== selector || low === undefined || high === undefined) {
-    throw new Error('getClockFace: unexpected reply');
-  }
-
-  return low | (high << 8);
-};

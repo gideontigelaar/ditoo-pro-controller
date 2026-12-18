@@ -46,7 +46,9 @@ export {
   encodeSetBoxModePacket,
   encodeSetBrightnessPacket,
   encodeSetHour24Packet,
+  encodeSetPlayStatusPacket,
   encodeSetVolumePacket,
+  encodeSkipTrackPacket,
 } from './protocol/controls.js';
 export {
   FRAME_HEADER_MAGIC,
@@ -75,31 +77,28 @@ export type { TextOptions } from './format/text.js';
 export {
   DisplayMode,
   MAX_CLOCK_STYLE,
+  MAX_LIGHT_EFFECT,
+  MAX_NOTIFICATION,
+  encodeNotificationPacket,
   encodeScreenOffPacket,
   encodeShowClockPacket,
   encodeShowCloudPacket,
   encodeShowCustomPacket,
   encodeShowLightPacket,
+  encodeShowLyricsPacket,
   encodeShowVisualizerPacket,
 } from './protocol/display.js';
-export type { DisplayModeValue } from './protocol/display.js';
+export type { ClockExtras, DisplayModeValue } from './protocol/display.js';
 export { deviceDateTime, encodeDateTimePayload, encodeSetDateTimePacket } from './protocol/datetime.js';
 export type { DeviceDateTime } from './protocol/datetime.js';
-export {
-  ExtendedCommand,
-  encodeExtendedPacket,
-  encodeGetAutoReconnectPacket,
-  encodeGetClockFacePacket,
-  encodeGetRememberVolumePacket,
-  encodeSetAutoReconnectPacket,
-  encodeSetClockFacePacket,
-  encodeSetRememberVolumePacket,
-} from './protocol/extended.js';
+export { ExtendedCommand, encodeExtendedPacket, encodeGetRememberVolumePacket, encodeSetRememberVolumePacket } from './protocol/extended.js';
 export { GAMES, GameKey, encodeExitGamePacket, encodeGameGoPacket, encodeGameKeyPacket, encodeStartGamePacket } from './protocol/games.js';
 export type { GameKeyValue } from './protocol/games.js';
 export { bytesToHex, hexToBytes } from './protocol/hex.js';
 export { KeyboardLight, encodeKeyboardLightPacket } from './protocol/keyboard.js';
 export type { KeyboardLightAction } from './protocol/keyboard.js';
+export { MAX_MARQUEE_LENGTH, encodeMarqueePackets } from './protocol/marquee.js';
+export type { MarqueeOptions } from './protocol/marquee.js';
 export {
   ACK_BYTE,
   FRAME_END_BYTE,
@@ -115,7 +114,6 @@ export type { DeviceResponse, ParsedResponseStream } from './protocol/packet.js'
 export {
   assertReply,
   decodeAutoPowerOffReply,
-  decodeClockFaceReply,
   decodeExtendedFlagReply,
   decodeFirmwareReply,
   decodeFlagReply,
@@ -123,11 +121,14 @@ export {
   decodeVolumeReply,
 } from './protocol/replies.js';
 export type { DeviceState } from './protocol/replies.js';
+export { encodeSleepPacket } from './protocol/sleep.js';
+export type { SleepOptions } from './protocol/sleep.js';
 export { SLOT_COUNT, encodeClearSlotPacket, encodeShowSlotPacket, encodeSlotPackets } from './protocol/slots.js';
 export { encodeGetTemperatureUnitPacket, encodeSetTemperatureUnitPacket } from './protocol/temperature.js';
 export type { TemperatureUnit } from './protocol/temperature.js';
 export { MAX_SCORE, Stopwatch, encodeCountdownPacket, encodeNoiseMeterPacket, encodeScoreboardPacket, encodeStopwatchPacket } from './protocol/tools.js';
 export type { StopwatchAction } from './protocol/tools.js';
+export { NIGHT, Weather, encodeSetWeatherPacket } from './protocol/weather.js';
 export { MockTransport } from './transport/mock.js';
 export type { DataHandler, DisconnectHandler, Transport, Unsubscribe } from './transport/types.js';
 export {

@@ -1,4 +1,15 @@
-import { ALARM_SLOT_COUNT, AlarmDay, KeyboardLight, MAX_BRIGHTNESS, MAX_CLOCK_STYLE, MAX_VOLUME, bytesToHex } from '../dist/index.js';
+import {
+  ALARM_SLOT_COUNT,
+  AlarmDay,
+  KeyboardLight,
+  MAX_BRIGHTNESS,
+  MAX_CLOCK_STYLE,
+  MAX_NOTIFICATION,
+  MAX_VOLUME,
+  NIGHT,
+  Weather,
+  bytesToHex,
+} from '../dist/index.js';
 import { $, action, getClient, parseColor, slotOptions } from './shared.js';
 
 export const title = 'Device';
@@ -10,6 +21,26 @@ const POWER_OFF = [
   ['6 hr', 360],
   ['12 hr', 720],
 ];
+
+const LIGHT_EFFECTS = ['Colour', 'Colour cycle', 'Stripes', 'Green', 'Orange', 'Deep orange'];
+
+const WEATHER_NAMES = {
+  Clear: 'Clear',
+  FewClouds: 'Few clouds',
+  ScatteredClouds: 'Scattered clouds',
+  BrokenClouds: 'Broken clouds',
+  ShowerRain: 'Shower rain',
+  Rain: 'Rain',
+  Thunderstorm: 'Thunderstorm',
+  Snow: 'Snow',
+  Mist: 'Mist',
+};
+
+const weatherOptions = [false, true]
+  .flatMap((night) =>
+    Object.entries(Weather).map(([key, icon]) => `<option value="${icon + (night ? NIGHT : 0)}">${WEATHER_NAMES[key]}${night ? ', night' : ''}</option>`),
+  )
+  .join('');
 
 const pad = (n) => String(n).padStart(2, '0');
 const days = (repeat) =>
@@ -35,15 +66,28 @@ export const mount = (panel) => {
         <div class="row">
           <button data-show="Cloud">Cloud</button>
           <button data-show="Custom">Custom</button>
+          <button data-show="Lyrics">Lyrics</button>
         </div>
         <div class="row">
           Clock style <input type="number" min="0" max="${MAX_CLOCK_STYLE}" value="0" data-clock-style />
           <input type="color" value="#ffffff" data-clock-color /> <button data-show-clock>Show</button>
         </div>
-        <div class="row">Light <input type="color" value="#ffffff" data-light /> <button data-show-light>Show</button></div>
+        <div class="row">
+          <label><input type="checkbox" data-extra="weather" /> Weather</label>
+          <label><input type="checkbox" data-extra="temperature" /> Temperature</label>
+          <label><input type="checkbox" data-extra="date" /> Date</label>
+        </div>
+        <div class="row">
+          Light <input type="color" value="#ffffff" data-light />
+          <select data-light-effect>${LIGHT_EFFECTS.map((name, i) => `<option value="${i}">${name}</option>`).join('')}</select>
+          <button data-show-light>Show</button>
+        </div>
         <div class="row"><button data-screen-off>Screen off</button> Any Show turns it back on.</div>
         <div class="row">
           Visualiser <input type="number" min="0" max="11" value="0" data-visualizer /> <button data-show-visualizer>Show</button>
+        </div>
+        <div class="row">
+          Notification <input type="number" min="0" max="${MAX_NOTIFICATION}" value="0" data-notification /> <button data-show-notification>Show</button>
         </div>
         <div class="row">
           Custom slot <select data-custom-slot>${slotOptions}</select>
@@ -55,6 +99,8 @@ export const mount = (panel) => {
         <h3>Sound and light</h3>
         <label class="row">Brightness <input type="range" min="0" max="${MAX_BRIGHTNESS}" data-brightness /></label>
         <label class="row">Volume <input type="range" min="0" max="${MAX_VOLUME}" data-volume /></label>
+        <div class="row"><button data-play>Play</button><button data-pause>Pause</button></div>
+        <div class="row"><button data-track="previous">Previous track</button><button data-track="next">Next track</button></div>
       </section>
     </div>
     <div>
@@ -77,22 +123,33 @@ export const mount = (panel) => {
           <label><input type="radio" name="unit" value="fahrenheit" data-unit /> °F</label>
         </div>
         <div class="row">
-          Clock face <input type="number" min="0" max="65535" data-face />
-          <button data-set-face>Set</button>
-          <button data-face-step="-1">Previous</button>
-          <button data-face-step="1">Next</button>
+          Weather <input type="number" min="-128" max="127" value="21" data-celsius /> °C
+          <select data-weather>${weatherOptions}</select>
+          <button data-send-weather>Send</button>
         </div>
+        <p>Shows on the clock with Weather on.</p>
       </section>
     </div>
     <div>
       <section>
         <h3>App settings</h3>
         <label class="row"><input type="checkbox" data-remember /> Remember power on volume</label>
-        <label class="row"><input type="checkbox" data-reconnect /> Bluetooth auto reconnect</label>
         <label class="row">
           Auto power off
           <select data-power-off>${POWER_OFF.map(([label, minutes]) => `<option value="${minutes}">${label}</option>`).join('')}</select>
         </label>
+      </section>
+      <section>
+        <h3>Sleep</h3>
+        <div class="row">
+          <label>Minutes <input type="number" min="1" max="255" value="30" data-sleep-minutes /></label>
+          <label>Volume <input type="number" min="0" max="100" value="50" data-sleep-volume /></label>
+        </div>
+        <div class="row">
+          Light <input type="color" value="#ff8c00" data-sleep-color />
+          <label>Brightness <input type="number" min="0" max="100" value="50" data-sleep-brightness /></label>
+        </div>
+        <div class="row"><button data-sleep="start">Start</button> <button data-sleep="stop">Stop</button></div>
       </section>
       <section>
         <h3>Alarms</h3>
@@ -123,27 +180,22 @@ export const mount = (panel) => {
     const volume = await client().getVolume();
     const hour24 = await client().getHour24();
     const unit = await client().getTemperatureUnit();
-    const face = await client().getClockFace();
     const remember = await client().getRememberVolume();
-    const reconnect = await client().getAutoReconnect();
     const powerOff = await client().getAutoPowerOff();
 
     $('[data-brightness]', panel).value = state.brightness;
     $('[data-volume]', panel).value = volume;
     $('[data-hour24]', panel).checked = hour24;
     panel.querySelector(`[data-unit][value="${unit}"]`).checked = true;
-    $('[data-face]', panel).value = face;
     $('[data-remember]', panel).checked = remember;
-    $('[data-reconnect]', panel).checked = reconnect;
     $('[data-power-off]', panel).value = powerOff;
     showInfo([
       ['Firmware', firmware.join(', ')],
       ['Display mode', state.mode],
       ['Brightness', state.brightness],
       ['Volume', `${volume} of ${MAX_VOLUME}`],
-      ['Clock', `${hour24 ? '24' : '12'}-hour, ${unit}, face ${face}`],
+      ['Clock', `${hour24 ? '24' : '12'}-hour, ${unit}`],
       ['Remember volume', remember ? 'on' : 'off'],
-      ['Auto reconnect', reconnect ? 'on' : 'off'],
       ['Auto power off', `${powerOff} minutes`],
       ['State bytes', bytesToHex(state.data)],
     ]);
@@ -159,18 +211,21 @@ export const mount = (panel) => {
     });
   });
   $('[data-show-clock]', panel).onclick = action('Clock', async () => {
-    await client().showClock(Number($('[data-clock-style]', panel).value), parseColor($('[data-clock-color]', panel).value));
+    const extras = Object.fromEntries([...panel.querySelectorAll('[data-extra]')].map((box) => [box.dataset.extra, box.checked]));
+    await client().showClock(Number($('[data-clock-style]', panel).value), parseColor($('[data-clock-color]', panel).value), extras);
     return mode();
   });
   $('[data-screen-off]', panel).onclick = action('Screen off', () => client().screenOff());
   $('[data-show-light]', panel).onclick = action('Light', async () => {
-    await client().showLight(parseColor($('[data-light]', panel).value));
+    await client().showLight(parseColor($('[data-light]', panel).value), undefined, Number($('[data-light-effect]', panel).value));
     return mode();
   });
   $('[data-show-visualizer]', panel).onclick = action('Visualiser', async () => {
     await client().showVisualizer(Number($('[data-visualizer]', panel).value));
     return mode();
   });
+
+  $('[data-show-notification]', panel).onclick = action('Notification', () => client().showNotification(Number($('[data-notification]', panel).value)));
 
   const customSlot = () => Number($('[data-custom-slot]', panel).value);
   $('[data-show-slot]', panel).onclick = action('Custom slot', async () => {
@@ -186,6 +241,12 @@ export const mount = (panel) => {
   $('[data-volume]', panel).onchange = action('Volume', async (event) => {
     await client().setVolume(Number(event.target.value));
     return `set ${event.target.value}, the speaker reports ${await client().getVolume()}`;
+  });
+  $('[data-play]', panel).onclick = action('Play', () => client().setPlayStatus(true));
+  $('[data-pause]', panel).onclick = action('Pause', () => client().setPlayStatus(false));
+  panel.querySelectorAll('[data-track]').forEach((button) => {
+    const next = button.dataset.track === 'next';
+    button.onclick = action(`${next ? 'Next' : 'Previous'} track`, () => (next ? client().nextTrack() : client().previousTrack()));
   });
 
   panel.querySelectorAll('[data-keyboard]').forEach((button) => {
@@ -208,32 +269,34 @@ export const mount = (panel) => {
       return `the speaker reports ${await client().getTemperatureUnit()}`;
     });
   });
-  const setFace = async (face) => {
-    await client().setClockFace(face);
-    const reported = await client().getClockFace();
-    $('[data-face]', panel).value = reported;
-    return `set ${face}, the speaker reports ${reported}`;
-  };
-  $('[data-set-face]', panel).onclick = action('Clock face', () => setFace(Number($('[data-face]', panel).value)));
-  panel.querySelectorAll('[data-face-step]').forEach((button) => {
-    button.onclick = action('Clock face', async () => {
-      const current = $('[data-face]', panel).value === '' ? await client().getClockFace() : Number($('[data-face]', panel).value);
-      return setFace(Math.max(0, current + Number(button.dataset.faceStep)));
-    });
+
+  $('[data-send-weather]', panel).onclick = action('Weather', async () => {
+    const celsius = Number($('[data-celsius]', panel).value);
+    const select = $('[data-weather]', panel);
+    await client().setWeather(celsius, Number(select.value));
+    return `${celsius} °C, ${select.selectedOptions[0].textContent}`;
   });
 
   $('[data-remember]', panel).onchange = action('Remember volume', async (event) => {
     await client().setRememberVolume(event.target.checked);
     return `the speaker reports ${(await client().getRememberVolume()) ? 'on' : 'off'}`;
   });
-  $('[data-reconnect]', panel).onchange = action('Auto reconnect', async (event) => {
-    await client().setAutoReconnect(event.target.checked);
-    return `the speaker reports ${(await client().getAutoReconnect()) ? 'on' : 'off'}`;
-  });
   $('[data-power-off]', panel).onchange = action('Auto power off', async (event) => {
     await client().setAutoPowerOff(Number(event.target.value));
     return `the speaker reports ${await client().getAutoPowerOff()} minutes`;
   });
+
+  $('[data-sleep="start"]', panel).onclick = action('Sleep', async () => {
+    const minutes = Number($('[data-sleep-minutes]', panel).value);
+    await client().startSleep({
+      minutes,
+      volume: Number($('[data-sleep-volume]', panel).value),
+      color: parseColor($('[data-sleep-color]', panel).value),
+      brightness: Number($('[data-sleep-brightness]', panel).value),
+    });
+    return `${minutes} min`;
+  });
+  $('[data-sleep="stop"]', panel).onclick = action('Sleep stop', () => client().stopSleep());
 
   const showAlarms = () => {
     $('[data-alarms]', panel).innerHTML = alarms

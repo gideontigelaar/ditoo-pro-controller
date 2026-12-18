@@ -2,6 +2,8 @@
 export const Command = {
   SetVolume: 0x08,
   GetVolume: 0x09,
+  SetPlayStatus: 0x0a,
+  SkipTrack: 0x12,
   GameKeyDown: 0x17,
   SetDateTime: 0x18,
   GameKeyUp: 0x21,
@@ -11,14 +13,21 @@ export const Command = {
   /** The speaker's ACK for each BLE envelope. */
   TransportAck: 0x33,
   GetFirmware: 0x37,
+  Sleep: 0x40,
   GetAlarms: 0x42,
   SetAlarm: 0x43,
   /** A still picture. */
   SetBoxColor: 0x44,
   SetBoxMode: 0x45,
   GetState: 0x46,
+  Notification: 0x50,
+  SetWeather: 0x5f,
+  MarqueeFrame: 0x6c,
+  Marquee: 0x6e,
   Tool: 0x72,
   SetBrightness: 0x74,
+  MarqueeFont: 0x7c,
+  MarqueeText: 0x86,
   GameGo: 0x88,
   Animation: 0x8b,
   /** Stores pictures in a Custom slot. */

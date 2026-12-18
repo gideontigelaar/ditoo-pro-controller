@@ -20,6 +20,12 @@ export const encodeSetVolumePacket = (volume: number): Uint8Array => {
 
 export const encodeGetVolumePacket = (): Uint8Array => encodePacket(Command.GetVolume);
 
+/** Plays or pauses the music. */
+export const encodeSetPlayStatusPacket = (playing: boolean): Uint8Array => encodePacket(Command.SetPlayStatus, new Uint8Array([playing ? 1 : 0]));
+
+/** Previous or next track. */
+export const encodeSkipTrackPacket = (next: boolean): Uint8Array => encodePacket(Command.SkipTrack, new Uint8Array([next ? 1 : 0]));
+
 export const encodeGetHour24Packet = (): Uint8Array => encodePacket(Command.Hour24, new Uint8Array([QUERY]));
 
 export const encodeSetHour24Packet = (enabled: boolean): Uint8Array => encodePacket(Command.Hour24, new Uint8Array([enabled ? 1 : 0]));

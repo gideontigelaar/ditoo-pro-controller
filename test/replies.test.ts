@@ -6,7 +6,6 @@ import {
   ExtendedCommand,
   bytesToHex,
   decodeAutoPowerOffReply,
-  decodeClockFaceReply,
   decodeExtendedFlagReply,
   decodeFirmwareReply,
   decodeFlagReply,
@@ -15,14 +14,11 @@ import {
   decodeVolumeReply,
   encodeExtendedPacket,
   encodeGetAutoPowerOffPacket,
-  encodeGetAutoReconnectPacket,
-  encodeGetClockFacePacket,
   encodeGetFirmwarePacket,
   encodeGetRememberVolumePacket,
   encodeGetStatePacket,
   encodeResponse,
   encodeSetAutoPowerOffPacket,
-  encodeSetClockFacePacket,
   encodeSetRememberVolumePacket,
   hexToBytes,
 } from '../dist/index.js';
@@ -34,7 +30,6 @@ describe('queries', () => {
     assert.equal(bytesToHex(encodeGetFirmwarePacket()), '01040037003b0002');
     assert.equal(bytesToHex(encodeGetStatePacket()), '01030046490002');
     assert.equal(bytesToHex(encodeGetRememberVolumePacket()), '010500bd19ffda0102');
-    assert.equal(bytesToHex(encodeGetAutoReconnectPacket()), '010500bd1affdb0102');
   });
 });
 
@@ -51,12 +46,11 @@ describe('replies', () => {
     assert.equal(decodeVolumeReply(reply(Command.GetVolume, '03')), 3);
   });
 
-  it('decode flags and the clock face', () => {
+  it('decode flags', () => {
     assert.equal(decodeFlagReply(reply(Command.Hour24, '00'), Command.Hour24, 'getHour24'), false);
     assert.equal(decodeFlagReply(reply(Command.Hour24, '01'), Command.Hour24, 'getHour24'), true);
     assert.equal(decodeExtendedFlagReply(reply(Command.Extended, '1901'), ExtendedCommand.RememberVolume, 'getRememberVolume'), true);
-    assert.equal(decodeExtendedFlagReply(reply(Command.Extended, '1a00'), ExtendedCommand.AutoReconnect, 'getAutoReconnect'), false);
-    assert.equal(decodeClockFaceReply(reply(Command.Extended, '151e00'), ExtendedCommand.GetClockFace), 30);
+    assert.equal(decodeExtendedFlagReply(reply(Command.Extended, '1900'), ExtendedCommand.RememberVolume, 'getRememberVolume'), false);
   });
 
   it('reject refused, mismatched and malformed replies', () => {
@@ -64,7 +58,7 @@ describe('replies', () => {
     assert.throws(() => decodeVolumeReply(reply(Command.GetState, '03')), /expected a reply to 0x09/);
     assert.throws(() => decodeFirmwareReply(reply(Command.GetFirmware, '0257ab0400')), /length/);
     assert.throws(() => decodeFlagReply(reply(Command.Hour24, '02'), Command.Hour24, 'getHour24'), /00 or 01/);
-    assert.throws(() => decodeExtendedFlagReply(reply(Command.Extended, '1901'), ExtendedCommand.AutoReconnect, 'getAutoReconnect'), /unexpected reply/);
+    assert.throws(() => decodeExtendedFlagReply(reply(Command.Extended, '2e01'), ExtendedCommand.RememberVolume, 'getRememberVolume'), /unexpected reply/);
   });
 });
 
@@ -83,9 +77,6 @@ describe('auto power off', () => {
 describe('extended settings', () => {
   it('put the selector in front of the payload', () => {
     assert.equal(bytesToHex(encodeExtendedPacket(0x19, new Uint8Array([0xff]))), '010500bd19ffda0102');
-    assert.deepEqual(encodeSetClockFacePacket(0x0123), encodeExtendedPacket(0x14, new Uint8Array([0x23, 0x01])));
-    assert.deepEqual(encodeGetClockFacePacket(), encodeExtendedPacket(0x15));
     assert.deepEqual(encodeSetRememberVolumePacket(false), encodeExtendedPacket(0x19, new Uint8Array([0])));
-    assert.throws(() => encodeSetClockFacePacket(0x10000), RangeError);
   });
 });

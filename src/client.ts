@@ -17,35 +17,33 @@ import {
   encodeSetBoxModePacket,
   encodeSetBrightnessPacket,
   encodeSetHour24Packet,
+  encodeSetPlayStatusPacket,
   encodeSetVolumePacket,
+  encodeSkipTrackPacket,
 } from './protocol/controls.js';
 import { encodeSetDateTimePacket } from './protocol/datetime.js';
 import type { DeviceDateTime } from './protocol/datetime.js';
 import {
   MAX_CLOCK_STYLE,
+  encodeNotificationPacket,
   encodeScreenOffPacket,
   encodeShowClockPacket,
   encodeShowCloudPacket,
   encodeShowCustomPacket,
   encodeShowLightPacket,
+  encodeShowLyricsPacket,
   encodeShowVisualizerPacket,
 } from './protocol/display.js';
-import {
-  ExtendedCommand,
-  encodeGetAutoReconnectPacket,
-  encodeGetClockFacePacket,
-  encodeGetRememberVolumePacket,
-  encodeSetAutoReconnectPacket,
-  encodeSetClockFacePacket,
-  encodeSetRememberVolumePacket,
-} from './protocol/extended.js';
+import type { ClockExtras } from './protocol/display.js';
+import { ExtendedCommand, encodeGetRememberVolumePacket, encodeSetRememberVolumePacket } from './protocol/extended.js';
 import { encodeExitGamePacket, encodeGameGoPacket, encodeGameKeyPacket, encodeStartGamePacket } from './protocol/games.js';
 import { encodeKeyboardLightPacket } from './protocol/keyboard.js';
+import { encodeMarqueePackets } from './protocol/marquee.js';
+import type { MarqueeOptions } from './protocol/marquee.js';
 import { assertIntRange, parseResponseStream } from './protocol/packet.js';
 import type { DeviceResponse } from './protocol/packet.js';
 import {
   decodeAutoPowerOffReply,
-  decodeClockFaceReply,
   decodeExtendedFlagReply,
   decodeFirmwareReply,
   decodeFlagReply,
@@ -53,9 +51,12 @@ import {
   decodeVolumeReply,
 } from './protocol/replies.js';
 import type { DeviceState } from './protocol/replies.js';
+import { encodeSleepPacket } from './protocol/sleep.js';
+import type { SleepOptions } from './protocol/sleep.js';
 import { encodeClearSlotPacket, encodeShowSlotPacket, encodeSlotPackets } from './protocol/slots.js';
 import { encodeGetTemperatureUnitPacket, encodeSetTemperatureUnitPacket } from './protocol/temperature.js';
 import type { TemperatureUnit } from './protocol/temperature.js';
+import { encodeSetWeatherPacket } from './protocol/weather.js';
 import { encodeCountdownPacket, encodeNoiseMeterPacket, encodeScoreboardPacket, encodeStopwatchPacket } from './protocol/tools.js';
 import type { Transport, Unsubscribe } from './transport/types.js';
 
@@ -85,7 +86,7 @@ export interface UploadProgress {
 export interface UploadOptions {
   /** Overrides the client's pause between packets. */
   readonly interPacketDelayMs?: number;
-  /** Stops the upload between packets. */
+  /** Stops the upload between packets. The speaker then shows the frames it already has. */
   readonly signal?: AbortSignal;
   /** After each packet. */
   readonly onProgress?: (progress: UploadProgress) => void;
@@ -132,6 +133,9 @@ const concatBytes = (a: Uint8Array, b: Uint8Array): Uint8Array => {
 const asError = (err: unknown) => (err instanceof Error ? err : new Error(String(err)));
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+// The speaker can report more than the 100 a show packet takes.
+const showBrightness = (state: DeviceState) => Math.min(state.brightness, 100);
 
 const abortReason = (signal: AbortSignal) => (signal.reason instanceof Error ? signal.reason : new Error('Upload aborted'));
 
@@ -271,17 +275,9 @@ export class DitooClient {
     await this.sendPacket(encodeSetTemperatureUnitPacket(unit));
   }
 
-  async getClockFace(): Promise<number> {
-    const selector = ExtendedCommand.GetClockFace;
-    const reply = await this.exchange(encodeGetClockFacePacket(), Command.Extended, {
-      prefix: new Uint8Array([selector]),
-    });
-    return decodeClockFaceReply(reply, selector);
-  }
-
-  /** The clock face by number. */
-  async setClockFace(clockId: number): Promise<void> {
-    await this.sendPacket(encodeSetClockFacePacket(clockId));
+  /** In Celsius, with an icon from Weather. The clock shows it with its weather option on. */
+  async setWeather(celsius: number, icon: number): Promise<void> {
+    await this.sendPacket(encodeSetWeatherPacket(celsius, icon));
   }
 
   /** "Remember power on volume" in the app. */
@@ -291,15 +287,6 @@ export class DitooClient {
 
   async setRememberVolume(enabled: boolean): Promise<void> {
     await this.sendPacket(encodeSetRememberVolumePacket(enabled));
-  }
-
-  /** "Bluetooth auto reconnect" in the app. */
-  async getAutoReconnect(): Promise<boolean> {
-    return this.#getExtendedFlag(encodeGetAutoReconnectPacket(), ExtendedCommand.AutoReconnect, 'getAutoReconnect');
-  }
-
-  async setAutoReconnect(enabled: boolean): Promise<void> {
-    await this.sendPacket(encodeSetAutoReconnectPacket(enabled));
   }
 
   /** In minutes. */
@@ -316,9 +303,31 @@ export class DitooClient {
     return decodeAlarmsReply(await this.exchange(encodeGetAlarmsPacket(), Command.GetAlarms));
   }
 
+  /** Sleep light and sound, then the speaker turns off. */
+  async startSleep(options: SleepOptions): Promise<void> {
+    await this.sendPacket(encodeSleepPacket(options));
+  }
+
+  async stopSleep(): Promise<void> {
+    await this.sendPacket(encodeSleepPacket({ minutes: 30 }, false));
+  }
+
   /** Replaces the whole slot, so start from what getAlarms reports. */
   async setAlarm(alarm: AlarmConfig): Promise<void> {
     await this.sendPacket(encodeSetAlarmPacket(alarm));
+  }
+
+  /** Plays or pauses the music. */
+  async setPlayStatus(playing: boolean): Promise<void> {
+    await this.sendPacket(encodeSetPlayStatusPacket(playing));
+  }
+
+  async previousTrack(): Promise<void> {
+    await this.sendPacket(encodeSkipTrackPacket(false));
+  }
+
+  async nextTrack(): Promise<void> {
+    await this.sendPacket(encodeSkipTrackPacket(true));
   }
 
   /** KeyboardLight.Previous, Next or Toggle. */
@@ -331,9 +340,9 @@ export class DitooClient {
     await this.sendPacket(encodeStopwatchPacket(action));
   }
 
-  /** Scores 0 to 999. Off closes the scoreboard. */
-  async setScoreboard(red: number, blue: number, on = true): Promise<void> {
-    await this.sendPacket(encodeScoreboardPacket(red, blue, on));
+  /** Scores 0 to 999. Show another screen to close it. */
+  async setScoreboard(red: number, blue: number): Promise<void> {
+    await this.sendPacket(encodeScoreboardPacket(red, blue));
   }
 
   /** Up to 59:59. Off stops it. */
@@ -364,20 +373,20 @@ export class DitooClient {
   }
 
   /** Style 0 to 18, white by default. Keeps the 12/24-hour setting. */
-  async showClock(style = 0, color?: RgbColor): Promise<void> {
+  async showClock(style = 0, color?: RgbColor, extras?: ClockExtras): Promise<void> {
     assertIntRange(style, 0, MAX_CLOCK_STYLE, 'style');
     const hour24 = await this.getHour24();
-    await this.sendPacket(encodeShowClockPacket(hour24, style, color));
+    await this.sendPacket(encodeShowClockPacket(hour24, style, color, extras));
   }
 
-  /** Keeps the brightness unless you pass one. */
-  async showLight(color: RgbColor, brightness?: number): Promise<void> {
-    await this.sendPacket(encodeShowLightPacket(color, brightness ?? (await this.getState()).brightness));
+  /** Keeps the brightness unless you pass one. Effects 1 to 5 ignore the colour. */
+  async showLight(color: RgbColor, brightness?: number, effect = 0): Promise<void> {
+    await this.sendPacket(encodeShowLightPacket(color, brightness ?? showBrightness(await this.getState()), effect));
   }
 
   /** Any show method turns it back on. */
   async screenOff(): Promise<void> {
-    await this.sendPacket(encodeScreenOffPacket((await this.getState()).brightness));
+    await this.sendPacket(encodeScreenOffPacket(showBrightness(await this.getState())));
   }
 
   async showCloud(): Promise<void> {
@@ -392,6 +401,26 @@ export class DitooClient {
   /** The Custom screen, with what saveSlot keeps. */
   async showCustom(): Promise<void> {
     await this.sendPacket(encodeShowCustomPacket());
+  }
+
+  /** Text the speaker scrolls by itself, up to 255 characters. Show another screen to stop it. */
+  async showMarquee(text: string, options?: MarqueeOptions): Promise<void> {
+    const packets = encodeMarqueePackets(text, options);
+    await this.#enqueue(async () => {
+      for (const packet of packets) {
+        await this.#transport.send(packet);
+      }
+    });
+  }
+
+  /** The title of the song that plays. */
+  async showLyrics(): Promise<void> {
+    await this.sendPacket(encodeShowLyricsPacket());
+  }
+
+  /** Icons 0 to 23. */
+  async showNotification(icon: number): Promise<void> {
+    await this.sendPacket(encodeNotificationPacket(icon));
   }
 
   /** Raw opcode 45 bytes for other screens. */
@@ -416,7 +445,7 @@ export class DitooClient {
           started = true;
         });
       } catch (err: unknown) {
-        // Tell the speaker to stop waiting for the rest.
+        // Tell the speaker the rest isn't coming.
         if (started && this.#transport.connected) {
           try {
             await this.#transport.send(encodeAnimationPacket({ controlWord: AnimationControlWord.TerminateSending }));
