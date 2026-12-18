@@ -1,4 +1,4 @@
-import { ALARM_SLOT_COUNT, AlarmDay, KeyboardLight, MAX_BRIGHTNESS, MAX_CLOCK_STYLE, MAX_VOLUME, bytesToHex } from '../dist/index.js';
+import { ALARM_SLOT_COUNT, AlarmDay, KeyboardLight, LANGUAGES, MAX_BRIGHTNESS, MAX_CLOCK_STYLE, MAX_VOLUME, bytesToHex } from '../dist/index.js';
 import { $, action, getClient, parseColor, slotOptions } from './shared.js';
 
 export const title = 'Device';
@@ -27,7 +27,7 @@ export const mount = (panel) => {
     <div>
       <section>
         <h3>About</h3>
-        <div class="row"><button data-read>Read everything</button></div>
+        <div class="row"><button data-read>Read everything</button> <button data-reset>Reset all settings</button></div>
         <dl data-info></dl>
       </section>
       <section>
@@ -81,6 +81,10 @@ export const mount = (panel) => {
           <button data-set-face>Set</button>
           <button data-face-step="-1">Previous</button>
           <button data-face-step="1">Next</button>
+        </div>
+        <div class="row">
+          Language <select data-language>${LANGUAGES.map((code) => `<option>${code}</option>`).join('')}</select>
+          <button data-set-language>Set</button>
         </div>
       </section>
     </div>
@@ -149,6 +153,13 @@ export const mount = (panel) => {
     ]);
     return `firmware ${firmware.join(', ')}, brightness ${state.brightness}, volume ${volume}`;
   });
+
+  const reset = action('Reset all settings', () => client().resetSettings());
+  $('[data-reset]', panel).onclick = (event) => {
+    if (confirm('Reset all settings on the speaker? This may also clear alarms, slots and the clock face.')) {
+      reset(event);
+    }
+  };
 
   const mode = async () => `the speaker reports mode ${(await client().getState()).mode}`;
   panel.querySelectorAll('[data-show]').forEach((button) => {
@@ -221,6 +232,7 @@ export const mount = (panel) => {
       return setFace(Math.max(0, current + Number(button.dataset.faceStep)));
     });
   });
+  $('[data-set-language]', panel).onclick = action('Language', () => client().setLanguage($('[data-language]', panel).value));
 
   $('[data-remember]', panel).onchange = action('Remember volume', async (event) => {
     await client().setRememberVolume(event.target.checked);

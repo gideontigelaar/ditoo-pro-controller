@@ -35,10 +35,13 @@ import {
   encodeGetAutoReconnectPacket,
   encodeGetClockFacePacket,
   encodeGetRememberVolumePacket,
+  encodeResetSettingsPacket,
   encodeSetAutoReconnectPacket,
   encodeSetClockFacePacket,
+  encodeSetLanguagePacket,
   encodeSetRememberVolumePacket,
 } from './protocol/extended.js';
+import type { Language } from './protocol/extended.js';
 import { encodeExitGamePacket, encodeGameGoPacket, encodeGameKeyPacket, encodeStartGamePacket } from './protocol/games.js';
 import { encodeKeyboardLightPacket } from './protocol/keyboard.js';
 import { assertIntRange, parseResponseStream } from './protocol/packet.js';
@@ -282,6 +285,16 @@ export class DitooClient {
   /** The clock face by number. */
   async setClockFace(clockId: number): Promise<void> {
     await this.sendPacket(encodeSetClockFacePacket(clockId));
+  }
+
+  /** Resets all settings. */
+  async resetSettings(): Promise<void> {
+    await this.sendPacket(encodeResetSettingsPacket());
+  }
+
+  /** A code from LANGUAGES or its index. */
+  async setLanguage(language: Language | number): Promise<void> {
+    await this.sendPacket(encodeSetLanguagePacket(language));
   }
 
   /** "Remember power on volume" in the app. */
