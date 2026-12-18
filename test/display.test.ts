@@ -9,6 +9,7 @@ import {
   MAX_CLOCK_STYLE,
   MAX_LIGHT_EFFECT,
   MAX_NOTIFICATION,
+  MAX_VISUALIZER,
   MockTransport,
   bytesToHex,
   encodeGetHour24Packet,
@@ -40,6 +41,7 @@ describe('display modes', () => {
     assert.equal(payload(encodeScreenOffPacket(50)), '01000000320000000000');
     assert.equal(payload(encodeShowCloudPacket()), '02');
     assert.equal(payload(encodeShowVisualizerPacket()), '04000000000000000000');
+    assert.throws(() => encodeShowVisualizerPacket(MAX_VISUALIZER + 1), RangeError);
     assert.equal(payload(encodeShowCustomPacket()), '05');
     assert.equal(encodeShowCustomPacket()[3], Command.SetBoxMode);
     assert.equal(payload(encodeShowLightPacket([0xff, 0x8c, 0x00], 50, LightEffect.Plants)), '01ff8c00320201000000');

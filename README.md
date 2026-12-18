@@ -61,11 +61,11 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 | Tools | `setStopwatch`, `setScoreboard`, `setCountdown`, `setNoiseMeter` |
 | Games | `startGame`, `exitGame`, `setGameKey`, `pressGameGo` |
 | Keyboard light | `setKeyboardLight` with `Previous`, `Next` or `Toggle` |
-| Startup channel | `getStartupChannel`, `setStartupChannel` with a `StartupChannel` |
-| Channel timing | `getPeriodicTime`, `setPeriodicTime` (time on the Custom screen every so many seconds), `setPlayDuration` (seconds per design on Cloud) |
-| Auto power off | `getAutoPowerOff`, `setAutoPowerOff`, in minutes, 0 is never |
 | Remember volume | `getRememberVolume`, `setRememberVolume` |
 | Notification sound | `getNotificationSound`, `setNotificationSound`: startup and Bluetooth sounds, 0 to 100 (0 is off) |
+| Auto power off | `getAutoPowerOff`, `setAutoPowerOff`, in minutes, 0 is never |
+| Startup channel | `getStartupChannel`, `setStartupChannel` with a `StartupChannel` |
+| Channel timing | `getPeriodicTime`, `setPeriodicTime` (time on the Custom screen every so many seconds), `setPlayDuration` (seconds per design on Cloud) |
 | Firmware | `getFirmware` |
 | Anything else | `setBoxMode`, `sendPacket` and `exchange`, with raw bytes |
 

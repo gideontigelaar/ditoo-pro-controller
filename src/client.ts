@@ -68,8 +68,8 @@ import type { SleepOptions } from './protocol/sleep.js';
 import { encodeClearSlotPacket, encodeShowSlotPacket, encodeSlotPackets } from './protocol/slots.js';
 import { encodeGetTemperatureUnitPacket, encodeSetTemperatureUnitPacket } from './protocol/temperature.js';
 import type { TemperatureUnit } from './protocol/temperature.js';
-import { encodeSetWeatherPacket } from './protocol/weather.js';
 import { encodeCountdownPacket, encodeNoiseMeterPacket, encodeScoreboardPacket, encodeStopwatchPacket } from './protocol/tools.js';
+import { encodeSetWeatherPacket } from './protocol/weather.js';
 import type { Transport, Unsubscribe } from './transport/types.js';
 
 export const DEFAULT_RESPONSE_TIMEOUT_MS = 5000;
@@ -292,7 +292,6 @@ export class DitooClient {
     await this.sendPacket(encodeSetWeatherPacket(celsius, icon));
   }
 
-  /** "Remember power on volume" in the app. */
   /** The speaker's own sounds, 0 to 100. */
   async getNotificationSound(): Promise<number> {
     return decodeNotificationSoundReply(await this.exchange(encodeGetNotificationSoundPacket(), Command.NotificationSound));
@@ -303,6 +302,7 @@ export class DitooClient {
     await this.sendPacket(encodeSetNotificationSoundPacket(volume));
   }
 
+  /** "Remember power on volume" in the app. */
   async getRememberVolume(): Promise<boolean> {
     return this.#getExtendedFlag(encodeGetRememberVolumePacket(), ExtendedCommand.RememberVolume, 'getRememberVolume');
   }
@@ -349,18 +349,19 @@ export class DitooClient {
     return decodeAlarmsReply(await this.exchange(encodeGetAlarmsPacket(), Command.GetAlarms));
   }
 
+  /** Replaces the whole slot, so start from what getAlarms reports. */
+  async setAlarm(alarm: AlarmConfig): Promise<void> {
+    await this.sendPacket(encodeSetAlarmPacket(alarm));
+  }
+
   /** A sleep light, then the speaker turns off. */
   async startSleep(options: SleepOptions): Promise<void> {
     await this.sendPacket(encodeSleepPacket(options));
   }
 
+  /** Ends sleep early. */
   async stopSleep(): Promise<void> {
     await this.sendPacket(encodeSleepPacket({ minutes: 30 }, false));
-  }
-
-  /** Replaces the whole slot, so start from what getAlarms reports. */
-  async setAlarm(alarm: AlarmConfig): Promise<void> {
-    await this.sendPacket(encodeSetAlarmPacket(alarm));
   }
 
   /** Plays or pauses the music. */
@@ -418,7 +419,7 @@ export class DitooClient {
     await this.sendPacket(encodeGameGoPacket());
   }
 
-  /** Style 0 to 18, white by default. Keeps the 12/24-hour setting. */
+  /** Style 0 to 18, white by default. Keeps the 12/24-hour setting. Extras you leave out are off. */
   async showClock(style = 0, color?: RgbColor, extras?: ClockExtras): Promise<void> {
     assertIntRange(style, 0, MAX_CLOCK_STYLE, 'style');
     const hour24 = await this.getHour24();

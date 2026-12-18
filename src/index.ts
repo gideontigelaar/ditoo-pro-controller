@@ -92,6 +92,7 @@ export {
   MAX_CLOCK_STYLE,
   MAX_LIGHT_EFFECT,
   MAX_NOTIFICATION,
+  MAX_VISUALIZER,
   encodeNotificationPacket,
   encodeScreenOffPacket,
   encodeShowClockPacket,

@@ -5,6 +5,7 @@ import {
   MAX_BRIGHTNESS,
   MAX_CLOCK_STYLE,
   MAX_NOTIFICATION,
+  MAX_VISUALIZER,
   MAX_VOLUME,
   StartupChannel,
   Weather,
@@ -41,8 +42,19 @@ const weatherOptions = Object.entries(Weather)
   .map(([key, icon]) => `<option value="${icon}">${WEATHER_NAMES[key]}</option>`)
   .join('');
 
+const CHANNEL_NAMES = {
+  Clock: 'Clock',
+  Light: 'Light',
+  Cloud: 'Cloud',
+  Visualizer: 'Visualiser',
+  Custom1: 'Custom 1',
+  Custom2: 'Custom 2',
+  Custom3: 'Custom 3',
+  Marquee: 'Speaker text',
+};
+
 const channelOptions = Object.entries(StartupChannel)
-  .map(([name, id]) => `<option value="${id}">${name}</option>`)
+  .map(([key, id]) => `<option value="${id}">${CHANNEL_NAMES[key]}</option>`)
   .join('');
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -87,7 +99,7 @@ export const mount = (panel) => {
         </div>
         <div class="row"><button data-screen-off>Screen off</button> Any Show turns it back on.</div>
         <div class="row">
-          Visualiser <input type="number" min="0" max="11" value="0" data-visualizer /> <button data-show-visualizer>Show</button>
+          Visualiser <input type="number" min="0" max="${MAX_VISUALIZER}" value="0" data-visualizer /> <button data-show-visualizer>Show</button>
         </div>
         <div class="row">
           Notification <input type="number" min="0" max="${MAX_NOTIFICATION}" value="0" data-notification /> <button data-show-notification>Show</button>
@@ -225,7 +237,7 @@ export const mount = (panel) => {
       ['Auto power off', powerOff ? `${powerOff} minutes` : 'never'],
       ['Notification sound', sound],
       ['Time on Custom', periodic ? `every ${periodic} s` : 'off'],
-      ['Startup channel', Object.keys(StartupChannel).find((name) => StartupChannel[name] === channel) ?? channel],
+      ['Startup channel', CHANNEL_NAMES[Object.keys(StartupChannel).find((key) => StartupChannel[key] === channel)] ?? channel],
       ['State bytes', bytesToHex(state.data)],
     ]);
     return `firmware ${firmware.join(', ')}, brightness ${state.brightness}, volume ${volume}`;

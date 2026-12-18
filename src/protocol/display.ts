@@ -61,9 +61,12 @@ export const encodeScreenOffPacket = (brightness: number): Uint8Array => {
 
 export const encodeShowCloudPacket = (): Uint8Array => encodePacket(Command.SetBoxMode, new Uint8Array([DisplayMode.Cloud]));
 
+/** The 12 visualisers in the app. */
+export const MAX_VISUALIZER = 11;
+
 /** Moves with sound once music plays. */
 export const encodeShowVisualizerPacket = (index = 0): Uint8Array => {
-  assertUint8(index, 'index');
+  assertIntRange(index, 0, MAX_VISUALIZER, 'index');
   return encodePacket(Command.SetBoxMode, new Uint8Array([DisplayMode.Visualizer, index, 0, 0, 0, 0, 0, 0, 0, 0]));
 };
 
