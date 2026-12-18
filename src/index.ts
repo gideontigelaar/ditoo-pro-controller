@@ -90,15 +90,11 @@ export { deviceDateTime, encodeDateTimePayload, encodeSetDateTimePacket } from '
 export type { DeviceDateTime } from './protocol/datetime.js';
 export {
   ExtendedCommand,
-  LANGUAGES,
   encodeExtendedPacket,
   encodeGetRememberVolumePacket,
   encodeResetSettingsPacket,
-  encodeSetLanguagePacket,
   encodeSetRememberVolumePacket,
-  languageIndex,
 } from './protocol/extended.js';
-export type { Language } from './protocol/extended.js';
 export { GAMES, GameKey, encodeExitGamePacket, encodeGameGoPacket, encodeGameKeyPacket, encodeStartGamePacket } from './protocol/games.js';
 export type { GameKeyValue } from './protocol/games.js';
 export { bytesToHex, hexToBytes } from './protocol/hex.js';

@@ -1,5 +1,5 @@
 import { Command } from './command.js';
-import { assertIntRange, assertUint8, encodePacket } from './packet.js';
+import { assertUint8, encodePacket } from './packet.js';
 
 /** Newer settings share opcode bd, with the setting in the next byte. */
 export const ExtendedCommand = {
@@ -7,19 +7,7 @@ export const ExtendedCommand = {
   ShowSlot: 0x17,
   RememberVolume: 0x19,
   ResetSettings: 0x25,
-  SetLanguage: 0x26,
 } as const;
-
-/** In the speaker's order. */
-export const LANGUAGES = ['en', 'zh-hans', 'zh-hant', 'ja', 'th', 'fr', 'it', 'he', 'es', 'de', 'ru', 'pt', 'ko', 'nl', 'uk', 'ms'] as const;
-
-export type Language = (typeof LANGUAGES)[number];
-
-export const languageIndex = (language: Language | number): number => {
-  const index = typeof language === 'number' ? language : LANGUAGES.indexOf(language);
-  assertIntRange(index, 0, LANGUAGES.length - 1, 'language');
-  return index;
-};
 
 export const encodeExtendedPacket = (selector: number, params: Uint8Array = new Uint8Array(0)): Uint8Array => {
   assertUint8(selector, 'selector');
@@ -31,9 +19,6 @@ export const encodeExtendedPacket = (selector: number, params: Uint8Array = new 
 
 /** Resets all settings. */
 export const encodeResetSettingsPacket = (): Uint8Array => encodeExtendedPacket(ExtendedCommand.ResetSettings);
-
-export const encodeSetLanguagePacket = (language: Language | number): Uint8Array =>
-  encodeExtendedPacket(ExtendedCommand.SetLanguage, new Uint8Array([languageIndex(language)]));
 
 /** "Remember power on volume" in the app. */
 export const encodeGetRememberVolumePacket = (): Uint8Array => encodeExtendedPacket(ExtendedCommand.RememberVolume, new Uint8Array([0xff]));

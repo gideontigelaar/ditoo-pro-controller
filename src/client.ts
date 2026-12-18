@@ -34,14 +34,7 @@ import {
   encodeShowLightPacket,
   encodeShowVisualizerPacket,
 } from './protocol/display.js';
-import {
-  ExtendedCommand,
-  encodeGetRememberVolumePacket,
-  encodeResetSettingsPacket,
-  encodeSetLanguagePacket,
-  encodeSetRememberVolumePacket,
-} from './protocol/extended.js';
-import type { Language } from './protocol/extended.js';
+import { ExtendedCommand, encodeGetRememberVolumePacket, encodeResetSettingsPacket, encodeSetRememberVolumePacket } from './protocol/extended.js';
 import { encodeExitGamePacket, encodeGameGoPacket, encodeGameKeyPacket, encodeStartGamePacket } from './protocol/games.js';
 import { encodeKeyboardLightPacket } from './protocol/keyboard.js';
 import { assertIntRange, parseResponseStream } from './protocol/packet.js';
@@ -282,11 +275,6 @@ export class DitooClient {
   /** Resets all settings. */
   async resetSettings(): Promise<void> {
     await this.sendPacket(encodeResetSettingsPacket());
-  }
-
-  /** A code from LANGUAGES or its index. */
-  async setLanguage(language: Language | number): Promise<void> {
-    await this.sendPacket(encodeSetLanguagePacket(language));
   }
 
   /** "Remember power on volume" in the app. */

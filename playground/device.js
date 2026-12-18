@@ -1,4 +1,4 @@
-import { ALARM_SLOT_COUNT, AlarmDay, KeyboardLight, LANGUAGES, MAX_BRIGHTNESS, MAX_CLOCK_STYLE, MAX_VOLUME, bytesToHex } from '../dist/index.js';
+import { ALARM_SLOT_COUNT, AlarmDay, KeyboardLight, MAX_BRIGHTNESS, MAX_CLOCK_STYLE, MAX_VOLUME, bytesToHex } from '../dist/index.js';
 import { $, action, getClient, parseColor, slotOptions } from './shared.js';
 
 export const title = 'Device';
@@ -77,10 +77,6 @@ export const mount = (panel) => {
           Temperature
           <label><input type="radio" name="unit" value="celsius" data-unit /> °C</label>
           <label><input type="radio" name="unit" value="fahrenheit" data-unit /> °F</label>
-        </div>
-        <div class="row">
-          Language <select data-language>${LANGUAGES.map((code) => `<option>${code}</option>`).join('')}</select>
-          <button data-set-language>Set</button>
         </div>
       </section>
     </div>
@@ -217,7 +213,6 @@ export const mount = (panel) => {
       return `the speaker reports ${await client().getTemperatureUnit()}`;
     });
   });
-  $('[data-set-language]', panel).onclick = action('Language', () => client().setLanguage($('[data-language]', panel).value));
 
   $('[data-remember]', panel).onchange = action('Remember volume', async (event) => {
     await client().setRememberVolume(event.target.checked);

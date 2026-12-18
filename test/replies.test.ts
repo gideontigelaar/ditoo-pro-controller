@@ -4,7 +4,6 @@ import {
   ACK_BYTE,
   Command,
   ExtendedCommand,
-  LANGUAGES,
   bytesToHex,
   decodeAutoPowerOffReply,
   decodeExtendedFlagReply,
@@ -22,10 +21,8 @@ import {
   encodeResetSettingsPacket,
   encodeResponse,
   encodeSetAutoPowerOffPacket,
-  encodeSetLanguagePacket,
   encodeSetRememberVolumePacket,
   hexToBytes,
-  languageIndex,
 } from '../dist/index.js';
 
 const reply = (command: number, dataHex: string, ack = ACK_BYTE) => decodeResponse(encodeResponse(command, ack, hexToBytes(dataHex)));
@@ -85,14 +82,5 @@ describe('extended settings', () => {
     assert.equal(bytesToHex(encodeExtendedPacket(0x19, new Uint8Array([0xff]))), '010500bd19ffda0102');
     assert.deepEqual(encodeSetRememberVolumePacket(false), encodeExtendedPacket(0x19, new Uint8Array([0])));
     assert.equal(bytesToHex(encodeResetSettingsPacket()), '010400bd25e60002');
-  });
-
-  it('look up languages by code or number', () => {
-    assert.equal(LANGUAGES.length, 16);
-    assert.equal(languageIndex('en'), 0);
-    assert.equal(languageIndex('nl'), 13);
-    assert.equal(languageIndex(4), 4);
-    assert.deepEqual(encodeSetLanguagePacket('nl'), encodeExtendedPacket(0x26, new Uint8Array([13])));
-    assert.throws(() => languageIndex(16), RangeError);
   });
 });
