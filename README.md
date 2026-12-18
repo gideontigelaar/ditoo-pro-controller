@@ -56,6 +56,7 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 | Temperature unit | `getTemperatureUnit`, `setTemperatureUnit` |
 | Weather | `setWeather`, in Celsius with an icon from `Weather` |
 | Alarms | `getAlarms`, `setAlarm` |
+| Sleep | `startSleep`, `stopSleep`: light and sound for some minutes, then the speaker turns off |
 | Tools | `setStopwatch`, `setScoreboard`, `setCountdown`, `setNoiseMeter` |
 | Games | `startGame`, `exitGame`, `setGameKey`, `pressGameGo` |
 | Keyboard light | `setKeyboardLight` with `Previous`, `Next` or `Toggle` |

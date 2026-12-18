@@ -49,6 +49,8 @@ import {
   decodeVolumeReply,
 } from './protocol/replies.js';
 import type { DeviceState } from './protocol/replies.js';
+import { encodeSleepPacket } from './protocol/sleep.js';
+import type { SleepOptions } from './protocol/sleep.js';
 import { encodeClearSlotPacket, encodeShowSlotPacket, encodeSlotPackets } from './protocol/slots.js';
 import { encodeGetTemperatureUnitPacket, encodeSetTemperatureUnitPacket } from './protocol/temperature.js';
 import type { TemperatureUnit } from './protocol/temperature.js';
@@ -297,6 +299,15 @@ export class DitooClient {
 
   async getAlarms(): Promise<AlarmConfig[]> {
     return decodeAlarmsReply(await this.exchange(encodeGetAlarmsPacket(), Command.GetAlarms));
+  }
+
+  /** Sleep light and sound, then the speaker turns off. */
+  async startSleep(options: SleepOptions): Promise<void> {
+    await this.sendPacket(encodeSleepPacket(options));
+  }
+
+  async stopSleep(): Promise<void> {
+    await this.sendPacket(encodeSleepPacket({ minutes: 30 }, false));
   }
 
   /** Replaces the whole slot, so start from what getAlarms reports. */

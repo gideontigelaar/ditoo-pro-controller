@@ -119,6 +119,8 @@ export {
   decodeVolumeReply,
 } from './protocol/replies.js';
 export type { DeviceState } from './protocol/replies.js';
+export { encodeSleepPacket } from './protocol/sleep.js';
+export type { SleepOptions } from './protocol/sleep.js';
 export { SLOT_COUNT, encodeClearSlotPacket, encodeShowSlotPacket, encodeSlotPackets } from './protocol/slots.js';
 export { encodeGetTemperatureUnitPacket, encodeSetTemperatureUnitPacket } from './protocol/temperature.js';
 export type { TemperatureUnit } from './protocol/temperature.js';

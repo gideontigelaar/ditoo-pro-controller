@@ -13,6 +13,7 @@ export const Command = {
   /** The speaker's ACK for each BLE envelope. */
   TransportAck: 0x33,
   GetFirmware: 0x37,
+  Sleep: 0x40,
   GetAlarms: 0x42,
   SetAlarm: 0x43,
   /** A still picture. */

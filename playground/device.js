@@ -140,6 +140,18 @@ export const mount = (panel) => {
         </label>
       </section>
       <section>
+        <h3>Sleep</h3>
+        <div class="row">
+          <label>Minutes <input type="number" min="1" max="255" value="30" data-sleep-minutes /></label>
+          <label>Volume <input type="number" min="0" max="100" value="50" data-sleep-volume /></label>
+        </div>
+        <div class="row">
+          Light <input type="color" value="#ff8c00" data-sleep-color />
+          <label>Brightness <input type="number" min="0" max="100" value="50" data-sleep-brightness /></label>
+        </div>
+        <div class="row"><button data-sleep="start">Start</button> <button data-sleep="stop">Stop</button></div>
+      </section>
+      <section>
         <h3>Alarms</h3>
         <div class="row"><button data-read-alarms>Read alarms</button></div>
         <ol data-alarms start="0"></ol>
@@ -273,6 +285,18 @@ export const mount = (panel) => {
     await client().setAutoPowerOff(Number(event.target.value));
     return `the speaker reports ${await client().getAutoPowerOff()} minutes`;
   });
+
+  $('[data-sleep="start"]', panel).onclick = action('Sleep', async () => {
+    const minutes = Number($('[data-sleep-minutes]', panel).value);
+    await client().startSleep({
+      minutes,
+      volume: Number($('[data-sleep-volume]', panel).value),
+      color: parseColor($('[data-sleep-color]', panel).value),
+      brightness: Number($('[data-sleep-brightness]', panel).value),
+    });
+    return `${minutes} min`;
+  });
+  $('[data-sleep="stop"]', panel).onclick = action('Sleep stop', () => client().stopSleep());
 
   const showAlarms = () => {
     $('[data-alarms]', panel).innerHTML = alarms
