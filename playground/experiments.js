@@ -92,13 +92,6 @@ export const mount = (panel) => {
         <button data-op="8a" data-bytes="01 n">Set</button>
         <button data-op="8a" data-bytes="00" data-wait>Read</button>
       </div>
-      <div class="row" data-setting="Startup sound (1c)">
-        Startup sound (1c) <button data-op="1c" data-bytes="01">On</button> <button data-op="1c" data-bytes="00">Off</button>
-      </div>
-      <div class="row" data-setting="Startup sound volume (bb)">
-        Startup sound volume (bb) <input type="number" min="0" max="15" value="8" data-field="n" />
-        <button data-op="bb" data-bytes="n">Send</button>
-      </div>
       <div class="row" data-setting="Custom screen time (bd 1b)">
         Custom screen time (bd 1b) <input type="number" min="0" max="65535" value="5" data-field="n" />
         <button data-op="bd" data-bytes="1b n16">Send</button>
