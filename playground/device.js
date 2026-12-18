@@ -21,7 +21,7 @@ const POWER_OFF = [
   ['12 hr', 720],
 ];
 
-const LIGHT_EFFECTS = ['Colour', 'Colour cycle', 'Stripes', 'Green', 'Orange', 'Deep orange'];
+const LIGHT_EFFECTS = ['Plain', 'Love', 'Plants', 'Mosquito', 'Sleep', 'Deep orange'];
 
 const WEATHER_NAMES = {
   Clear: 'Clear',

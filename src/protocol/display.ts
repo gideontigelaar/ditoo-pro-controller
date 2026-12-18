@@ -32,7 +32,16 @@ export const encodeShowClockPacket = (hour24: boolean, style = 0, color: RgbColo
   return encodePacket(Command.SetBoxMode, new Uint8Array([DisplayMode.Clock, hour24 ? 1 : 0, style, 1, ...flags, r, g, b]));
 };
 
-/** 0 is the colour, 1 cycles through colours, 2 is stripes and 3 to 5 are fixed colours. */
+/** The effects as the app names them. Plain shows the colour, the others ignore it. */
+export const LightEffect = {
+  Plain: 0,
+  Love: 1,
+  Plants: 2,
+  Mosquito: 3,
+  Sleep: 4,
+} as const;
+
+/** 5 is a deep orange the app doesn't offer. */
 export const MAX_LIGHT_EFFECT = 5;
 
 /** Colour, brightness, effect and power. Also sets the screen brightness. */

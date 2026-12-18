@@ -5,6 +5,7 @@ import {
   Command,
   DisplayMode,
   DitooClient,
+  LightEffect,
   MAX_CLOCK_STYLE,
   MAX_LIGHT_EFFECT,
   MAX_NOTIFICATION,
@@ -41,7 +42,7 @@ describe('display modes', () => {
     assert.equal(payload(encodeShowVisualizerPacket()), '04000000000000000000');
     assert.equal(payload(encodeShowCustomPacket()), '05');
     assert.equal(encodeShowCustomPacket()[3], Command.SetBoxMode);
-    assert.equal(payload(encodeShowLightPacket([0xff, 0x8c, 0x00], 50, 2)), '01ff8c00320201000000');
+    assert.equal(payload(encodeShowLightPacket([0xff, 0x8c, 0x00], 50, LightEffect.Plants)), '01ff8c00320201000000');
     assert.throws(() => encodeShowLightPacket([0, 0, 0], 50, MAX_LIGHT_EFFECT + 1), RangeError);
     assert.throws(() => encodeShowLightPacket([0, 0, 0], 101), RangeError);
     assert.throws(() => encodeShowLightPacket([256, 0, 0], 50), RangeError);
