@@ -140,6 +140,9 @@ const asError = (err: unknown) => (err instanceof Error ? err : new Error(String
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+// The speaker can report more than the 100 a show packet takes.
+const showBrightness = (state: DeviceState) => Math.min(state.brightness, 100);
+
 const abortReason = (signal: AbortSignal) => (signal.reason instanceof Error ? signal.reason : new Error('Upload aborted'));
 
 /** Runs commands one at a time, in order. */
@@ -411,12 +414,12 @@ export class DitooClient {
 
   /** Keeps the brightness unless you pass one. */
   async showLight(color: RgbColor, brightness?: number): Promise<void> {
-    await this.sendPacket(encodeShowLightPacket(color, brightness ?? (await this.getState()).brightness));
+    await this.sendPacket(encodeShowLightPacket(color, brightness ?? showBrightness(await this.getState())));
   }
 
   /** Any show method turns it back on. */
   async screenOff(): Promise<void> {
-    await this.sendPacket(encodeScreenOffPacket((await this.getState()).brightness));
+    await this.sendPacket(encodeScreenOffPacket(showBrightness(await this.getState())));
   }
 
   async showCloud(): Promise<void> {

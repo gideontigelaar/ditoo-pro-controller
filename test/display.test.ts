@@ -67,6 +67,13 @@ describe('display modes', () => {
     transport.emitData(encodeResponse(Command.GetState, ACK_BYTE, hexToBytes('010000ff5000000001034200ff50000601000000286e')));
     await off;
     assert.deepEqual(transport.sent.at(-1), encodeScreenOffPacket(0x42));
+
+    // Seen after Light on firmware 306006.
+    const bright = client.screenOff();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    transport.emitData(encodeResponse(Command.GetState, ACK_BYTE, hexToBytes('010000ff500000000103a300ff50000601000000286e')));
+    await bright;
+    assert.deepEqual(transport.sent.at(-1), encodeScreenOffPacket(100));
     client.dispose();
   });
 });
