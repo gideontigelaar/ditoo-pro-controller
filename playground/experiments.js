@@ -1,0 +1,170 @@
+import { bytesToHex, encodePacket, hexToBytes } from '../dist/index.js';
+import { $, action, getClient, log, onClientChange, parseColor } from './shared.js';
+
+export const title = 'Experiments';
+
+// Opcode 45 presets to try.
+const MODES = [
+  ['Clock n with weather and date', (_, n) => [0x00, 0x01, n, 0x01, 0x01, 0x01, 0x01]],
+  ['Light mode n', ([r, g, b], n) => [0x01, n, r, g, b, 100, 0x01, 0x00, 0x00, 0x00]],
+  ['Effect n', (_, n) => [0x03, n]],
+  ['Lyrics', () => [0x06, 0x00, 0x00, 0x00]],
+];
+
+const parseByte = (text) => {
+  const value = Number.parseInt(text.trim().replace(/^0x/i, ''), 16);
+
+  if (!(value >= 0 && value <= 0xff)) {
+    throw new RangeError(`Not a byte: ${text}`);
+  }
+
+  return value;
+};
+
+export const mount = (panel) => {
+  panel.innerHTML = `
+    <section>
+      <h3>Raw command</h3>
+      <p>Hex bytes, without framing.</p>
+      <div class="row">Opcode <input type="text" value="46" size="4" data-opcode /></div>
+      <div class="row">Payload <input type="text" placeholder="e.g. 19 ff" data-payload /></div>
+      <div class="row">
+        <label><input type="checkbox" checked data-wait /> Wait for a reply to opcode</label>
+        <input type="text" size="4" placeholder="same" data-reply />
+      </div>
+      <div class="row">Reply starts with <input type="text" placeholder="nothing" data-prefix /></div>
+      <div class="row"><button data-send>Send</button></div>
+      <div class="row"><label><input type="checkbox" data-unsolicited /> Log messages the speaker sends by itself</label></div>
+    </section>
+    <section>
+      <h3>Display presets (45)</h3>
+      <p>Shows the mode after each press.</p>
+      <div class="row">Colour <input type="color" value="#ff8c00" data-mode-color /> n <input type="number" min="0" max="255" value="0" data-mode-n /></div>
+      <div class="row"><button data-read-mode>Read the current mode</button></div>
+      <div data-modes></div>
+    </section>
+    <section>
+      <h3>Settings</h3>
+      <p>Opcode in brackets.</p>
+      <div class="row" data-setting="Song title (83)">
+        Song title (83) <button data-op="83" data-bytes="01">On</button> <button data-op="83" data-bytes="00">Off</button>
+      </div>
+      <div class="row" data-setting="Sound source (05)">
+        Sound source (05)
+        <select data-field="n">
+          <option value="0">Bluetooth</option>
+          <option value="3">SD card</option>
+          <option value="7">USB</option>
+          <option value="2">Line in</option>
+        </select>
+        <button data-op="05" data-bytes="n">Send</button>
+      </div>
+      <div class="row" data-setting="SD play mode (b9)">
+        SD play mode (b9) <input type="number" min="0" max="255" value="0" data-field="n" />
+        <button data-op="b9" data-bytes="n">Send</button>
+      </div>
+      <div class="row" data-setting="Weather (5f)">
+        Weather (5f)
+        <label><input type="number" min="-128" max="127" value="21" data-field="t" /> °C</label>
+        <label>Icon <input type="number" min="0" max="255" value="1" data-field="icon" /></label>
+        <button data-op="5f" data-bytes="t icon">Send</button>
+      </div>
+      <div data-setting="Sleep (40)">
+        <p>Sleep (40)</p>
+        <div class="row">
+          <label>Minutes <input type="number" min="1" max="255" value="30" data-field="minutes" /></label>
+          <label>Mode <input type="number" min="0" max="255" value="0" data-field="mode" /></label>
+          <label>Volume <input type="number" min="0" max="100" value="50" data-field="volume" /></label>
+        </div>
+        <div class="row">
+          <label>Light <input type="color" value="#ff8c00" data-field="color" /></label>
+          <label>Brightness <input type="number" min="0" max="100" value="50" data-field="brightness" /></label>
+          <button data-op="40" data-bytes="minutes mode 01 00 00 volume rgb brightness">On</button>
+          <button data-op="40" data-bytes="minutes mode 00 00 00 volume rgb brightness">Off</button>
+        </div>
+      </div>
+    </section>
+  `;
+
+  const client = () => getClient();
+
+  const send = async (opcode, payload, replyOpcode, prefix) => {
+    const packet = encodePacket(opcode, new Uint8Array(payload));
+
+    if (replyOpcode === undefined) {
+      await client().sendPacket(packet);
+      return `sent ${bytesToHex(packet)}`;
+    }
+
+    const reply = await client().exchange(packet, replyOpcode, { prefix, timeoutMs: 3000 });
+    return `${reply.ack ? 'accepted' : `rejected (${reply.ackByte})`}, data ${bytesToHex(reply.data) || 'none'}`;
+  };
+
+  $('[data-send]', panel).onclick = action('Raw', () => {
+    const opcode = parseByte($('[data-opcode]', panel).value);
+    const payload = [...hexToBytes($('[data-payload]', panel).value)];
+    const replyText = $('[data-reply]', panel).value;
+    const wait = $('[data-wait]', panel).checked;
+    const prefix = hexToBytes($('[data-prefix]', panel).value);
+    return send(opcode, payload, wait ? (replyText ? parseByte(replyText) : opcode) : undefined, prefix);
+  });
+
+  let unsubscribe;
+  const watch = () => {
+    unsubscribe?.();
+    unsubscribe = undefined;
+
+    if ($('[data-unsolicited]', panel).checked && client()) {
+      unsubscribe = client().onResponse((reply) => {
+        log(`Speaker sent ${reply.originalCommand.toString(16)}: ${bytesToHex(reply.data) || 'no data'}`);
+      });
+    }
+  };
+  $('[data-unsolicited]', panel).onchange = watch;
+  onClientChange(watch);
+
+  for (const [name, bytes] of MODES) {
+    const button = document.createElement('button');
+    button.textContent = `${name}`;
+    button.onclick = action(`Display mode: ${name}`, async () => {
+      const color = parseColor($('[data-mode-color]', panel).value);
+      const payload = bytes(color, Number($('[data-mode-n]', panel).value));
+      await client().setBoxMode(new Uint8Array(payload));
+      const { mode } = await client().getState();
+      return `45 ${bytesToHex(new Uint8Array(payload))}, the speaker now reports mode ${mode}`;
+    });
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.append(button);
+    $('[data-modes]', panel).append(row);
+  }
+
+  $('[data-read-mode]', panel).onclick = action('Display mode', async () => `mode ${(await client().getState()).mode}`);
+
+  // data-bytes: hex bytes or field names. n16 is two bytes, rgb the colour.
+  const payload = (button) => {
+    const setting = button.closest('[data-setting]');
+    const field = (name) => $(`[data-field="${name}"]`, setting);
+    return button.dataset.bytes
+      .split(' ')
+      .filter(Boolean)
+      .flatMap((token) => {
+        if (/^[0-9a-f]{2}$/.test(token)) {
+          return [Number.parseInt(token, 16)];
+        }
+
+        if (token === 'rgb') {
+          return parseColor(field('color').value);
+        }
+
+        const wide = token.endsWith('16');
+        const value = Number(field(wide ? token.slice(0, -2) : token).value);
+        return wide ? [value & 0xff, (value >> 8) & 0xff] : [value & 0xff];
+      });
+  };
+  panel.querySelectorAll('[data-op]').forEach((button) => {
+    const opcode = Number.parseInt(button.dataset.op, 16);
+    const name = `${button.closest('[data-setting]').dataset.setting} ${button.textContent}`;
+    button.onclick = action(name, () => send(opcode, payload(button), 'wait' in button.dataset ? opcode : undefined));
+  });
+};
