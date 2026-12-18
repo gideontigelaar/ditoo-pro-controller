@@ -74,7 +74,7 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 - Protocol details from [hass-divoom](https://github.com/d03n3rfr1tz3/hass-divoom) and [futpib's controller](https://github.com/futpib/divoom-ditoo-pro-controller).
 
 ## Playground
-A page to try everything on the speaker: settings, test patterns, a paint grid, images and GIFs, text, tools and games. Needs Node.js 22.23.4 or newer. In a clone of this repository:
+A page to try everything on the speaker: settings, test patterns, a paint grid, images and GIFs, text, tools and games, and raw commands. Needs Node.js 22.23.4 or newer. In a clone of this repository:
 ```bash
 npm install
 npm run dev

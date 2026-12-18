@@ -5,10 +5,14 @@ import { SLOT_COUNT } from '../dist/index.js';
 export const $ = (selector, root = document) => root.querySelector(selector);
 
 let client;
+const clientListeners = new Set();
 export const getClient = () => client;
 export const setClient = (next) => {
   client = next;
+  clientListeners.forEach((listener) => listener(next));
 };
+// Connect makes a new client, so tabs can resubscribe.
+export const onClientChange = (listener) => clientListeners.add(listener);
 
 const time = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
