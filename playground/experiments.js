@@ -6,7 +6,7 @@ export const title = 'Experiments';
 // Opcode 45 presets to try.
 const MODES = [
   ['Clock n with weather and date', (_, n) => [0x00, 0x01, n, 0x01, 0x01, 0x01, 0x01]],
-  ['Light mode n', ([r, g, b], n) => [0x01, n, r, g, b, 100, 0x01, 0x00, 0x00, 0x00]],
+  ['Light effect n', ([r, g, b], n) => [0x01, r, g, b, 50, n, 0x01, 0x00, 0x00, 0x00]],
   ['Effect n', (_, n) => [0x03, n]],
   ['Lyrics', () => [0x06, 0x00, 0x00, 0x00]],
 ];
