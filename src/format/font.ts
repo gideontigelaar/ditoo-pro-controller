@@ -1,4 +1,4 @@
-// 5x7 font for printable ASCII: five columns per glyph, bit 0 at the top.
+// The classic 5x7 font for printable ASCII. Five columns per glyph, bit 0 at the top.
 const ASCII = [
   [0x00, 0x00, 0x00, 0x00, 0x00], // space
   [0x00, 0x00, 0x5f, 0x00, 0x00], // !
