@@ -36,7 +36,7 @@ export const decodeStartupChannelReply = (response: DeviceResponse): number => {
 
 const le16 = (value: number) => new Uint8Array([value & 0xff, value >> 8]);
 
-/** "Periodic time display" in the app: the Custom screen shows the time every so many seconds. 0 is off. */
+/** "Periodic time display" in the app: seconds the Custom screen shows its design before the time. 0 is off. */
 export const encodeSetPeriodicTimePacket = (seconds: number): Uint8Array => {
   assertIntRange(seconds, 0, 0xffff, 'seconds');
   return encodeExtendedPacket(ExtendedCommand.SetPeriodicTime, le16(seconds));
@@ -55,7 +55,7 @@ export const decodePeriodicTimeReply = (response: DeviceResponse): number => {
   return low | (high << 8);
 };
 
-/** "Single animation play duration" in the app: seconds before a screen with several designs, like Cloud, shows the next. */
+/** "Single animation play duration" in the app: seconds each design stays on Cloud, and the time on Custom. */
 export const encodeSetPlayDurationPacket = (seconds: number): Uint8Array => {
   assertIntRange(seconds, 1, 0xffff, 'seconds');
   return encodeExtendedPacket(ExtendedCommand.PlayDuration, le16(seconds));

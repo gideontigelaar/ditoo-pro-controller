@@ -320,7 +320,7 @@ export class DitooClient {
     await this.sendPacket(encodeSetStartupChannelPacket(channel));
   }
 
-  /** Seconds between showing the time on the Custom screen, 0 is off. */
+  /** Seconds the Custom screen shows its design before the time, 0 is off. */
   async getPeriodicTime(): Promise<number> {
     const prefix = new Uint8Array([ExtendedCommand.GetPeriodicTime]);
     return decodePeriodicTimeReply(await this.exchange(encodeGetPeriodicTimePacket(), Command.Extended, { prefix }));
@@ -330,7 +330,7 @@ export class DitooClient {
     await this.sendPacket(encodeSetPeriodicTimePacket(seconds));
   }
 
-  /** Seconds each design stays up on screens with several, like Cloud. */
+  /** Seconds each design stays on Cloud, and the time on Custom. */
   async setPlayDuration(seconds: number): Promise<void> {
     await this.sendPacket(encodeSetPlayDurationPacket(seconds));
   }

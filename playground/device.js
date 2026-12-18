@@ -169,7 +169,7 @@ export const mount = (panel) => {
           Each design for <input type="number" min="1" max="3600" value="5" data-play-duration /> s
           <button data-set-play-duration>Set</button>
         </div>
-        <p>0 turns the time off. Designs switch on Cloud.</p>
+        <p>0 turns the time off. Each design also sets how long the time stays.</p>
       </section>
       <section>
         <h3>Sleep</h3>
