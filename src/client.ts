@@ -317,7 +317,7 @@ export class DitooClient {
     await this.sendPacket(encodeSetAlarmPacket(alarm));
   }
 
-  /** Plays or pauses the music, over Bluetooth or from the SD card. */
+  /** Plays or pauses the music. */
   async setPlayStatus(playing: boolean): Promise<void> {
     await this.sendPacket(encodeSetPlayStatusPacket(playing));
   }

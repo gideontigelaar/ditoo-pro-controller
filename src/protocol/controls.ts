@@ -20,7 +20,7 @@ export const encodeSetVolumePacket = (volume: number): Uint8Array => {
 
 export const encodeGetVolumePacket = (): Uint8Array => encodePacket(Command.GetVolume);
 
-/** Plays or pauses the music, over Bluetooth or from the SD card. */
+/** Plays or pauses the music. */
 export const encodeSetPlayStatusPacket = (playing: boolean): Uint8Array => encodePacket(Command.SetPlayStatus, new Uint8Array([playing ? 1 : 0]));
 
 /** Previous or next track. */

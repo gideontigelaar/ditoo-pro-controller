@@ -52,7 +52,7 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 | Screen off | `screenOff`, then any `show` method to turn it back on |
 | Brightness | `setBrightness` (0 to 100), `getState` |
 | Volume | `setVolume` (0 to 15), `getVolume` |
-| Music | `setPlayStatus`, `previousTrack`, `nextTrack`, over Bluetooth or from the SD card |
+| Music | `setPlayStatus`, `previousTrack`, `nextTrack` |
 | Clock | `setDateTime`, `getHour24`, `setHour24` |
 | Temperature unit | `getTemperatureUnit`, `setTemperatureUnit` |
 | Weather | `setWeather`, in Celsius with an icon from `Weather` |
@@ -69,6 +69,7 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 ## Notes
 - Pictures show until you switch screens. `saveSlot` keeps an animation in one of three Custom slots instead, also after the speaker turns off.
 - A frame has at most 255 colours, as the speaker shows one with 256 as scattered pixels. A full 16x16 gradient loses one shade.
+- `setPlayStatus` and the track methods work for Bluetooth audio. Not tried with an SD card.
 - Writes are 20 bytes by default. Bigger ones are faster where the Bluetooth link takes them: set `chunkSize`, up to 512.
 - Protocol details from [hass-divoom](https://github.com/d03n3rfr1tz3/hass-divoom) and [futpib's controller](https://github.com/futpib/divoom-ditoo-pro-controller).
 
