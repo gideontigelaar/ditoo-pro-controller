@@ -51,7 +51,7 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 | Brightness | `setBrightness` (0 to 100), `getState` |
 | Volume | `setVolume` (0 to 15), `getVolume` |
 | SD card | `setPlayStatus`, `previousTrack`, `nextTrack`, `getSdStatus` |
-| Clock | `setDateTime`, `getHour24`, `setHour24`, `getClockFace`, `setClockFace` |
+| Clock | `setDateTime`, `getHour24`, `setHour24` |
 | Language | `setLanguage`, with a code from `LANGUAGES` |
 | Temperature unit | `getTemperatureUnit`, `setTemperatureUnit` |
 | Alarms | `getAlarms`, `setAlarm` |

@@ -79,12 +79,6 @@ export const mount = (panel) => {
           <label><input type="radio" name="unit" value="fahrenheit" data-unit /> °F</label>
         </div>
         <div class="row">
-          Clock face <input type="number" min="0" max="65535" data-face />
-          <button data-set-face>Set</button>
-          <button data-face-step="-1">Previous</button>
-          <button data-face-step="1">Next</button>
-        </div>
-        <div class="row">
           Language <select data-language>${LANGUAGES.map((code) => `<option>${code}</option>`).join('')}</select>
           <button data-set-language>Set</button>
         </div>
@@ -129,7 +123,6 @@ export const mount = (panel) => {
     const volume = await client().getVolume();
     const hour24 = await client().getHour24();
     const unit = await client().getTemperatureUnit();
-    const face = await client().getClockFace();
     const remember = await client().getRememberVolume();
     const reconnect = await client().getAutoReconnect();
     const powerOff = await client().getAutoPowerOff();
@@ -139,7 +132,6 @@ export const mount = (panel) => {
     $('[data-volume]', panel).value = volume;
     $('[data-hour24]', panel).checked = hour24;
     panel.querySelector(`[data-unit][value="${unit}"]`).checked = true;
-    $('[data-face]', panel).value = face;
     $('[data-remember]', panel).checked = remember;
     $('[data-reconnect]', panel).checked = reconnect;
     $('[data-power-off]', panel).value = powerOff;
@@ -148,7 +140,7 @@ export const mount = (panel) => {
       ['Display mode', state.mode],
       ['Brightness', state.brightness],
       ['Volume', `${volume} of ${MAX_VOLUME}`],
-      ['Clock', `${hour24 ? '24' : '12'}-hour, ${unit}, face ${face}`],
+      ['Clock', `${hour24 ? '24' : '12'}-hour, ${unit}`],
       ['Remember volume', remember ? 'on' : 'off'],
       ['Auto reconnect', reconnect ? 'on' : 'off'],
       ['Auto power off', `${powerOff} minutes`],
@@ -160,7 +152,7 @@ export const mount = (panel) => {
 
   const reset = action('Reset all settings', () => client().resetSettings());
   $('[data-reset]', panel).onclick = (event) => {
-    if (confirm('Reset all settings on the speaker? This may also clear alarms, slots and the clock face.')) {
+    if (confirm('Reset all settings on the speaker? This may also clear alarms and slots.')) {
       reset(event);
     }
   };
@@ -227,19 +219,6 @@ export const mount = (panel) => {
     radio.onchange = action('Temperature unit', async () => {
       await client().setTemperatureUnit(radio.value);
       return `the speaker reports ${await client().getTemperatureUnit()}`;
-    });
-  });
-  const setFace = async (face) => {
-    await client().setClockFace(face);
-    const reported = await client().getClockFace();
-    $('[data-face]', panel).value = reported;
-    return `set ${face}, the speaker reports ${reported}`;
-  };
-  $('[data-set-face]', panel).onclick = action('Clock face', () => setFace(Number($('[data-face]', panel).value)));
-  panel.querySelectorAll('[data-face-step]').forEach((button) => {
-    button.onclick = action('Clock face', async () => {
-      const current = $('[data-face]', panel).value === '' ? await client().getClockFace() : Number($('[data-face]', panel).value);
-      return setFace(Math.max(0, current + Number(button.dataset.faceStep)));
     });
   });
   $('[data-set-language]', panel).onclick = action('Language', () => client().setLanguage($('[data-language]', panel).value));

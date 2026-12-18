@@ -7,7 +7,6 @@ import {
   LANGUAGES,
   bytesToHex,
   decodeAutoPowerOffReply,
-  decodeClockFaceReply,
   decodeExtendedFlagReply,
   decodeFirmwareReply,
   decodeFlagReply,
@@ -17,7 +16,6 @@ import {
   encodeExtendedPacket,
   encodeGetAutoPowerOffPacket,
   encodeGetAutoReconnectPacket,
-  encodeGetClockFacePacket,
   encodeGetFirmwarePacket,
   encodeGetRememberVolumePacket,
   encodeGetSdStatusPacket,
@@ -25,7 +23,6 @@ import {
   encodeResetSettingsPacket,
   encodeResponse,
   encodeSetAutoPowerOffPacket,
-  encodeSetClockFacePacket,
   encodeSetLanguagePacket,
   encodeSetRememberVolumePacket,
   hexToBytes,
@@ -57,12 +54,11 @@ describe('replies', () => {
     assert.equal(decodeVolumeReply(reply(Command.GetVolume, '03')), 3);
   });
 
-  it('decode flags and the clock face', () => {
+  it('decode flags', () => {
     assert.equal(decodeFlagReply(reply(Command.Hour24, '00'), Command.Hour24, 'getHour24'), false);
     assert.equal(decodeFlagReply(reply(Command.Hour24, '01'), Command.Hour24, 'getHour24'), true);
     assert.equal(decodeExtendedFlagReply(reply(Command.Extended, '1901'), ExtendedCommand.RememberVolume, 'getRememberVolume'), true);
     assert.equal(decodeExtendedFlagReply(reply(Command.Extended, '1a00'), ExtendedCommand.AutoReconnect, 'getAutoReconnect'), false);
-    assert.equal(decodeClockFaceReply(reply(Command.Extended, '151e00'), ExtendedCommand.GetClockFace), 30);
   });
 
   it('reject refused, mismatched and malformed replies', () => {
@@ -89,10 +85,7 @@ describe('auto power off', () => {
 describe('extended settings', () => {
   it('put the selector in front of the payload', () => {
     assert.equal(bytesToHex(encodeExtendedPacket(0x19, new Uint8Array([0xff]))), '010500bd19ffda0102');
-    assert.deepEqual(encodeSetClockFacePacket(0x0123), encodeExtendedPacket(0x14, new Uint8Array([0x23, 0x01])));
-    assert.deepEqual(encodeGetClockFacePacket(), encodeExtendedPacket(0x15));
     assert.deepEqual(encodeSetRememberVolumePacket(false), encodeExtendedPacket(0x19, new Uint8Array([0])));
-    assert.throws(() => encodeSetClockFacePacket(0x10000), RangeError);
     assert.equal(bytesToHex(encodeResetSettingsPacket()), '010400bd25e60002');
   });
 

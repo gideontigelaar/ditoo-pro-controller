@@ -3,8 +3,6 @@ import { assertIntRange, assertUint8, encodePacket } from './packet.js';
 
 /** Newer settings share opcode bd, with the setting in the next byte. */
 export const ExtendedCommand = {
-  SetClockFace: 0x14,
-  GetClockFace: 0x15,
   ClearSlot: 0x16,
   ShowSlot: 0x17,
   RememberVolume: 0x19,
@@ -31,13 +29,6 @@ export const encodeExtendedPacket = (selector: number, params: Uint8Array = new 
   payload.set(params, 1);
   return encodePacket(Command.Extended, payload);
 };
-
-export const encodeSetClockFacePacket = (clockId: number): Uint8Array => {
-  assertIntRange(clockId, 0, 0xffff, 'clockId');
-  return encodeExtendedPacket(ExtendedCommand.SetClockFace, new Uint8Array([clockId & 0xff, clockId >> 8]));
-};
-
-export const encodeGetClockFacePacket = (): Uint8Array => encodeExtendedPacket(ExtendedCommand.GetClockFace);
 
 /** Resets all settings. */
 export const encodeResetSettingsPacket = (): Uint8Array => encodeExtendedPacket(ExtendedCommand.ResetSettings);

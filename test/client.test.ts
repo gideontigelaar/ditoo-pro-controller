@@ -67,15 +67,15 @@ describe('DitooClient', () => {
     transport.emitData(bytes.subarray(5));
     assert.deepEqual(await firmware, [306007]);
 
-    const clockFace = client.getClockFace();
-    const other = reply(Command.Extended, '1901');
-    const face = reply(Command.Extended, '151e00');
-    const joined = new Uint8Array(other.length + face.length);
+    const remember = client.getRememberVolume();
+    const other = reply(Command.Extended, '2e01');
+    const wanted = reply(Command.Extended, '1901');
+    const joined = new Uint8Array(other.length + wanted.length);
     joined.set(other, 0);
-    joined.set(face, other.length);
+    joined.set(wanted, other.length);
     transport.emitData(joined);
-    assert.equal(await clockFace, 30);
-    assert.deepEqual(unsolicited[0]?.data, hexToBytes('1901'));
+    assert.equal(await remember, true);
+    assert.deepEqual(unsolicited[0]?.data, hexToBytes('2e01'));
 
     const state = client.getState();
     transport.emitData(reply(Command.GetState, '000000ff5000000001030000ff50000601000000286e'));

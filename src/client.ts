@@ -37,11 +37,9 @@ import {
 import {
   ExtendedCommand,
   encodeGetAutoReconnectPacket,
-  encodeGetClockFacePacket,
   encodeGetRememberVolumePacket,
   encodeResetSettingsPacket,
   encodeSetAutoReconnectPacket,
-  encodeSetClockFacePacket,
   encodeSetLanguagePacket,
   encodeSetRememberVolumePacket,
 } from './protocol/extended.js';
@@ -53,7 +51,6 @@ import type { DeviceResponse } from './protocol/packet.js';
 import {
   assertReply,
   decodeAutoPowerOffReply,
-  decodeClockFaceReply,
   decodeExtendedFlagReply,
   decodeFirmwareReply,
   decodeFlagReply,
@@ -282,19 +279,6 @@ export class DitooClient {
 
   async setTemperatureUnit(unit: TemperatureUnit): Promise<void> {
     await this.sendPacket(encodeSetTemperatureUnitPacket(unit));
-  }
-
-  async getClockFace(): Promise<number> {
-    const selector = ExtendedCommand.GetClockFace;
-    const reply = await this.exchange(encodeGetClockFacePacket(), Command.Extended, {
-      prefix: new Uint8Array([selector]),
-    });
-    return decodeClockFaceReply(reply, selector);
-  }
-
-  /** The clock face by number. */
-  async setClockFace(clockId: number): Promise<void> {
-    await this.sendPacket(encodeSetClockFacePacket(clockId));
   }
 
   /** Resets all settings. */
