@@ -78,11 +78,14 @@ export {
   DisplayMode,
   MAX_CLOCK_STYLE,
   MAX_LIGHT_EFFECT,
+  MAX_NOTIFICATION,
+  encodeNotificationPacket,
   encodeScreenOffPacket,
   encodeShowClockPacket,
   encodeShowCloudPacket,
   encodeShowCustomPacket,
   encodeShowLightPacket,
+  encodeShowLyricsPacket,
   encodeShowVisualizerPacket,
 } from './protocol/display.js';
 export type { ClockExtras, DisplayModeValue } from './protocol/display.js';

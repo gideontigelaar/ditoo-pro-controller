@@ -25,11 +25,13 @@ import { encodeSetDateTimePacket } from './protocol/datetime.js';
 import type { DeviceDateTime } from './protocol/datetime.js';
 import {
   MAX_CLOCK_STYLE,
+  encodeNotificationPacket,
   encodeScreenOffPacket,
   encodeShowClockPacket,
   encodeShowCloudPacket,
   encodeShowCustomPacket,
   encodeShowLightPacket,
+  encodeShowLyricsPacket,
   encodeShowVisualizerPacket,
 } from './protocol/display.js';
 import type { ClockExtras } from './protocol/display.js';
@@ -386,6 +388,16 @@ export class DitooClient {
   /** The Custom screen, with what saveSlot keeps. */
   async showCustom(): Promise<void> {
     await this.sendPacket(encodeShowCustomPacket());
+  }
+
+  /** The title of the song that plays. */
+  async showLyrics(): Promise<void> {
+    await this.sendPacket(encodeShowLyricsPacket());
+  }
+
+  /** Icons 0 to 23. */
+  async showNotification(icon: number): Promise<void> {
+    await this.sendPacket(encodeNotificationPacket(icon));
   }
 
   /** Raw opcode 45 bytes for other screens. */
