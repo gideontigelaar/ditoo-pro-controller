@@ -32,6 +32,7 @@ export {
 } from './protocol/animation.js';
 export type { AnimationCommand, AnimationControlWordValue } from './protocol/animation.js';
 export { BLE_HEADER, BLE_SEQUENCE_MAX, BLE_SEQUENCE_MIN, encodeBleEnvelope, nextBleSequence } from './protocol/ble.js';
+export { StartupChannel, decodeStartupChannelReply, encodeGetStartupChannelPacket, encodeSetStartupChannelPacket } from './protocol/channels.js';
 export { Command } from './protocol/command.js';
 export type { CommandCode } from './protocol/command.js';
 export {

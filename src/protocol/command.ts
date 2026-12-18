@@ -29,6 +29,7 @@ export const Command = {
   MarqueeFont: 0x7c,
   MarqueeText: 0x86,
   GameGo: 0x88,
+  StartupChannel: 0x8a,
   Animation: 0x8b,
   /** Stores pictures in a Custom slot. */
   UserDefine: 0x8c,

@@ -6,6 +6,7 @@ import type { ImageEncodeOptions, ImageFrame, PixelData } from './format/image.j
 import { renderText } from './format/text.js';
 import type { TextOptions } from './format/text.js';
 import { AnimationControlWord, MAX_ANIMATION_CHUNK_BYTES, encodeAnimationPacket, encodeAnimationPackets, encodeStillPacket } from './protocol/animation.js';
+import { decodeStartupChannelReply, encodeGetStartupChannelPacket, encodeSetStartupChannelPacket } from './protocol/channels.js';
 import { Command } from './protocol/command.js';
 import {
   encodeGetAutoPowerOffPacket,
@@ -300,6 +301,15 @@ export class DitooClient {
 
   async setRememberVolume(enabled: boolean): Promise<void> {
     await this.sendPacket(encodeSetRememberVolumePacket(enabled));
+  }
+
+  /** A number from StartupChannel. */
+  async getStartupChannel(): Promise<number> {
+    return decodeStartupChannelReply(await this.exchange(encodeGetStartupChannelPacket(), Command.StartupChannel));
+  }
+
+  async setStartupChannel(channel: number): Promise<void> {
+    await this.sendPacket(encodeSetStartupChannelPacket(channel));
   }
 
   /** In minutes, 0 is never. */

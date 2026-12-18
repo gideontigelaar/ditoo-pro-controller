@@ -6,6 +6,7 @@ import {
   MAX_CLOCK_STYLE,
   MAX_NOTIFICATION,
   MAX_VOLUME,
+  StartupChannel,
   Weather,
   bytesToHex,
 } from '../dist/index.js';
@@ -38,6 +39,10 @@ const WEATHER_NAMES = {
 
 const weatherOptions = Object.entries(Weather)
   .map(([key, icon]) => `<option value="${icon}">${WEATHER_NAMES[key]}</option>`)
+  .join('');
+
+const channelOptions = Object.entries(StartupChannel)
+  .map(([name, id]) => `<option value="${id}">${name}</option>`)
   .join('');
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -139,6 +144,13 @@ export const mount = (panel) => {
         </label>
       </section>
       <section>
+        <h3>Channel settings</h3>
+        <label class="row">
+          Startup channel
+          <select data-startup-channel>${channelOptions}</select>
+        </label>
+      </section>
+      <section>
         <h3>Sleep</h3>
         <div class="row">
           <label>Minutes <input type="number" min="1" max="255" value="30" data-sleep-minutes /></label>
@@ -182,6 +194,7 @@ export const mount = (panel) => {
     const remember = await client().getRememberVolume();
     const powerOff = await client().getAutoPowerOff();
     const sound = await client().getNotificationSound();
+    const channel = await client().getStartupChannel();
 
     $('[data-brightness]', panel).value = state.brightness;
     $('[data-volume]', panel).value = volume;
@@ -190,6 +203,7 @@ export const mount = (panel) => {
     $('[data-remember]', panel).checked = remember;
     $('[data-power-off]', panel).value = powerOff;
     $('[data-notification-sound]', panel).value = sound;
+    $('[data-startup-channel]', panel).value = channel;
     showInfo([
       ['Firmware', firmware.join(', ')],
       ['Display mode', state.mode],
@@ -199,6 +213,7 @@ export const mount = (panel) => {
       ['Remember volume', remember ? 'on' : 'off'],
       ['Auto power off', powerOff ? `${powerOff} minutes` : 'never'],
       ['Notification sound', sound],
+      ['Startup channel', Object.keys(StartupChannel).find((name) => StartupChannel[name] === channel) ?? channel],
       ['State bytes', bytesToHex(state.data)],
     ]);
     return `firmware ${firmware.join(', ')}, brightness ${state.brightness}, volume ${volume}`;
@@ -286,6 +301,10 @@ export const mount = (panel) => {
   $('[data-notification-sound]', panel).onchange = action('Notification sound', async (event) => {
     await client().setNotificationSound(Number(event.target.value));
     return `set ${event.target.value}, the speaker reports ${await client().getNotificationSound()}`;
+  });
+  $('[data-startup-channel]', panel).onchange = action('Startup channel', async (event) => {
+    await client().setStartupChannel(Number(event.target.value));
+    return `the speaker reports ${await client().getStartupChannel()}`;
   });
   $('[data-power-off]', panel).onchange = action('Auto power off', async (event) => {
     await client().setAutoPowerOff(Number(event.target.value));
