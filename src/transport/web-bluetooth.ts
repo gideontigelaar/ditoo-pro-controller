@@ -13,6 +13,7 @@ export const DITOO_BLE_TRANSPORT_ACK_OPCODE = Command.TransportAck;
 export const DEFAULT_BLE_CHUNK_SIZE = 20;
 export const MAX_BLE_CHUNK_SIZE = 512;
 export const DEFAULT_BLE_CHUNK_DELAY_MS = 0;
+export const DEFAULT_BLE_INIT_DELAY_MS = 1000;
 export const DEFAULT_BLE_ACK_TIMEOUT_MS = 5000;
 export const DEFAULT_BLE_PRIMER_SETTLE_MS = 150;
 
@@ -69,12 +70,18 @@ export interface WebBluetoothTransportOptions {
   readonly chunkSize?: number;
   /** A pause between writes, 0 by default. */
   readonly chunkDelayMs?: number;
+  /** A pause after the clock sync on connect, 1000 by default. */
+  readonly initDelayMs?: number;
   /** Wait for each ACK, 5000 by default. */
   readonly ackTimeoutMs?: number;
   /** Wait for the primer's reply, 150 by default. */
   readonly primerSettleMs?: number;
+  /** Syncs the clock on connect. Off by default. */
+  readonly syncClockOnConnect?: boolean;
   /** Sends a volume query on connect. On by default. */
   readonly primeSequence?: boolean;
+  /** The time for the clock sync. */
+  readonly now?: () => Date;
   /** On by default. Falls back to writes with a response. */
   readonly writeWithoutResponse?: boolean;
 }
@@ -94,6 +101,14 @@ interface PrimerWaiter {
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The JSON clock sync sent on connect. */
+export const buildSetUtcInitPayload = (now: Date = new Date()): Uint8Array => {
+  const utc = Math.floor(now.getTime() / 1000);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const time = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  return new TextEncoder().encode(`{"Command":"Device\\/SetUTC","Utc":${utc},"Time":"${time}"}`);
+};
 
 const unwrapPacketPayload = (frame: Uint8Array): Uint8Array => {
   if (frame.length < 7) {
@@ -153,9 +168,12 @@ export class WebBluetoothTransport implements Transport {
   readonly #chunkSize: number;
   #writeWithoutResponse: boolean;
   readonly #chunkDelayMs: number;
+  readonly #initDelayMs: number;
   readonly #ackTimeoutMs: number;
   readonly #primerSettleMs: number;
+  readonly #syncClockOnConnect: boolean;
   readonly #primeSequence: boolean;
+  readonly #now: () => Date;
   readonly #handlers = new Set<DataHandler>();
   readonly #disconnectHandlers = new Set<DisconnectHandler>();
   readonly #onDisconnected: () => void;
@@ -177,9 +195,12 @@ export class WebBluetoothTransport implements Transport {
     this.#chunkSize = options.chunkSize ?? DEFAULT_BLE_CHUNK_SIZE;
     this.#writeWithoutResponse = options.writeWithoutResponse ?? true;
     this.#chunkDelayMs = options.chunkDelayMs ?? DEFAULT_BLE_CHUNK_DELAY_MS;
+    this.#initDelayMs = options.initDelayMs ?? DEFAULT_BLE_INIT_DELAY_MS;
     this.#ackTimeoutMs = options.ackTimeoutMs ?? DEFAULT_BLE_ACK_TIMEOUT_MS;
     this.#primerSettleMs = options.primerSettleMs ?? DEFAULT_BLE_PRIMER_SETTLE_MS;
+    this.#syncClockOnConnect = options.syncClockOnConnect ?? false;
     this.#primeSequence = options.primeSequence ?? true;
+    this.#now = options.now ?? (() => new Date());
 
     if (!Number.isInteger(this.#chunkSize) || this.#chunkSize < 1 || this.#chunkSize > MAX_BLE_CHUNK_SIZE) {
       throw new RangeError(`chunkSize must be an integer between 1 and ${MAX_BLE_CHUNK_SIZE}, got ${this.#chunkSize}`);
@@ -223,6 +244,14 @@ export class WebBluetoothTransport implements Transport {
       notifyChar.addEventListener('characteristicvaluechanged', this.#onNotification);
       await notifyChar.startNotifications();
       this.#connected = true;
+
+      if (this.#syncClockOnConnect) {
+        await this.#writePayload(buildSetUtcInitPayload(this.#now()), 1);
+
+        if (this.#initDelayMs > 0) {
+          await sleep(this.#initDelayMs);
+        }
+      }
 
       if (this.#primeSequence) {
         await this.#sendPrimer();

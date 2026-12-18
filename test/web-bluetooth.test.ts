@@ -12,6 +12,7 @@ import {
   DitooClient,
   MAX_BLE_CHUNK_SIZE,
   WebBluetoothTransport,
+  buildSetUtcInitPayload,
   bytesToHex,
   encodeBleEnvelope,
   encodeAnimationPackets,
@@ -151,6 +152,13 @@ interface FakeCharacteristic extends BluetoothCharacteristicLike {
 const ack = (sequence: number, ok = true) => encodeResponse(DITOO_BLE_TRANSPORT_ACK_OPCODE, ok ? ACK_BYTE : 0x00, new Uint8Array([sequence & 0xff, 0, 0, 0]));
 
 describe('WebBluetoothTransport', () => {
+  it('builds the JSON clock sync', () => {
+    const dt = new Date(2026, 11, 17, 13, 20, 5);
+    const utc = Math.floor(dt.getTime() / 1000);
+    const text = new TextDecoder().decode(buildSetUtcInitPayload(dt));
+    assert.equal(text, `{"Command":"Device\\/SetUTC","Utc":${utc},"Time":"2026-12-17 13:20:05"}`);
+  });
+
   it("asks the chooser for the speaker's service and name", async () => {
     let seen: BluetoothRequestOptions | undefined;
     const { device } = createFakeBleDevice(() => {});
@@ -169,11 +177,20 @@ describe('WebBluetoothTransport', () => {
     });
   });
 
-  it('reassembles split replies and rejects NAKs', async () => {
+  it('syncs the clock on connect, reassembles split replies and rejects NAKs', async () => {
+    const now = new Date(2026, 11, 17, 13, 20, 5);
+    const initWire = encodeBleEnvelope(buildSetUtcInitPayload(now), 1);
+    const initChunks = Math.ceil(initWire.length / 20);
+    const init: Uint8Array[] = [];
     let stage: 'primer' | 'firmware' | 'brightness' = 'primer';
 
     const fake = createFakeBleDevice((chunk, _w, notify) => {
       assert.ok(chunk.length <= 20);
+
+      if (init.length < initChunks) {
+        init.push(chunk);
+        return;
+      }
 
       if (stage === 'primer') {
         assert.equal(bytesToHex(chunk), bytesToHex(encodeBleEnvelope(new Uint8Array([Command.GetVolume]), BLE_SEQUENCE_MIN)));
@@ -197,12 +214,18 @@ describe('WebBluetoothTransport', () => {
       notify.emitBytes(ack(BLE_SEQUENCE_MIN + 2, false));
     });
 
-    const transport = new WebBluetoothTransport(fake.device, { ackTimeoutMs: 200 });
+    const transport = new WebBluetoothTransport(fake.device, {
+      syncClockOnConnect: true,
+      initDelayMs: 0,
+      ackTimeoutMs: 200,
+      now: () => now,
+    });
     const client = new DitooClient(transport, { timeoutMs: 200, interPacketDelayMs: 0 });
     const unsolicited: number[] = [];
     client.onResponse((reply) => unsolicited.push(reply.originalCommand));
 
     await client.connect();
+    assert.equal(init.map(bytesToHex).join(''), bytesToHex(initWire));
     assert.deepEqual(unsolicited, []);
 
     assert.deepEqual(await client.getFirmware(), [306007]);
@@ -213,7 +236,7 @@ describe('WebBluetoothTransport', () => {
     client.dispose();
   });
 
-  it('starts with the primer, writes without pauses and ignores a late primer reply', async () => {
+  it('leaves the clock alone, writes without pauses and ignores a late primer reply', async () => {
     let firstWrite = true;
     const fake = createFakeBleDevice((chunk, _w, notify) => {
       if (firstWrite) {

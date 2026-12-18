@@ -40,7 +40,8 @@ const connect = async (choose = false) => {
     previous?.dispose();
     const chunkSize = Number($('#chunk-size').value);
     const writeWithoutResponse = $('#no-response').checked;
-    const client = new DitooClient(new WebBluetoothTransport(speaker, { chunkSize, writeWithoutResponse }));
+    const syncClockOnConnect = $('#sync-clock').checked;
+    const client = new DitooClient(new WebBluetoothTransport(speaker, { chunkSize, writeWithoutResponse, syncClockOnConnect }));
     client.onDisconnect(() => linkClosed(client));
     setClient(client);
 
@@ -50,6 +51,10 @@ const connect = async (choose = false) => {
     status(`Connected to ${speaker.name ?? 'speaker'}`);
     const how = `${chunkSize} bytes at a time${writeWithoutResponse ? ', without responses' : ''}`;
     log(`Connected to ${speaker.name ?? 'speaker'} in ${since(started)}, writing ${how}`, 'ok');
+
+    if (syncClockOnConnect) {
+      log(`Synced the clock to ${new Date().toLocaleString()}`);
+    }
   } catch (error) {
     status('Not connected');
     log(`Connect: ${error.message}`, 'error');
