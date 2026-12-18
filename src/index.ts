@@ -84,7 +84,7 @@ export {
   encodeShowLightPacket,
   encodeShowVisualizerPacket,
 } from './protocol/display.js';
-export type { DisplayModeValue } from './protocol/display.js';
+export type { ClockExtras, DisplayModeValue } from './protocol/display.js';
 export { deviceDateTime, encodeDateTimePayload, encodeSetDateTimePacket } from './protocol/datetime.js';
 export type { DeviceDateTime } from './protocol/datetime.js';
 export { ExtendedCommand, encodeExtendedPacket, encodeGetRememberVolumePacket, encodeSetRememberVolumePacket } from './protocol/extended.js';

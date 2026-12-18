@@ -16,12 +16,20 @@ export type DisplayModeValue = (typeof DisplayMode)[keyof typeof DisplayMode];
 /** Styles past 18 show nothing. Some of them move with sound. */
 export const MAX_CLOCK_STYLE = 18;
 
+/** What the clock screen cycles through besides the time. */
+export interface ClockExtras {
+  readonly weather?: boolean;
+  readonly temperature?: boolean;
+  readonly date?: boolean;
+}
+
 /** Without a colour the speaker keeps its last one, which can be dark. */
-export const encodeShowClockPacket = (hour24: boolean, style = 0, color: RgbColor = [255, 255, 255]): Uint8Array => {
+export const encodeShowClockPacket = (hour24: boolean, style = 0, color: RgbColor = [255, 255, 255], extras: ClockExtras = {}): Uint8Array => {
   assertIntRange(style, 0, MAX_CLOCK_STYLE, 'style');
   color.forEach((channel, i) => assertUint8(channel, `color[${i}]`));
   const [r, g, b] = color;
-  return encodePacket(Command.SetBoxMode, new Uint8Array([DisplayMode.Clock, hour24 ? 1 : 0, style, 1, 0, 0, 0, r, g, b]));
+  const flags = [extras.weather, extras.temperature, extras.date].map((on) => (on ? 1 : 0));
+  return encodePacket(Command.SetBoxMode, new Uint8Array([DisplayMode.Clock, hour24 ? 1 : 0, style, 1, ...flags, r, g, b]));
 };
 
 /** Colour, brightness, effect 0 and power. Also sets the screen brightness. */

@@ -40,6 +40,11 @@ export const mount = (panel) => {
           Clock style <input type="number" min="0" max="${MAX_CLOCK_STYLE}" value="0" data-clock-style />
           <input type="color" value="#ffffff" data-clock-color /> <button data-show-clock>Show</button>
         </div>
+        <div class="row">
+          <label><input type="checkbox" data-extra="weather" /> Weather</label>
+          <label><input type="checkbox" data-extra="temperature" /> Temperature</label>
+          <label><input type="checkbox" data-extra="date" /> Date</label>
+        </div>
         <div class="row">Light <input type="color" value="#ffffff" data-light /> <button data-show-light>Show</button></div>
         <div class="row"><button data-screen-off>Screen off</button> Any Show turns it back on.</div>
         <div class="row">
@@ -149,7 +154,8 @@ export const mount = (panel) => {
     });
   });
   $('[data-show-clock]', panel).onclick = action('Clock', async () => {
-    await client().showClock(Number($('[data-clock-style]', panel).value), parseColor($('[data-clock-color]', panel).value));
+    const extras = Object.fromEntries([...panel.querySelectorAll('[data-extra]')].map((box) => [box.dataset.extra, box.checked]));
+    await client().showClock(Number($('[data-clock-style]', panel).value), parseColor($('[data-clock-color]', panel).value), extras);
     return mode();
   });
   $('[data-screen-off]', panel).onclick = action('Screen off', () => client().screenOff());

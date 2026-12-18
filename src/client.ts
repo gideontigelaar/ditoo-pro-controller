@@ -32,6 +32,7 @@ import {
   encodeShowLightPacket,
   encodeShowVisualizerPacket,
 } from './protocol/display.js';
+import type { ClockExtras } from './protocol/display.js';
 import { ExtendedCommand, encodeGetRememberVolumePacket, encodeSetRememberVolumePacket } from './protocol/extended.js';
 import { encodeExitGamePacket, encodeGameGoPacket, encodeGameKeyPacket, encodeStartGamePacket } from './protocol/games.js';
 import { encodeKeyboardLightPacket } from './protocol/keyboard.js';
@@ -351,10 +352,10 @@ export class DitooClient {
   }
 
   /** Style 0 to 18, white by default. Keeps the 12/24-hour setting. */
-  async showClock(style = 0, color?: RgbColor): Promise<void> {
+  async showClock(style = 0, color?: RgbColor, extras?: ClockExtras): Promise<void> {
     assertIntRange(style, 0, MAX_CLOCK_STYLE, 'style');
     const hour24 = await this.getHour24();
-    await this.sendPacket(encodeShowClockPacket(hour24, style, color));
+    await this.sendPacket(encodeShowClockPacket(hour24, style, color, extras));
   }
 
   /** Keeps the brightness unless you pass one. */

@@ -27,6 +27,8 @@ describe('display modes', () => {
   it('send the bytes the speaker switched on', () => {
     assert.equal(payload(encodeShowClockPacket(true)), '00010001000000ffffff');
     assert.equal(payload(encodeShowClockPacket(false, 7, [0xff, 0x8c, 0x00])), '00000701000000ff8c00');
+    assert.equal(payload(encodeShowClockPacket(true, 0, [255, 255, 255], { weather: true, temperature: true, date: true })), '00010001010101ffffff');
+    assert.equal(payload(encodeShowClockPacket(true, 0, [255, 255, 255], { date: true })), '00010001000001ffffff');
     assert.throws(() => encodeShowClockPacket(true, MAX_CLOCK_STYLE + 1), RangeError);
     assert.equal(payload(encodeShowLightPacket([0xff, 0x8c, 0x00], 100)), '01ff8c00640001000000');
     assert.equal(payload(encodeScreenOffPacket(50)), '01000000320000000000');
