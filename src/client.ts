@@ -364,9 +364,9 @@ export class DitooClient {
     await this.sendPacket(encodeShowClockPacket(hour24, style, color, extras));
   }
 
-  /** Keeps the brightness unless you pass one. */
-  async showLight(color: RgbColor, brightness?: number): Promise<void> {
-    await this.sendPacket(encodeShowLightPacket(color, brightness ?? showBrightness(await this.getState())));
+  /** Keeps the brightness unless you pass one. Effects 1 to 5 ignore the colour. */
+  async showLight(color: RgbColor, brightness?: number, effect = 0): Promise<void> {
+    await this.sendPacket(encodeShowLightPacket(color, brightness ?? showBrightness(await this.getState()), effect));
   }
 
   /** Any show method turns it back on. */

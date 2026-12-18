@@ -46,7 +46,7 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 | Pictures | `sendImage`, `sendFrames`, `sendText`, `sendAnimation` |
 | Stills | `sendStill`, without the loading icon |
 | Custom slots | `saveSlot`, `showSlot`, `clearSlot` |
-| Display | `showClock` (style 0 to 18, colour, weather, temperature and date), `showLight`, `showCloud`, `showVisualizer` (0 to 11), `showCustom` |
+| Display | `showClock` (style 0 to 18, colour, weather, temperature and date), `showLight` (colour or effect 0 to 5), `showCloud`, `showVisualizer` (0 to 11), `showCustom` |
 | Screen off | `screenOff`, then any `show` method to turn it back on |
 | Brightness | `setBrightness` (0 to 100), `getState` |
 | Volume | `setVolume` (0 to 15), `getVolume` |

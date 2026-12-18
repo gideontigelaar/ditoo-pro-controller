@@ -11,6 +11,8 @@ const POWER_OFF = [
   ['12 hr', 720],
 ];
 
+const LIGHT_EFFECTS = ['Colour', 'Colour cycle', 'Stripes', 'Green', 'Orange', 'Deep orange'];
+
 const WEATHER_NAMES = {
   Clear: 'Clear',
   FewClouds: 'Few clouds',
@@ -63,7 +65,11 @@ export const mount = (panel) => {
           <label><input type="checkbox" data-extra="temperature" /> Temperature</label>
           <label><input type="checkbox" data-extra="date" /> Date</label>
         </div>
-        <div class="row">Light <input type="color" value="#ffffff" data-light /> <button data-show-light>Show</button></div>
+        <div class="row">
+          Light <input type="color" value="#ffffff" data-light />
+          <select data-light-effect>${LIGHT_EFFECTS.map((name, i) => `<option value="${i}">${name}</option>`).join('')}</select>
+          <button data-show-light>Show</button>
+        </div>
         <div class="row"><button data-screen-off>Screen off</button> Any Show turns it back on.</div>
         <div class="row">
           Visualiser <input type="number" min="0" max="11" value="0" data-visualizer /> <button data-show-visualizer>Show</button>
@@ -184,7 +190,7 @@ export const mount = (panel) => {
   });
   $('[data-screen-off]', panel).onclick = action('Screen off', () => client().screenOff());
   $('[data-show-light]', panel).onclick = action('Light', async () => {
-    await client().showLight(parseColor($('[data-light]', panel).value));
+    await client().showLight(parseColor($('[data-light]', panel).value), undefined, Number($('[data-light-effect]', panel).value));
     return mode();
   });
   $('[data-show-visualizer]', panel).onclick = action('Visualiser', async () => {

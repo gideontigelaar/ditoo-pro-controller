@@ -77,6 +77,7 @@ export type { TextOptions } from './format/text.js';
 export {
   DisplayMode,
   MAX_CLOCK_STYLE,
+  MAX_LIGHT_EFFECT,
   encodeScreenOffPacket,
   encodeShowClockPacket,
   encodeShowCloudPacket,
