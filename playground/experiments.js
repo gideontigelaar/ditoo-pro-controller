@@ -112,6 +112,23 @@ export const mount = (panel) => {
         <button data-op="bd" data-bytes="1b n16">Send</button>
       </div>
     </section>
+    <section>
+      <h3>Reads</h3>
+      <p>Raw replies. No answer in 3 s shows an error.</p>
+      <div class="row" data-setting="Read">
+        <button data-op="0b" data-bytes="" data-wait>Play status (0b)</button>
+        <button data-op="bd" data-bytes="2e" data-wait>Clock (bd 2e)</button>
+        <button data-op="bd" data-bytes="18" data-wait>Power-on channel (bd 18)</button>
+        <button data-op="bd" data-bytes="2b 00" data-wait>Device info (bd 2b)</button>
+      </div>
+      <div class="row" data-setting="Read">
+        <button data-op="73" data-bytes="" data-wait>Weather display (73)</button>
+        <button data-op="59" data-bytes="" data-wait>Temperature (59)</button>
+        <button data-op="53" data-bytes="" data-wait>Reminders (53)</button>
+        <button data-op="b3" data-bytes="" data-wait>Energy saving (b3)</button>
+        <button data-op="13" data-bytes="" data-wait>Standby (13)</button>
+      </div>
+    </section>
   `;
 
   const client = () => getClient();
@@ -190,9 +207,14 @@ export const mount = (panel) => {
         return wide ? [value & 0xff, (value >> 8) & 0xff] : [value & 0xff];
       });
   };
+  // bd replies start with the selector.
   panel.querySelectorAll('[data-op]').forEach((button) => {
     const opcode = Number.parseInt(button.dataset.op, 16);
     const name = `${button.closest('[data-setting]').dataset.setting} ${button.textContent}`;
-    button.onclick = action(name, () => send(opcode, payload(button), 'wait' in button.dataset ? opcode : undefined));
+    button.onclick = action(name, () => {
+      const bytes = payload(button);
+      const prefix = opcode === 0xbd ? new Uint8Array(bytes.slice(0, 1)) : undefined;
+      return send(opcode, bytes, 'wait' in button.dataset ? opcode : undefined, prefix);
+    });
   });
 };
