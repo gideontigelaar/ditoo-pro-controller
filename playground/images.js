@@ -1,4 +1,4 @@
-import { encodeImageAnimation, rgbaToRgb } from '../dist/index.js';
+import { decodeAnimation, encodeImageAnimation, rgbaToRgb } from '../dist/index.js';
 import { $, action, drawMatrix, getClient, slotOptions, upload } from './shared.js';
 
 export const title = 'Images';
@@ -27,8 +27,8 @@ export const mount = (panel) => {
   panel.innerHTML = `
     <section>
       <h3>Image or GIF</h3>
-      <p>PNG, JPG, WebP or GIF, animated too.</p>
-      <div class="row"><input type="file" accept="image/*" data-file /></div>
+      <p>PNG, JPG, WebP, GIF (animated too) or a .divoom16 file.</p>
+      <div class="row"><input type="file" accept="image/*,.divoom16" data-file /></div>
       <div class="row">
         Fit
         <select data-fit>
@@ -60,6 +60,7 @@ export const mount = (panel) => {
   scratch.height = 16;
   const context = scratch.getContext('2d', { willReadFrequently: true });
   let frames = [];
+  let raw;
   let timer;
 
   const rect = (width, height) => {
@@ -138,17 +139,23 @@ export const mount = (panel) => {
       return;
     }
 
+    raw = undefined;
     let note = '';
 
     try {
-      const all = await decodeFrames(file);
-      frames = thin(all, MAX_FRAMES);
+      if (file.name.endsWith('.divoom16')) {
+        raw = new Uint8Array(await file.arrayBuffer());
+        frames = decodeAnimation(raw).map((frame) => ({ pixels: frame.pixels, timeMs: frame.timeMs }));
+      } else {
+        const all = await decodeFrames(file);
+        frames = thin(all, MAX_FRAMES);
 
-      if (all.length > frames.length) {
-        note = ` (thinned from ${all.length})`;
+        if (all.length > frames.length) {
+          note = ` (thinned from ${all.length})`;
+        }
       }
 
-      const bytes = encodeImageAnimation(frames).length;
+      const bytes = raw?.length ?? encodeImageAnimation(frames).length;
       $('[data-info]', panel).textContent = `${frames.length} frame${frames.length === 1 ? '' : 's'}${note}, ${bytes} bytes to send`;
       $('[data-send]', panel).disabled = false;
       $('[data-save]', panel).disabled = false;
@@ -167,10 +174,12 @@ export const mount = (panel) => {
   }
 
   $('[data-send]', panel).onclick = action('Image', () =>
-    upload(`${frames.length} frame${frames.length === 1 ? '' : 's'}`, (options) => getClient().sendFrames(frames, options)),
+    upload(`${frames.length} frame${frames.length === 1 ? '' : 's'}`, (options) =>
+      raw ? getClient().sendAnimation(raw, options) : getClient().sendFrames(frames, options),
+    ),
   );
   $('[data-save]', panel).onclick = action('Save', () => {
     const slot = Number($('[data-save-slot]', panel).value);
-    return upload(`Custom slot ${slot + 1}`, (options) => getClient().saveSlot(slot, encodeImageAnimation(frames), options));
+    return upload(`Custom slot ${slot + 1}`, (options) => getClient().saveSlot(slot, raw ?? encodeImageAnimation(frames), options));
   });
 };
