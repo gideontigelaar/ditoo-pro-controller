@@ -1,7 +1,7 @@
 import { Command } from './command.js';
 import { assertIntRange, assertUint8, encodePacket } from './packet.js';
 
-/** Icons as the app numbers them. Add NIGHT for the night version. */
+/** Icons as the app numbers them. */
 export const Weather = {
   Clear: 1,
   FewClouds: 2,
@@ -13,8 +13,6 @@ export const Weather = {
   Snow: 8,
   Mist: 9,
 } as const;
-
-export const NIGHT = 9;
 
 /** Always in Celsius, the speaker converts it when set to Fahrenheit. */
 export const encodeSetWeatherPacket = (celsius: number, icon: number): Uint8Array => {

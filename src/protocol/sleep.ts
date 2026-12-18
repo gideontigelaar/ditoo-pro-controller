@@ -10,7 +10,7 @@ export interface SleepOptions {
   readonly color?: RgbColor;
   /** 0 to 100. */
   readonly brightness?: number;
-  /** 0 plays the speaker's own sleep sound. */
+  /** 0 by default. */
   readonly mode?: number;
 }
 

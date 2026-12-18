@@ -303,7 +303,7 @@ export class DitooClient {
     return decodeAlarmsReply(await this.exchange(encodeGetAlarmsPacket(), Command.GetAlarms));
   }
 
-  /** Sleep light and sound, then the speaker turns off. */
+  /** A sleep light, then the speaker turns off. */
   async startSleep(options: SleepOptions): Promise<void> {
     await this.sendPacket(encodeSleepPacket(options));
   }

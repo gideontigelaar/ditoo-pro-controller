@@ -6,7 +6,6 @@ import {
   MAX_CLOCK_STYLE,
   MAX_NOTIFICATION,
   MAX_VOLUME,
-  NIGHT,
   Weather,
   bytesToHex,
 } from '../dist/index.js';
@@ -36,10 +35,8 @@ const WEATHER_NAMES = {
   Mist: 'Mist',
 };
 
-const weatherOptions = [false, true]
-  .flatMap((night) =>
-    Object.entries(Weather).map(([key, icon]) => `<option value="${icon + (night ? NIGHT : 0)}">${WEATHER_NAMES[key]}${night ? ', night' : ''}</option>`),
-  )
+const weatherOptions = Object.entries(Weather)
+  .map(([key, icon]) => `<option value="${icon}">${WEATHER_NAMES[key]}</option>`)
   .join('');
 
 const pad = (n) => String(n).padStart(2, '0');
