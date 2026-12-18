@@ -11,15 +11,15 @@ import {
   encodeGetAutoPowerOffPacket,
   encodeGetFirmwarePacket,
   encodeGetHour24Packet,
+  encodeGetNotificationSoundPacket,
   encodeGetStatePacket,
-  encodeGetStartupVolumePacket,
   encodeGetVolumePacket,
   encodeSetAutoPowerOffPacket,
   encodeSetBoxModePacket,
   encodeSetBrightnessPacket,
   encodeSetHour24Packet,
+  encodeSetNotificationSoundPacket,
   encodeSetPlayStatusPacket,
-  encodeSetStartupVolumePacket,
   encodeSetVolumePacket,
   encodeSkipTrackPacket,
 } from './protocol/controls.js';
@@ -49,8 +49,8 @@ import {
   decodeExtendedFlagReply,
   decodeFirmwareReply,
   decodeFlagReply,
+  decodeNotificationSoundReply,
   decodeStateReply,
-  decodeStartupVolumeReply,
   decodeVolumeReply,
 } from './protocol/replies.js';
 import type { DeviceState } from './protocol/replies.js';
@@ -284,14 +284,14 @@ export class DitooClient {
   }
 
   /** "Remember power on volume" in the app. */
-  /** The sound when the speaker turns on, 0 to 100. */
-  async getStartupVolume(): Promise<number> {
-    return decodeStartupVolumeReply(await this.exchange(encodeGetStartupVolumePacket(), Command.StartupVolume));
+  /** The speaker's own sounds, 0 to 100. */
+  async getNotificationSound(): Promise<number> {
+    return decodeNotificationSoundReply(await this.exchange(encodeGetNotificationSoundPacket(), Command.NotificationSound));
   }
 
   /** 0 turns it off. */
-  async setStartupVolume(volume: number): Promise<void> {
-    await this.sendPacket(encodeSetStartupVolumePacket(volume));
+  async setNotificationSound(volume: number): Promise<void> {
+    await this.sendPacket(encodeSetNotificationSoundPacket(volume));
   }
 
   async getRememberVolume(): Promise<boolean> {

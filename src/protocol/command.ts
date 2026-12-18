@@ -38,7 +38,7 @@ export const Command = {
   /** The speaker's answer when it is ready for a slot's data. */
   UserGif: 0xb1,
   /** 00 reads it, 01 and a value sets it. */
-  StartupVolume: 0xbb,
+  NotificationSound: 0xbb,
   Extended: 0xbd,
 } as const;
 

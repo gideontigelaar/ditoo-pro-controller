@@ -40,15 +40,15 @@ export {
   encodeGetAutoPowerOffPacket,
   encodeGetFirmwarePacket,
   encodeGetHour24Packet,
+  encodeGetNotificationSoundPacket,
   encodeGetStatePacket,
-  encodeGetStartupVolumePacket,
   encodeGetVolumePacket,
   encodeSetAutoPowerOffPacket,
   encodeSetBoxModePacket,
   encodeSetBrightnessPacket,
   encodeSetHour24Packet,
+  encodeSetNotificationSoundPacket,
   encodeSetPlayStatusPacket,
-  encodeSetStartupVolumePacket,
   encodeSetVolumePacket,
   encodeSkipTrackPacket,
 } from './protocol/controls.js';
@@ -119,8 +119,8 @@ export {
   decodeExtendedFlagReply,
   decodeFirmwareReply,
   decodeFlagReply,
+  decodeNotificationSoundReply,
   decodeStateReply,
-  decodeStartupVolumeReply,
   decodeVolumeReply,
 } from './protocol/replies.js';
 export type { DeviceState } from './protocol/replies.js';

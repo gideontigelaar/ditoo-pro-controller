@@ -55,11 +55,11 @@ export const decodeVolumeReply = (response: DeviceResponse): number => {
   return response.data[0] ?? 0;
 };
 
-export const decodeStartupVolumeReply = (response: DeviceResponse): number => {
-  assertReply(response, Command.StartupVolume, 'getStartupVolume');
+export const decodeNotificationSoundReply = (response: DeviceResponse): number => {
+  assertReply(response, Command.NotificationSound, 'getNotificationSound');
 
   if (response.data.length !== 1) {
-    throw new Error(`getStartupVolume: unexpected reply length ${response.data.length}`);
+    throw new Error(`getNotificationSound: unexpected reply length ${response.data.length}`);
   }
 
   return response.data[0] ?? 0;

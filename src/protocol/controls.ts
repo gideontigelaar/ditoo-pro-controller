@@ -20,13 +20,13 @@ export const encodeSetVolumePacket = (volume: number): Uint8Array => {
 
 export const encodeGetVolumePacket = (): Uint8Array => encodePacket(Command.GetVolume);
 
-/** "Notification sound" in the app: the sound when the speaker turns on. 0 is off. */
-export const encodeSetStartupVolumePacket = (volume: number): Uint8Array => {
+/** "Notification sound" in the app: turning on and Bluetooth connecting or disconnecting. 0 is off. */
+export const encodeSetNotificationSoundPacket = (volume: number): Uint8Array => {
   assertIntRange(volume, 0, 100, 'volume');
-  return encodePacket(Command.StartupVolume, new Uint8Array([1, volume]));
+  return encodePacket(Command.NotificationSound, new Uint8Array([1, volume]));
 };
 
-export const encodeGetStartupVolumePacket = (): Uint8Array => encodePacket(Command.StartupVolume, new Uint8Array([0]));
+export const encodeGetNotificationSoundPacket = (): Uint8Array => encodePacket(Command.NotificationSound, new Uint8Array([0]));
 
 /** Plays or pauses the music. */
 export const encodeSetPlayStatusPacket = (playing: boolean): Uint8Array => encodePacket(Command.SetPlayStatus, new Uint8Array([playing ? 1 : 0]));
