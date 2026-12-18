@@ -129,6 +129,28 @@ export const mount = (panel) => {
         <button data-op="13" data-bytes="" data-wait>Standby (13)</button>
       </div>
     </section>
+    <section>
+      <h3>More</h3>
+      <p>Each waits for an answer.</p>
+      <div class="row">
+        Celebration (54), slot <input type="number" min="0" max="9" value="0" data-celebration-slot /> in
+        <input type="number" min="1" max="1440" value="2" data-celebration-minutes /> min
+        <input type="text" maxlength="15" value="Hello" data-celebration-text />
+        <button data-celebration="on">Set</button> <button data-celebration="off">Off</button>
+      </div>
+      <div class="row" data-setting="Notification (50)">
+        Notification (50) <input type="number" min="0" max="255" value="1" data-field="n" />
+        <button data-op="50" data-bytes="n" data-wait>Send</button>
+      </div>
+      <div class="row" data-setting="Equalizer (bd 32)">
+        Equalizer (bd 32) <input type="number" min="0" max="255" value="0" data-field="n" />
+        <button data-op="bd" data-bytes="32 n" data-wait>Send</button>
+      </div>
+      <div class="row" data-setting="Key light effect (bd 33)">
+        Key light effect (bd 33) <input type="number" min="0" max="255" value="0" data-field="n" />
+        <button data-op="bd" data-bytes="33 n" data-wait>Send</button>
+      </div>
+    </section>
   `;
 
   const client = () => getClient();
@@ -215,6 +237,19 @@ export const mount = (panel) => {
       const bytes = payload(button);
       const prefix = opcode === 0xbd ? new Uint8Array(bytes.slice(0, 1)) : undefined;
       return send(opcode, bytes, 'wait' in button.dataset ? opcode : undefined, prefix);
+    });
+  });
+
+  // Slot, on, month, day, hour, minute, animation, then 16 characters.
+  panel.querySelectorAll('[data-celebration]').forEach((button) => {
+    const on = button.dataset.celebration === 'on';
+    button.onclick = action(`Celebration ${on ? 'set' : 'off'}`, () => {
+      const slot = Number($('[data-celebration-slot]', panel).value);
+      const at = new Date(Date.now() + Number($('[data-celebration-minutes]', panel).value) * 60000);
+      const when = on ? [at.getMonth() + 1, at.getDate(), at.getHours(), at.getMinutes()] : [0, 0, 0, 0];
+      const text = new TextEncoder().encode($('[data-celebration-text]', panel).value.slice(0, 15).padEnd(16, '\n'));
+      const characters = [...text].flatMap((byte) => [0, byte === 0x0a ? 0 : byte]);
+      return send(0x54, [slot, on ? 1 : 0, ...when, 1, ...characters], 0x54);
     });
   });
 };
