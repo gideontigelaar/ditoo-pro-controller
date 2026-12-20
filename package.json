@@ -1,7 +1,7 @@
 {
   "name": "ditoo-pro-controller",
   "type": "module",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A Divoom Ditoo Pro controller using Web Bluetooth.",
   "sideEffects": false,
   "exports": {
