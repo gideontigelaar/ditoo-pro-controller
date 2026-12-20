@@ -16,7 +16,7 @@ export const mount = (panel) => {
     </section>
     <section>
       <h3>Brush</h3>
-      <div class="row" data-tools>
+      <div class="row">
         <label><input type="radio" name="tool" value="pen" checked /> Pen</label>
         <label><input type="radio" name="tool" value="eraser" /> Eraser</label>
         <label><input type="radio" name="tool" value="fill" /> Fill</label>

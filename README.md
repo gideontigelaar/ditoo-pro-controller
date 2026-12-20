@@ -45,6 +45,7 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 ## What it does
 | | Methods |
 | --- | --- |
+| Connection | `connect`, `disconnect`, `connected`, `onDisconnect`, `onResponse`, `onError`, `dispose` |
 | Pictures | `sendImage`, `sendFrames`, `sendText`, `sendAnimation` |
 | Speaker text | `showMarquee`, scrolled by the speaker itself at a speed from 1 (slow) to 30 (fast) |
 | Stills | `sendStill`, without the loading icon |
@@ -56,7 +57,7 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 | Music | `setPlayStatus`, `previousTrack`, `nextTrack` |
 | Clock | `setDateTime`, `getHour24`, `setHour24` |
 | Temperature unit | `getTemperatureUnit`, `setTemperatureUnit` |
-| Weather | `setWeather`, in Celsius with an icon from `Weather` |
+| Weather | `setWeather`, in Celsius with an icon from `Weather`, named like OpenWeatherMap's conditions |
 | Alarms | `getAlarms`, `setAlarm`, with a sound by number |
 | Sleep | `startSleep`, `stopSleep`: a light and a sound for some minutes, then the speaker turns off |
 | Tools | `setStopwatch`, `setScoreboard`, `setCountdown`, `setNoiseMeter` |

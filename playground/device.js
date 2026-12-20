@@ -143,7 +143,7 @@ export const mount = (panel) => {
     </div>
     <div>
       <section>
-        <h3>App settings</h3>
+        <h3>Settings</h3>
         <label class="row"><input type="checkbox" data-remember /> Remember power on volume</label>
         <label class="row">Notification sound <input type="range" min="0" max="100" data-notification-sound /></label>
         <label class="row">
