@@ -72,7 +72,7 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 | Anything else | `setBoxMode`, `sendPacket` and `exchange`, with raw bytes |
 
 ## Notes
-- Pictures show until you switch screens. `saveSlot` keeps an animation in one of three Custom slots instead, also after the speaker turns off.
+- Pictures and speaker text show until you switch screens. `saveSlot` keeps an animation in one of three Custom slots instead, also after the speaker turns off.
 - A frame has at most 255 colours, as the speaker shows one with 256 as scattered pixels. A full 16x16 gradient loses one shade.
 - `setPlayStatus` and the track methods work for Bluetooth audio. Not tried with an SD card.
 - Writes are 20 bytes by default. Bigger ones are faster where the Bluetooth link takes them: set `chunkSize`, up to 512.
