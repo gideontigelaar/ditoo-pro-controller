@@ -10,7 +10,7 @@ export interface SleepOptions {
   readonly color?: RgbColor;
   /** 0 to 100. */
   readonly brightness?: number;
-  /** 0 by default. */
+  /** The sound, by number. 0 is silent and the default, 1 to 24 all differ, some higher ones work too. */
   readonly mode?: number;
 }
 

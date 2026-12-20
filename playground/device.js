@@ -172,6 +172,7 @@ export const mount = (panel) => {
         <div class="row">
           <label>Minutes <input type="number" min="1" max="255" value="30" data-sleep-minutes /></label>
           <label>Volume <input type="number" min="0" max="100" value="50" data-sleep-volume /></label>
+          <label>Sound <input type="number" min="0" max="255" value="1" data-sleep-sound /></label>
         </div>
         <div class="row">
           Light <input type="color" value="#ff8c00" data-sleep-color />
@@ -348,6 +349,7 @@ export const mount = (panel) => {
       volume: Number($('[data-sleep-volume]', panel).value),
       color: parseColor($('[data-sleep-color]', panel).value),
       brightness: Number($('[data-sleep-brightness]', panel).value),
+      mode: Number($('[data-sleep-sound]', panel).value),
     });
     return `${minutes} min`;
   });
