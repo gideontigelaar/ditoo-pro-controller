@@ -11,7 +11,6 @@ Tested on a Ditoo Pro with firmware 306006.
 Safari and Firefox don't have Web Bluetooth.
 
 ## Install
-It's not on npm, so install it from GitHub:
 ```bash
 npm install github:gideontigelaar/ditoo-pro-controller
 ```

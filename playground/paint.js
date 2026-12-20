@@ -30,7 +30,7 @@ export const mount = (panel) => {
         <button data-fill-all>Fill all</button>
       </div>
       <h3>Send</h3>
-      <label class="row"><input type="checkbox" data-live checked /> Send after every stroke</label>
+      <label class="row"><input type="checkbox" data-live checked /> Send after every change</label>
       <label class="row"><input type="checkbox" data-still /> As stills (44), without the loading icon</label>
       <div class="row">
         <button data-send>Send now</button>
@@ -49,11 +49,13 @@ export const mount = (panel) => {
   let painting = false;
   let sending = false;
   let dirty = false;
+  let sent;
 
   const color = () => parseColor($('[data-color]', panel).value);
   const tool = () => panel.querySelector('[name="tool"]:checked').value;
   const at = (x, y) => [...pixels.subarray((y * SIZE + x) * 3, (y * SIZE + x) * 3 + 3)];
   const same = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+  const sameImage = (a, b) => a.every((value, i) => value === b[i]);
 
   const render = () => {
     for (let y = 0; y < SIZE; y += 1) {
@@ -166,12 +168,24 @@ export const mount = (panel) => {
     try {
       do {
         dirty = false;
-        log(`Paint: ${await send(pixels.slice())}`, 'ok');
+        const snapshot = pixels.slice();
+
+        if (!sent || !sameImage(snapshot, sent)) {
+          log(`Paint: ${await send(snapshot)}`, 'ok');
+          sent = snapshot;
+        }
       } while (dirty);
     } catch (error) {
+      sent = undefined;
       log(`Paint: ${error.name === 'AbortError' ? 'aborted' : error.message}`, 'error');
     } finally {
       sending = false;
+    }
+  };
+
+  const changed = () => {
+    if ($('[data-live]', panel).checked) {
+      sendLatest();
     }
   };
 
@@ -187,11 +201,18 @@ export const mount = (panel) => {
     }
   });
   canvas.addEventListener('pointerup', () => {
+    if (!painting) {
+      return;
+    }
+
     painting = false;
 
-    if ($('[data-live]', panel).checked) {
-      sendLatest();
+    // Picker clicks change nothing, so skip their undo step.
+    if (sameImage(pixels, history.at(-1))) {
+      history.pop();
     }
+
+    changed();
   });
 
   for (const hex of SWATCHES) {
@@ -210,11 +231,13 @@ export const mount = (panel) => {
 
     pixels = history.pop();
     render();
+    changed();
   };
   $('[data-clear]', panel).onclick = () => {
     remember();
     pixels = new Uint8Array(SIZE * SIZE * 3);
     render();
+    changed();
   };
   $('[data-fill-all]', panel).onclick = () => {
     remember();
@@ -225,6 +248,7 @@ export const mount = (panel) => {
     }
 
     render();
+    changed();
   };
   $('[data-send]', panel).onclick = action('Paint', () => send(pixels.slice()));
   $('[data-save]', panel).onclick = action('Save', () => {
