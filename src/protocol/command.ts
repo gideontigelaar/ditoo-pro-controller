@@ -20,7 +20,6 @@ export const Command = {
   SetBoxColor: 0x44,
   SetBoxMode: 0x45,
   GetState: 0x46,
-  Notification: 0x50,
   SetWeather: 0x5f,
   MarqueeFrame: 0x6c,
   Marquee: 0x6e,

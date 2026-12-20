@@ -74,11 +74,3 @@ export const encodeShowCustomPacket = (): Uint8Array => encodePacket(Command.Set
 
 /** The title of the song that plays. */
 export const encodeShowLyricsPacket = (): Uint8Array => encodePacket(Command.SetBoxMode, new Uint8Array([6, 0, 0, 0]));
-
-/** Icons 0 to 23, like a phone notification. */
-export const MAX_NOTIFICATION = 23;
-
-export const encodeNotificationPacket = (icon: number): Uint8Array => {
-  assertIntRange(icon, 0, MAX_NOTIFICATION, 'icon');
-  return encodePacket(Command.Notification, new Uint8Array([icon]));
-};

@@ -4,7 +4,6 @@ import {
   KeyboardLight,
   MAX_BRIGHTNESS,
   MAX_CLOCK_STYLE,
-  MAX_NOTIFICATION,
   MAX_VISUALIZER,
   MAX_VOLUME,
   StartupChannel,
@@ -100,9 +99,6 @@ export const mount = (panel) => {
         <div class="row"><button data-screen-off>Screen off</button> Any Show turns it back on.</div>
         <div class="row">
           Visualiser <input type="number" min="0" max="${MAX_VISUALIZER}" value="0" data-visualizer /> <button data-show-visualizer>Show</button>
-        </div>
-        <div class="row">
-          Notification <input type="number" min="0" max="${MAX_NOTIFICATION}" value="0" data-notification /> <button data-show-notification>Show</button>
         </div>
         <div class="row">
           Custom slot <select data-custom-slot>${slotOptions}</select>
@@ -265,8 +261,6 @@ export const mount = (panel) => {
     await client().showVisualizer(Number($('[data-visualizer]', panel).value));
     return mode();
   });
-
-  $('[data-show-notification]', panel).onclick = action('Notification', () => client().showNotification(Number($('[data-notification]', panel).value)));
 
   const customSlot = () => Number($('[data-custom-slot]', panel).value);
   $('[data-show-slot]', panel).onclick = action('Custom slot', async () => {

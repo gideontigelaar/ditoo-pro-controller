@@ -36,7 +36,6 @@ import { encodeSetDateTimePacket } from './protocol/datetime.js';
 import type { DeviceDateTime } from './protocol/datetime.js';
 import {
   MAX_CLOCK_STYLE,
-  encodeNotificationPacket,
   encodeScreenOffPacket,
   encodeShowClockPacket,
   encodeShowCloudPacket,
@@ -463,11 +462,6 @@ export class DitooClient {
   /** The title of the song that plays. */
   async showLyrics(): Promise<void> {
     await this.sendPacket(encodeShowLyricsPacket());
-  }
-
-  /** Icons 0 to 23. */
-  async showNotification(icon: number): Promise<void> {
-    await this.sendPacket(encodeNotificationPacket(icon));
   }
 
   /** Raw opcode 45 bytes for other screens. */

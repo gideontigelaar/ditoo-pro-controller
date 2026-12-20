@@ -8,13 +8,11 @@ import {
   LightEffect,
   MAX_CLOCK_STYLE,
   MAX_LIGHT_EFFECT,
-  MAX_NOTIFICATION,
   MAX_VISUALIZER,
   MockTransport,
   bytesToHex,
   encodeGetHour24Packet,
   encodeGetStatePacket,
-  encodeNotificationPacket,
   encodePacket,
   encodeResponse,
   encodeScreenOffPacket,
@@ -49,8 +47,6 @@ describe('display modes', () => {
     assert.throws(() => encodeShowLightPacket([0, 0, 0], 101), RangeError);
     assert.throws(() => encodeShowLightPacket([256, 0, 0], 50), RangeError);
     assert.equal(payload(encodeShowLyricsPacket()), '06000000');
-    assert.deepEqual(encodeNotificationPacket(5), encodePacket(Command.Notification, new Uint8Array([5])));
-    assert.throws(() => encodeNotificationPacket(MAX_NOTIFICATION + 1), RangeError);
     assert.deepEqual(Object.values(DisplayMode), [0, 1, 2, 4, 5]);
   });
 
