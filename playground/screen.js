@@ -50,7 +50,7 @@ export const mount = (panel) => {
     <section>
       <h3>Last sent</h3>
       <canvas width="16" height="16" data-preview></canvas>
-      <label class="row"><input type="checkbox" data-still /> As stills (44), without the loading icon</label>
+      <label class="row"><input type="checkbox" data-still /> As stills, without the loading icon</label>
     </section>
   `;
 

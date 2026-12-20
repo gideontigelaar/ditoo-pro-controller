@@ -31,7 +31,7 @@ export const mount = (panel) => {
       </div>
       <h3>Send</h3>
       <label class="row"><input type="checkbox" data-live checked /> Send after every change</label>
-      <label class="row"><input type="checkbox" data-still /> As stills (44), without the loading icon</label>
+      <label class="row"><input type="checkbox" data-still /> As stills, without the loading icon</label>
       <div class="row">
         <button data-send>Send now</button>
         <button data-download>Download .divoom16</button>

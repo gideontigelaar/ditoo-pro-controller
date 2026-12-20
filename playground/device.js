@@ -119,9 +119,9 @@ export const mount = (panel) => {
         <h3>Keyboard light</h3>
         <p>Steps only, there's no plain on or off.</p>
         <div class="row">
-          <button data-keyboard="Previous">Previous effect (00)</button>
-          <button data-keyboard="Next">Next effect (01)</button>
-          <button data-keyboard="Toggle">On or off (02)</button>
+          <button data-keyboard="Previous">Previous effect</button>
+          <button data-keyboard="Next">Next effect</button>
+          <button data-keyboard="Toggle">On or off</button>
         </div>
       </section>
       <section>
