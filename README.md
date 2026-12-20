@@ -15,7 +15,7 @@ Safari and Firefox don't have Web Bluetooth.
 npm install github:gideontigelaar/ditoo-pro-controller
 ```
 
-Add a release tag, like `#v1.1.0`, to stay on one version. npm 12 and newer refuse packages from GitHub unless your project's `.npmrc` has `allow-git=root`.
+Add a release tag, like `#v1.2.0`, to stay on one version. npm 12 and newer refuse packages from GitHub unless your project's `.npmrc` has `allow-git=root`.
 
 ## Use
 Connecting needs a click. In the browser's chooser, pick DitooPro-Light.
