@@ -8,7 +8,8 @@ describe('weather', () => {
     assert.deepEqual(encodeSetWeatherPacket(-5.4, Weather.Snow), encodePacket(Command.SetWeather, new Uint8Array([0xfb, 8])));
     assert.deepEqual(encodeSetWeatherPacket(-128, Weather.Mist), encodePacket(Command.SetWeather, new Uint8Array([0x80, 9])));
     assert.throws(() => encodeSetWeatherPacket(128, Weather.Clear), RangeError);
-    assert.throws(() => encodeSetWeatherPacket(20, 256), RangeError);
+    assert.throws(() => encodeSetWeatherPacket(20, 0), RangeError);
+    assert.throws(() => encodeSetWeatherPacket(20, 10), RangeError);
 
     const transport = new MockTransport();
     const client = new DitooClient(transport);

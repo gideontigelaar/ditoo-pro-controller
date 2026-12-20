@@ -54,7 +54,7 @@ describe('device commands', () => {
     assert.deepEqual(encodeKeyboardLightPacket(KeyboardLight.Previous), packet(Command.KeyboardLight, 0));
     assert.deepEqual(encodeKeyboardLightPacket(KeyboardLight.Next), packet(Command.KeyboardLight, 1));
     assert.deepEqual(encodeKeyboardLightPacket(KeyboardLight.Toggle), packet(Command.KeyboardLight, 2));
-    assert.throws(() => encodeKeyboardLightPacket(256), RangeError);
+    assert.throws(() => encodeKeyboardLightPacket(3), RangeError);
   });
 
   it('splits the year and checks calendar dates', () => {

@@ -28,6 +28,7 @@ describe('channel settings', () => {
     assert.equal(bytesToHex(encodeSetStartupChannelPacket(StartupChannel.Light)), '0105008a0101910002');
     assert.equal(decodeStartupChannelReply(reply(Command.StartupChannel, 0x08)), StartupChannel.Marquee);
     assert.throws(() => encodeSetStartupChannelPacket(9), RangeError);
+    assert.throws(() => encodeSetStartupChannelPacket(3), RangeError);
 
     const transport = new MockTransport();
     const client = new DitooClient(transport, { timeoutMs: 200 });

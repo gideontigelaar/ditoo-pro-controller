@@ -32,7 +32,7 @@ export const GameKey = {
 export type GameKeyValue = (typeof GameKey)[keyof typeof GameKey];
 
 export const encodeStartGamePacket = (id: number): Uint8Array => {
-  assertIntRange(id, 1, 0xff, 'id');
+  assertIntRange(id, 1, GAMES.length, 'id');
   return encodePacket(Command.Game, new Uint8Array([1, id]));
 };
 

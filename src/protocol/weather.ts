@@ -1,7 +1,7 @@
 import { Command } from './command.js';
-import { assertIntRange, assertUint8, encodePacket } from './packet.js';
+import { assertIntRange, encodePacket } from './packet.js';
 
-/** Icons as the app numbers them. */
+/** Icons as the app numbers them. Its night icons look the same on the Ditoo Pro, so they're left out. */
 export const Weather = {
   Clear: 1,
   FewClouds: 2,
@@ -18,6 +18,6 @@ export const Weather = {
 export const encodeSetWeatherPacket = (celsius: number, icon: number): Uint8Array => {
   const rounded = Math.round(celsius);
   assertIntRange(rounded, -128, 127, 'celsius');
-  assertUint8(icon, 'icon');
+  assertIntRange(icon, Weather.Clear, Weather.Mist, 'icon');
   return encodePacket(Command.SetWeather, new Uint8Array([rounded & 0xff, icon]));
 };

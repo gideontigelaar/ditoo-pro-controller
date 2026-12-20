@@ -9,6 +9,8 @@ describe('games', () => {
     assert.equal(bytesToHex(encodeStartGamePacket(GAMES.indexOf('Pixel Snake') + 1)), '010500a00106ac0002');
     assert.equal(bytesToHex(encodeExitGamePacket()), '010500a00000a50002');
     assert.throws(() => encodeStartGamePacket(0), RangeError);
+    assert.doesNotThrow(() => encodeStartGamePacket(GAMES.length));
+    assert.throws(() => encodeStartGamePacket(GAMES.length + 1), RangeError);
   });
 
   it('press and release keys, with go on its own', () => {

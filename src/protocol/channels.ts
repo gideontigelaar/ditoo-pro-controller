@@ -20,7 +20,12 @@ export const StartupChannel = {
 export const encodeGetStartupChannelPacket = (): Uint8Array => encodePacket(Command.StartupChannel, new Uint8Array([0]));
 
 export const encodeSetStartupChannelPacket = (channel: number): Uint8Array => {
-  assertIntRange(channel, 0, StartupChannel.Marquee, 'channel');
+  const channels: readonly number[] = Object.values(StartupChannel);
+
+  if (!channels.includes(channel)) {
+    throw new RangeError(`channel must be one of ${channels.join(', ')}, got ${channel}`);
+  }
+
   return encodePacket(Command.StartupChannel, new Uint8Array([1, channel]));
 };
 

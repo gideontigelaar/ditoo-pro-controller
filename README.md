@@ -61,7 +61,7 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 | Alarms | `getAlarms`, `setAlarm`, with a sound by number |
 | Sleep | `startSleep`, `stopSleep`: a light and a sound for some minutes, then the speaker turns off |
 | Tools | `setStopwatch`, `setScoreboard`, `setCountdown`, `setNoiseMeter` |
-| Games | `startGame`, `exitGame`, `setGameKey`, `pressGameGo` |
+| Games | `startGame` with an id from 1 to 15, named in `GAMES`, `exitGame`, `setGameKey`, `pressGameGo` |
 | Keyboard light | `setKeyboardLight` with `Previous`, `Next` or `Toggle` |
 | Remember volume | `getRememberVolume`, `setRememberVolume` |
 | Notification sound | `getNotificationSound`, `setNotificationSound`: startup and Bluetooth sounds, 0 to 100 (0 is off) |

@@ -1,5 +1,5 @@
 import { Command } from './command.js';
-import { assertUint8, encodePacket } from './packet.js';
+import { assertIntRange, encodePacket } from './packet.js';
 
 /** Steps only: the speaker has no plain on/off and no readback. */
 export const KeyboardLight = {
@@ -11,6 +11,6 @@ export const KeyboardLight = {
 export type KeyboardLightAction = (typeof KeyboardLight)[keyof typeof KeyboardLight];
 
 export const encodeKeyboardLightPacket = (action: number): Uint8Array => {
-  assertUint8(action, 'action');
+  assertIntRange(action, KeyboardLight.Previous, KeyboardLight.Toggle, 'action');
   return encodePacket(Command.KeyboardLight, new Uint8Array([action]));
 };
