@@ -9,6 +9,7 @@ import {
   deviceDateTime,
   encodeDateTimePayload,
   encodeGetHour24Packet,
+  encodeGetPlayStatusPacket,
   encodeGetVolumePacket,
   encodeKeyboardLightPacket,
   encodePacket,
@@ -36,6 +37,7 @@ describe('device commands', () => {
     assert.throws(() => encodeSetVolumePacket(16), RangeError);
     assert.throws(() => encodeSetVolumePacket(-1), RangeError);
     assert.equal(bytesToHex(encodeGetVolumePacket()), '010300090c0002');
+    assert.equal(bytesToHex(encodeGetPlayStatusPacket()), '0103000b0e0002');
   });
 
   it('skips to the previous or next track', () => {

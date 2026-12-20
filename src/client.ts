@@ -22,6 +22,7 @@ import {
   encodeGetHour24Packet,
   encodeGetNotificationSoundPacket,
   encodeGetStatePacket,
+  encodeGetPlayStatusPacket,
   encodeGetVolumePacket,
   encodeSetAutoPowerOffPacket,
   encodeSetBoxModePacket,
@@ -361,6 +362,12 @@ export class DitooClient {
   /** Ends sleep early. */
   async stopSleep(): Promise<void> {
     await this.sendPacket(encodeSleepPacket({ minutes: 30 }, false));
+  }
+
+  /** True while music plays, also when it was started or paused on the phone. */
+  async getPlayStatus(): Promise<boolean> {
+    const reply = await this.exchange(encodeGetPlayStatusPacket(), Command.GetPlayStatus);
+    return decodeFlagReply(reply, Command.GetPlayStatus, 'getPlayStatus');
   }
 
   /** Plays or pauses the music. */

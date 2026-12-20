@@ -52,6 +52,7 @@ export {
   encodeGetHour24Packet,
   encodeGetNotificationSoundPacket,
   encodeGetStatePacket,
+  encodeGetPlayStatusPacket,
   encodeGetVolumePacket,
   encodeSetAutoPowerOffPacket,
   encodeSetBoxModePacket,

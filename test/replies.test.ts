@@ -49,6 +49,7 @@ describe('replies', () => {
   it('decode flags', () => {
     assert.equal(decodeFlagReply(reply(Command.Hour24, '00'), Command.Hour24, 'getHour24'), false);
     assert.equal(decodeFlagReply(reply(Command.Hour24, '01'), Command.Hour24, 'getHour24'), true);
+    assert.equal(decodeFlagReply(reply(Command.GetPlayStatus, '01'), Command.GetPlayStatus, 'getPlayStatus'), true);
     assert.equal(decodeExtendedFlagReply(reply(Command.Extended, '1901'), ExtendedCommand.RememberVolume, 'getRememberVolume'), true);
     assert.equal(decodeExtendedFlagReply(reply(Command.Extended, '1900'), ExtendedCommand.RememberVolume, 'getRememberVolume'), false);
   });

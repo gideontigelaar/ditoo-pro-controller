@@ -222,6 +222,7 @@ export const mount = (panel) => {
     const sound = await client().getNotificationSound();
     const channel = await client().getStartupChannel();
     const periodic = await client().getPeriodicTime();
+    const playing = await client().getPlayStatus();
 
     $('[data-brightness]', panel).value = state.brightness;
     $('[data-volume]', panel).value = volume;
@@ -237,6 +238,7 @@ export const mount = (panel) => {
       ['Display mode', state.mode],
       ['Brightness', state.brightness],
       ['Volume', `${volume} of ${MAX_VOLUME}`],
+      ['Music', playing ? 'playing' : 'paused'],
       ['Clock', `${hour24 ? '24' : '12'}-hour, ${unit}`],
       ['Remember volume', remember ? 'on' : 'off'],
       ['Auto power off', powerOff ? `${powerOff} minutes` : 'never'],

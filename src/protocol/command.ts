@@ -3,6 +3,7 @@ export const Command = {
   SetVolume: 0x08,
   GetVolume: 0x09,
   SetPlayStatus: 0x0a,
+  GetPlayStatus: 0x0b,
   SkipTrack: 0x12,
   GameKeyDown: 0x17,
   SetDateTime: 0x18,

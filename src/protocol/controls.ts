@@ -28,6 +28,8 @@ export const encodeSetNotificationSoundPacket = (volume: number): Uint8Array => 
 
 export const encodeGetNotificationSoundPacket = (): Uint8Array => encodePacket(Command.NotificationSound, new Uint8Array([0]));
 
+export const encodeGetPlayStatusPacket = (): Uint8Array => encodePacket(Command.GetPlayStatus);
+
 /** Plays or pauses the music. */
 export const encodeSetPlayStatusPacket = (playing: boolean): Uint8Array => encodePacket(Command.SetPlayStatus, new Uint8Array([playing ? 1 : 0]));
 
