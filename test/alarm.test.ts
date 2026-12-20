@@ -71,6 +71,7 @@ describe('alarms', () => {
     assert.throws(() => encodeAlarmPayload({ ...alarm, index: 10 }), RangeError);
     assert.throws(() => encodeAlarmPayload({ ...alarm, repeat: 128 }), RangeError);
     assert.throws(() => encodeAlarmPayload({ ...alarm, volume: 101 }), RangeError);
+    assert.throws(() => encodeAlarmPayload({ ...alarm, mode: 256 }), RangeError);
   });
 
   it('rejects replies that are not whole slots', () => {

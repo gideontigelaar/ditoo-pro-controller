@@ -23,8 +23,9 @@ export interface AlarmConfig {
   readonly hour: number;
   readonly minute: number;
   readonly repeat: number;
-  /** Not decoded yet, so keep what the speaker reports. */
+  /** The sound and its picture, by number. */
   readonly mode: number;
+  /** Not decoded yet, so keep what the speaker reports. */
   readonly triggerMode: number;
   readonly fm: readonly [number, number];
   readonly volume: number;

@@ -189,7 +189,10 @@ export const mount = (panel) => {
           <label><input type="checkbox" data-enabled checked /> On</label>
         </div>
         <div class="row">${dayBoxes}</div>
-        <label class="row">Volume <input type="number" min="0" max="100" value="50" data-alarm-volume /></label>
+        <div class="row">
+          <label>Volume <input type="number" min="0" max="100" value="50" data-alarm-volume /></label>
+          <label>Sound <input type="number" min="0" max="255" value="1" data-alarm-sound /></label>
+        </div>
         <div class="row"><button data-save-alarm>Save slot</button></div>
       </section>
     </div>
@@ -352,7 +355,7 @@ export const mount = (panel) => {
 
   const showAlarms = () => {
     $('[data-alarms]', panel).innerHTML = alarms
-      .map((a) => `<li>${pad(a.hour)}:${pad(a.minute)} ${a.enabled ? 'on' : 'off'}, ${days(a.repeat)}, volume ${a.volume}</li>`)
+      .map((a) => `<li>${pad(a.hour)}:${pad(a.minute)} ${a.enabled ? 'on' : 'off'}, ${days(a.repeat)}, volume ${a.volume}, sound ${a.mode}</li>`)
       .join('');
   };
   const fillSlot = () => {
@@ -365,6 +368,7 @@ export const mount = (panel) => {
     $('[data-time]', panel).value = `${pad(alarm.hour)}:${pad(alarm.minute)}`;
     $('[data-enabled]', panel).checked = alarm.enabled;
     $('[data-alarm-volume]', panel).value = alarm.volume;
+    $('[data-alarm-sound]', panel).value = alarm.mode;
     panel.querySelectorAll('[data-day]').forEach((box) => (box.checked = Boolean(alarm.repeat & AlarmDay[box.dataset.day])));
   };
   $('[data-slot]', panel).onchange = fillSlot;
@@ -380,14 +384,14 @@ export const mount = (panel) => {
     const [hour, minute] = $('[data-time]', panel).value.split(':').map(Number);
     const repeat = [...panel.querySelectorAll('[data-day]:checked')].reduce((sum, box) => sum + AlarmDay[box.dataset.day], 0);
     // Writing replaces the whole slot, so keep the rest.
-    const current = alarms[index] ?? { mode: 0, triggerMode: 0, fm: [0, 0] };
+    const current = alarms[index] ?? { triggerMode: 1, fm: [0, 0] };
     await client().setAlarm({
       index,
       enabled: $('[data-enabled]', panel).checked,
       hour,
       minute,
       repeat,
-      mode: current.mode,
+      mode: Number($('[data-alarm-sound]', panel).value),
       triggerMode: current.triggerMode,
       fm: current.fm,
       volume: Number($('[data-alarm-volume]', panel).value),

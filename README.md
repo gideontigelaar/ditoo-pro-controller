@@ -57,7 +57,7 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 | Clock | `setDateTime`, `getHour24`, `setHour24` |
 | Temperature unit | `getTemperatureUnit`, `setTemperatureUnit` |
 | Weather | `setWeather`, in Celsius with an icon from `Weather` |
-| Alarms | `getAlarms`, `setAlarm` |
+| Alarms | `getAlarms`, `setAlarm`, with a sound by number |
 | Sleep | `startSleep`, `stopSleep`: a light for some minutes, then the speaker turns off |
 | Tools | `setStopwatch`, `setScoreboard`, `setCountdown`, `setNoiseMeter` |
 | Games | `startGame`, `exitGame`, `setGameKey`, `pressGameGo` |
