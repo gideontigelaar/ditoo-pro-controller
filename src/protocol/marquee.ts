@@ -9,7 +9,7 @@ export const MAX_MARQUEE_LENGTH = 255;
 export interface MarqueeOptions {
   /** White by default. */
   readonly color?: RgbColor;
-  /** 1 to 30. */
+  /** 1 is slow, 30 is fast. */
   readonly speed?: number;
 }
 

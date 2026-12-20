@@ -30,7 +30,7 @@ export const mount = (panel) => {
         <input type="text" maxlength="${MAX_MARQUEE_LENGTH}" value="Hello Ditoo" data-marquee-text />
         <input type="color" value="#ffffff" data-marquee-color />
       </div>
-      <label class="row">Speed <input type="number" min="1" max="30" value="15" data-marquee-speed /></label>
+      <label class="row">Speed <input type="number" min="1" max="30" value="15" data-marquee-speed /> 1 is slow, 30 is fast</label>
       <div class="row"><button data-marquee>Send</button></div>
     </section>
   `;

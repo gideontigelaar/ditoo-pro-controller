@@ -46,7 +46,7 @@ For tests without a speaker, `MockTransport` records what the client sends and p
 | | Methods |
 | --- | --- |
 | Pictures | `sendImage`, `sendFrames`, `sendText`, `sendAnimation` |
-| Speaker text | `showMarquee`, scrolled by the speaker itself |
+| Speaker text | `showMarquee`, scrolled by the speaker itself at a speed from 1 (slow) to 30 (fast) |
 | Stills | `sendStill`, without the loading icon |
 | Custom slots | `saveSlot`, `showSlot`, `clearSlot` |
 | Display | `showClock` (style 0 to 18, colour, weather, temperature and date), `showLight` (colour or a `LightEffect`), `showCloud`, `showVisualizer` (0 to 11), `showCustom`, `showLyrics` (the song title) |
