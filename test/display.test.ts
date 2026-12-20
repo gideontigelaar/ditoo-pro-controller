@@ -16,6 +16,7 @@ import {
   encodePacket,
   encodeResponse,
   encodeScreenOffPacket,
+  encodeSetBoxModePacket,
   encodeShowClockPacket,
   encodeShowCloudPacket,
   encodeShowCustomPacket,
@@ -85,6 +86,16 @@ describe('display modes', () => {
     transport.emitData(encodeResponse(Command.GetState, ACK_BYTE, hexToBytes('0100000299c5ff000101ff01ffffff0d01000000286e')));
     await bright;
     assert.deepEqual(transport.sent.at(-1), encodeScreenOffPacket(100));
+    client.dispose();
+  });
+
+  it('send raw screen bytes', async () => {
+    const transport = new MockTransport();
+    const client = new DitooClient(transport);
+    await client.connect();
+    await client.setBoxMode(new Uint8Array([6, 0, 0, 0]));
+    assert.deepEqual(transport.sent, [encodeShowLyricsPacket()]);
+    assert.deepEqual(encodeSetBoxModePacket(new Uint8Array([1])), encodePacket(Command.SetBoxMode, new Uint8Array([1])));
     client.dispose();
   });
 });

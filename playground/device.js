@@ -2,8 +2,10 @@ import {
   ALARM_SLOT_COUNT,
   AlarmDay,
   KeyboardLight,
+  LightEffect,
   MAX_BRIGHTNESS,
   MAX_CLOCK_STYLE,
+  MAX_LIGHT_EFFECT,
   MAX_VISUALIZER,
   MAX_VOLUME,
   StartupChannel,
@@ -23,7 +25,10 @@ const POWER_OFF = [
   ['Never', 0],
 ];
 
-const LIGHT_EFFECTS = ['Plain', 'Love', 'Plants', 'Mosquito', 'Sleep', 'Deep orange'];
+// The last one is a deep orange the app doesn't offer.
+const lightEffectOptions = [...Object.entries(LightEffect), ['Deep orange', MAX_LIGHT_EFFECT]]
+  .map(([name, value]) => `<option value="${value}">${name}</option>`)
+  .join('');
 
 const WEATHER_NAMES = {
   Clear: 'Clear',
@@ -93,7 +98,7 @@ export const mount = (panel) => {
         </div>
         <div class="row">
           Light <input type="color" value="#ffffff" data-light />
-          <select data-light-effect>${LIGHT_EFFECTS.map((name, i) => `<option value="${i}">${name}</option>`).join('')}</select>
+          <select data-light-effect>${lightEffectOptions}</select>
           <button data-show-light>Show</button>
         </div>
         <div class="row"><button data-screen-off>Screen off</button> Any Show turns it back on.</div>
